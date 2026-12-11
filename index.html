@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>چاپ آتیه | چاپ افست و تبلیغات</title>
-<meta name="claude:search" content="Homepage of Chap Atieh (چاپ آتیه), a Persian offset printing and advertising shop. Visitors browse popular print products, filter and search them, see the seven print steps, sample works, client logos and contact details. Right-to-left layout with a dark animated hero, tile grid, side navigation rail on desktop and a bottom tab bar on phones, in teal, copper and sand.">
+<meta name="claude:search" content="Clickable prototype of the Chap Atieh (چاپ آتیه) website, a Persian offset printing and advertising shop. Public pages: home, products with admin-defined filters, product pages with a request form, sample works, articles, FAQ, about and contact. Sign-in by simulated SMS code, a customer panel with request history, quotes, notices and files, and a role-based admin panel for requests, products, a form builder, filters, users, articles, samples and site content. Right-to-left, in teal, copper and sand. Demo data is kept in the browser only.">
 <meta name="description" content="چاپ افست اختصاصی با مشاوره رایگان، ماکت اولیه و نظارت مستقیم بر رنگ؛ کاتالوگ، بروشور، جعبه، شاپینگ بگ، ست اداری و لیبل.">
 <link rel="icon" href="assets/logo.png">
 <link rel="stylesheet" href="css/site.css">
 <link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
 
@@ -16,85 +17,20 @@
 
 <div class="main"><div class="inner">
   <header class="top" id="topbar"></header>
-
-  <main>
-    <section class="hero" id="home">
-      <div class="hero-bg" aria-hidden="true">
-        <img class="hero-photo" id="hero-photo" alt="">
-        <span class="hero-shade"></span><span class="blob blob--a"></span><span class="blob blob--b"></span>
-      </div>
-      <p class="hero-chip hero-fade" style="--d:200ms"><i></i><span id="h-chip"></span></p>
-      <h1 id="h-title"></h1>
-      <p class="hero-lead hero-fade" style="--d:900ms" id="h-text"></p>
-      <div class="cta-row hero-fade" style="--d:1050ms" id="h-cta"></div>
-      <div class="fan" id="fan"></div>
-    </section>
-
-    <section class="strip" aria-label="چاپ آتیه در یک نگاه"><dl id="stats"></dl></section>
-
-    <section class="duo-start">
-      <div class="tile t-start" data-reveal><h2>چه چیزی می‌خواهید چاپ کنید؟</h2><div class="picks" id="picks"></div></div>
-      <div class="t-help" data-reveal style="--d:100ms">
-        <div><h2>مشاوره رایگان با کارشناس</h2><p>پیش از سفارش، درباره کاغذ، قطع و خدمات تکمیلی بپرسید.</p></div>
-        <a class="btn btn--white" id="help-cta"></a>
-      </div>
-    </section>
-
-    <section class="sec" id="products">
-      <div class="sec-hd" data-reveal>
-        <div><h2>پرفروش‌ترین محصولات چاپی</h2><p>محبوب‌ترین سفارش‌های مشتریان ما. فهرست کامل را در صفحه محصولات ببینید.</p></div>
-        <a class="btn btn--ink" id="all-products"></a>
-      </div>
-      <div class="sec-tools" data-reveal><div class="chips" id="p-chips" role="group" aria-label="دسته‌بندی محصولات"></div></div>
-      <div class="grid" id="grid"></div>
-    </section>
-
-    <section class="sec" id="process">
-      <div class="sec-hd" data-reveal><div><h2>از مشاوره تا تحویل، در ۷ گام</h2><p>در هر گام می‌دانید سفارش‌تان کجاست و قدم بعدی چیست.</p></div></div>
-      <div class="steps" id="steps"></div>
-    </section>
-
-    <section class="sec" id="samples">
-      <div class="sec-hd" data-reveal>
-        <div><h2>نمونه کارهای چاپ‌شده</h2><p>چند نمونه از سفارش‌های تحویل‌شده. بقیه را در صفحه نمونه کارها ببینید.</p></div>
-        <a class="btn btn--ink" id="all-samples"></a>
-      </div>
-      <div class="mosaic" id="mosaic"></div>
-    </section>
-
-    <section class="sec tile clients" aria-label="مشتریان" data-reveal>
-      <h2>همکاری با برندهای برتر</h2>
-      <div class="marquee" style="--dur:36s"><div class="marquee-track" id="clients"></div></div>
-    </section>
-
-    <section class="sec lite">
-      <div class="lite-tile" id="articles" data-reveal>
-        <div class="lite-hd"><h2>تازه‌ترین مقاله‌ها</h2><a class="textlink" id="all-articles"></a></div>
-        <div id="art-list"></div>
-      </div>
-      <div class="lite-tile" id="faq" data-reveal style="--d:100ms">
-        <div class="lite-hd"><h2>پرسش‌های رایج</h2><a class="textlink" id="all-faq"></a></div>
-        <div id="faq-list"></div>
-      </div>
-    </section>
-
-    <section class="sec contact" id="contact" data-reveal>
-      <div>
-        <h2>سفارش و استعلام قیمت</h2>
-        <p>برای استعلام قیمت یا هماهنگی بازدید از شوروم، تماس بگیرید یا در واتساپ پیام دهید.</p>
-        <div class="cta-row" id="c-cta"></div>
-      </div>
-      <ul class="info" id="c-info"></ul>
-    </section>
-  </main>
-
+  <main id="view" class="view"></main>
   <footer class="ft" id="footer"></footer>
 </div></div>
 
 <nav class="tabbar" id="tabbar" aria-label="منوی پایین"></nav>
 
-<script src="js/content.js"></script>
+<script src="js/seed.js"></script>
+<script src="js/store.js"></script>
 <script src="js/site.js"></script>
 <script src="js/home.js"></script>
+<script src="js/public.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/panel.js"></script>
+<script src="js/admin.js"></script>
+<script>A.start();</script>
 </body>
 </html>
