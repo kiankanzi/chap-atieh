@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چاپ آتیه | طرح ۱ — برگه چاپ</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ───── طرح ۱: «برگه چاپ» — روشن، هدر افقی، قهرمان دو ستونه روی یک برگه چاپی ───── */
+body{background:var(--paper)}
+h1,h2,h3{line-height:1.35;font-weight:800;letter-spacing:-.01em}
+.sec{padding-block:clamp(64px,9vw,128px)}
+.sec--tint{background:var(--paper-2)}
+.sec-hd{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:clamp(28px,4vw,56px);flex-wrap:wrap}
+.sec-hd h2{font-size:clamp(1.75rem,3.4vw,2.9rem);max-width:26ch}
+.sec-hd p{color:var(--muted);max-width:46ch;margin-top:.6rem}
+
+/* هدر */
+.hd{position:sticky;top:0;z-index:50;transition:background-color .3s,box-shadow .3s,backdrop-filter .3s}
+.scrolled .hd{background:color-mix(in srgb,var(--paper) 86%,transparent);backdrop-filter:blur(14px);box-shadow:0 1px 0 var(--line)}
+.hd-in{display:flex;align-items:center;justify-content:space-between;gap:20px;height:84px}
+.logo{display:flex;align-items:center;gap:12px}
+.logo img{height:52px;width:auto}
+.logo b{display:block;font-size:1.1rem;font-weight:800;line-height:1.3}
+.logo small{display:block;font-size:.72rem;color:var(--muted);line-height:1.4}
+.hd-nav{display:flex;gap:clamp(14px,2.2vw,34px)}
+.hd-nav a{font-size:.95rem;font-weight:500;color:var(--ink-2);position:relative;padding-block:8px}
+.hd-nav a::after{content:"";position:absolute;inset-inline:0;bottom:0;height:2px;background:var(--teal);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
+.hd-nav a:hover::after{transform:scaleX(1)}
+.hd-act{display:flex;align-items:center;gap:14px}
+.hd-tel{font-weight:700;font-size:.95rem;display:flex;align-items:center;gap:8px;color:var(--teal-deep)}
+.btn--sm{min-height:42px;padding:0 1.15em;font-size:.9rem}
+.burger{display:none;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line-2);place-items:center}
+.burger .ic-x{display:none}
+.menu-open .burger .ic-x{display:block}.menu-open .burger .ic-m{display:none}
+
+/* قهرمان */
+.hero{padding-block:clamp(20px,3vw,40px) clamp(40px,6vw,80px)}
+.sheet{position:relative;background:var(--white);border:1px solid var(--line);box-shadow:0 40px 80px -50px color-mix(in srgb,var(--ink) 45%,transparent);display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,4vw,56px);padding:clamp(20px,3.2vw,44px);padding-inline-end:clamp(40px,5.5vw,76px);opacity:0;transform:translateY(40px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out)}
+.ready .sheet{opacity:1;transform:none}
+.crop{position:absolute;width:22px;height:22px;pointer-events:none;opacity:0;transition:opacity .5s .7s}
+.ready .crop{opacity:1}
+.crop::before,.crop::after{content:"";position:absolute;background:var(--ink)}
+.crop::before{width:22px;height:1px}.crop::after{width:1px;height:22px}
+.crop--tr{top:-30px;right:-30px}.crop--tr::before{bottom:0;left:0;width:14px}.crop--tr::after{left:0;bottom:0;height:14px}
+.crop--tl{top:-30px;left:-30px}.crop--tl::before{bottom:0;right:0;width:14px}.crop--tl::after{right:0;bottom:0;height:14px}
+.crop--br{bottom:-30px;right:-30px}.crop--br::before{top:0;left:0;width:14px}.crop--br::after{left:0;top:0;height:14px}
+.crop--bl{bottom:-30px;left:-30px}.crop--bl::before{top:0;right:0;width:14px}.crop--bl::after{right:0;top:0;height:14px}
+.colorbar{position:absolute;inset-inline-end:14px;top:50%;translate:0 -50%;display:grid;gap:3px}
+.colorbar i{width:14px;height:14px;scale:0;transition:scale .4s var(--ease-out);transition-delay:calc(900ms + var(--i)*55ms)}
+.ready .colorbar i{scale:1}
+.hero-text{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.chip{display:inline-flex;align-items:center;gap:10px;align-self:start;background:var(--teal-soft);color:var(--teal-deep);font-size:.85rem;font-weight:600;padding:.35em 1em;border-radius:999px;line-height:1.8}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--copper)}
+.hero h1{font-size:clamp(2.3rem,4.5vw,4.1rem);font-weight:900;line-height:1.3;margin-block:.45em .4em;letter-spacing:-.02em}
+.ln{display:block;overflow:hidden;padding-block:.06em}
+.ln>span{display:block;transform:translateY(112%);transition:transform 1s var(--ease-out);transition-delay:calc(250ms + var(--i)*110ms);
+  /* سه پلیت رنگ که ابتدا روی هم نیفتاده‌اند و سپس «رجیستر» می‌شوند */
+  text-shadow:.09em .06em 0 var(--teal),-.08em -.05em 0 var(--copper),.05em -.07em 0 var(--sand);animation:none}
+.ready .ln>span{transform:none;animation:register 1.1s var(--ease) 1.15s forwards}
+@keyframes register{to{text-shadow:0 0 0 transparent,0 0 0 transparent,0 0 0 transparent}}
+.lead{color:var(--muted);font-size:1.08rem;max-width:50ch}
+.cta-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:1.5rem}
+.stats{display:grid;grid-template-columns:repeat(3,auto);justify-content:space-between;gap:16px;margin-top:1.8rem;padding-top:1.3rem;border-top:1px solid var(--line)}
+.stats dt{font-size:.85rem;color:var(--muted)}
+.stats dd{margin:0;font-size:clamp(1.3rem,2.2vw,1.9rem);font-weight:800}
+.hero-fade{opacity:0;transform:translateY(14px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:var(--d)}
+.ready .hero-fade{opacity:1;transform:none}
+.hero-media{position:relative;min-height:420px}
+.frame{position:absolute;inset:0;overflow:hidden;clip-path:inset(0 0 0 100%);transition:clip-path 1.2s var(--ease-out) .5s}
+.ready .frame{clip-path:inset(0)}
+.frame img{width:100%;height:100%;object-fit:cover;scale:1.12;transition:scale 1.8s var(--ease-out) .5s}
+.ready .frame img{scale:1}
+.qc{position:absolute;bottom:-22px;inset-inline-start:-22px;background:var(--white);border:1px solid var(--line);padding:16px 20px;display:flex;align-items:center;gap:16px;box-shadow:0 24px 40px -24px color-mix(in srgb,var(--ink) 50%,transparent);border-radius:14px}
+.qc b{display:block;font-size:.95rem;line-height:1.5}.qc small{color:var(--muted);font-size:.78rem}
+.qc-bars{display:grid;gap:5px;width:64px}
+.qc-bars i{height:7px;border-radius:9px;transform-origin:right;animation:bar 2.8s var(--ease) infinite alternate}
+.qc-bars i:nth-child(1){background:var(--teal)}.qc-bars i:nth-child(2){background:var(--copper);width:78%;animation-delay:.2s}
+.qc-bars i:nth-child(3){background:var(--sand);animation-delay:.4s}.qc-bars i:nth-child(4){background:var(--ink);width:66%;animation-delay:.6s}
+@keyframes bar{from{transform:scaleX(.45)}to{transform:scaleX(1)}}
+
+/* نوار محصولات */
+.ticker{background:var(--ink);color:var(--sand);padding-block:18px;font-weight:700;font-size:1.05rem}
+.ticker span{display:inline-flex;align-items:center;gap:28px;padding-inline-start:28px;white-space:nowrap}
+.ticker .ic{color:var(--copper);width:1em;height:1em}
+
+/* محصولات — چیدمان بنتو */
+.bento{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.pc{position:relative;display:flex;flex-direction:column;background:var(--white);border:1px solid var(--line);border-radius:18px;overflow:hidden;transition:translate .4s var(--ease),box-shadow .4s var(--ease),border-color .3s}
+.pc:hover{translate:0 -6px;box-shadow:0 30px 50px -34px color-mix(in srgb,var(--ink) 55%,transparent);border-color:var(--line-2)}
+.pc figure{aspect-ratio:4/3;overflow:hidden;background:var(--paper-2)}
+.pc img{width:100%;height:100%;object-fit:cover;transition:scale .8s var(--ease-out)}
+.pc:hover img{scale:1.07}
+.pc-b{padding:18px 20px 22px;display:flex;flex-direction:column;gap:6px;flex:1}
+.pc h3{font-size:1.12rem}
+.pc p{font-size:.88rem;color:var(--muted);line-height:1.8}
+.pc-min{align-self:start;margin-top:auto;font-size:.78rem;font-weight:600;background:var(--paper-2);padding:.2em .8em;border-radius:999px;color:var(--ink-2)}
+.pc-go{position:absolute;top:14px;inset-inline-end:14px;width:40px;height:40px;border-radius:50%;background:var(--white);display:grid;place-items:center;color:var(--teal-deep);scale:0;rotate:45deg;transition:scale .35s var(--ease),rotate .35s var(--ease)}
+.pc:hover .pc-go,.pc:focus-visible .pc-go{scale:1;rotate:0deg}
+.pc--big{grid-column:span 2;grid-row:span 2}
+.pc--big figure{aspect-ratio:auto;flex:1;min-height:320px}
+.pc--big .pc-b{flex:none}
+.pc--big h3{font-size:1.6rem}.pc--big p{font-size:1rem}
+
+/* مراحل — خط زمانی افقی که با اسکرول پر می‌شود */
+.track{--p:0;position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:16px}
+.track::before,.track::after{content:"";position:absolute;top:27px;inset-inline:0;height:2px;background:var(--line-2)}
+.track::after{background:var(--teal);inset-inline-end:auto;width:calc(var(--p)*100%);transition:width .25s linear}
+.st{position:relative;z-index:1;padding-inline-end:8px}
+.st-n{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--paper-2);border:2px solid var(--line-2);font-weight:800;font-size:1.2rem;color:var(--muted);transition:background-color .4s,border-color .4s,color .4s,scale .4s var(--ease)}
+.st.on .st-n{background:var(--teal);border-color:var(--teal);color:var(--white);scale:1.08}
+.st h3{font-size:1rem;margin-top:18px;transition:color .4s}
+.st p{font-size:.84rem;color:var(--muted);margin-top:6px;line-height:1.8;opacity:.55;transition:opacity .4s}
+.st.on p{opacity:1}
+
+/* نمونه کارها */
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chipbtn{padding:.45em 1.1em;border-radius:999px;border:1.5px solid var(--line-2);font-size:.9rem;font-weight:600;transition:background-color .25s,color .25s,border-color .25s}
+.chipbtn:hover{border-color:var(--ink)}
+.chipbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.gal{columns:3;column-gap:18px}
+.g{position:relative;break-inside:avoid;margin-bottom:18px;overflow:hidden;border-radius:18px;background:var(--paper-2);animation:pop .5s var(--ease-out) both}
+.g[hidden]{display:none}
+@keyframes pop{from{opacity:0;scale:.96}}
+.g img{width:100%;transition:scale .8s var(--ease-out)}
+.g:hover img{scale:1.05}
+.g figcaption{position:absolute;inset-inline:12px;bottom:12px;background:var(--white);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:700;font-size:.92rem;translate:0 calc(100% + 14px);transition:translate .45s var(--ease)}
+.g:hover figcaption,.g:focus-within figcaption{translate:0 0}
+.g figcaption small{font-weight:500;color:var(--teal-deep);background:var(--teal-soft);border-radius:999px;padding:.1em .7em;white-space:nowrap}
+
+/* مقاله‌ها */
+.art{display:grid;grid-template-columns:1.15fr 1fr;gap:clamp(20px,3vw,44px)}
+.art-main{display:block}
+.art-main figure{aspect-ratio:16/10;overflow:hidden;border-radius:18px}
+.art-main img,.art-row img{width:100%;height:100%;object-fit:cover;transition:scale .8s var(--ease-out)}
+.art-main:hover img,.art-row:hover img{scale:1.05}
+.art-main h3{font-size:clamp(1.3rem,2.2vw,1.8rem);margin-top:.5rem}
+.art-main p{color:var(--muted);margin-top:.5rem;max-width:56ch}
+.tag{display:inline-block;font-size:.78rem;font-weight:700;color:var(--copper);margin-top:1.1rem}
+.meta{font-size:.8rem;color:var(--muted);margin-top:.6rem;display:flex;gap:14px}
+.art-list{display:grid;align-content:start}
+.art-row{display:grid;grid-template-columns:120px 1fr;gap:18px;align-items:center;padding-block:20px;border-bottom:1px solid var(--line)}
+.art-row:first-child{padding-top:0}
+.art-row figure{aspect-ratio:1;border-radius:14px;overflow:hidden}
+.art-row .tag{margin-top:0}
+.art-row h3{font-size:1.05rem;transition:color .25s}
+.art-row:hover h3,.art-main:hover h3{color:var(--teal)}
+
+/* سوالات */
+.faq{display:grid;grid-template-columns:.8fr 1.2fr;gap:clamp(24px,5vw,80px);align-items:start}
+.faq-side{position:sticky;top:120px}
+.faq-side h2{font-size:clamp(1.75rem,3.4vw,2.9rem)}
+.faq-side p{color:var(--muted);margin-block:.8rem 1.6rem;max-width:36ch}
+.faq-item{border-bottom:1px solid var(--line-2)}
+.faq-item:first-child{border-top:1px solid var(--line-2)}
+
+/* مشتریان */
+.clients{padding-block:44px;border-block:1px solid var(--line)}
+.clients h2{font-size:.95rem;font-weight:600;color:var(--muted);text-align:center;margin-bottom:22px}
+.clients .marquee-track span{font-size:clamp(1.8rem,4vw,3.2rem);font-weight:900;padding-inline-start:clamp(40px,6vw,90px);white-space:nowrap;color:transparent;-webkit-text-stroke:1.2px var(--line-2);transition:color .3s,-webkit-text-stroke-color .3s}
+.clients .marquee-track span:hover{color:var(--teal);-webkit-text-stroke-color:var(--teal)}
+
+/* تماس */
+.contact{position:relative;background:var(--teal-deep);color:var(--white);padding:clamp(28px,5vw,72px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px)}
+.contact .crop::before,.contact .crop::after{background:var(--teal-deep)}
+.contact .crop{opacity:1}
+.contact h2{font-size:clamp(1.9rem,3.8vw,3.2rem)}
+.contact>div>p{color:color-mix(in srgb,var(--white) 78%,transparent);margin-block:.8rem 1.8rem;max-width:44ch}
+.info{display:grid;gap:22px;align-content:center}
+.info li{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:start}
+.info .ib{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--white) 12%,transparent);display:grid;place-items:center;color:var(--sand)}
+.info b{display:block;font-size:.85rem;color:var(--sand);font-weight:600}
+.info span{display:block;line-height:1.8}
+
+/* فوتر */
+.ft{background:var(--paper-2);margin-top:clamp(64px,9vw,128px);padding-block:56px 28px}
+.ft-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px}
+.ft p{color:var(--muted);font-size:.92rem;max-width:40ch;margin-top:14px}
+.ft h3{font-size:.95rem;margin-bottom:12px}
+.ft li a{color:var(--muted);font-size:.92rem;line-height:2.2;transition:color .2s}
+.ft li a:hover{color:var(--teal)}
+.ft-bot{margin-top:40px;padding-top:20px;border-top:1px solid var(--line-2);font-size:.82rem;color:var(--muted)}
+
+.fab{position:fixed;bottom:22px;inset-inline-end:22px;z-index:40;background:var(--copper);color:var(--white);box-shadow:0 16px 30px -14px var(--copper)}
+.fab:hover{background:var(--ink)}
+
+@media (max-width:1080px){
+  .hd-nav{position:fixed;inset:89px 0 auto 0;background:var(--paper);flex-direction:column;gap:0;padding:8px var(--gutter) 24px;border-bottom:1px solid var(--line);translate:0 -120%;transition:translate .5s var(--ease);z-index:-1}
+  .hd-nav a{padding-block:14px;border-bottom:1px solid var(--line);font-size:1.05rem}
+  .menu-open .hd-nav{translate:0 0}
+  .menu-open .hd{background:var(--paper)}
+  .burger{display:grid}
+  .bento{grid-template-columns:repeat(3,1fr)}
+  .track{grid-template-columns:1fr;gap:0;padding-inline-start:0}
+  .track::before,.track::after{top:0;bottom:0;height:auto;width:2px;inset-inline:27px auto}
+  .track::after{height:calc(var(--p)*100%);bottom:auto;width:2px;transition:height .25s linear}
+  .st{display:grid;grid-template-columns:56px 1fr;column-gap:20px;padding-bottom:30px}
+  .st-n{grid-row:span 2}.st h3{margin-top:4px}.st p{max-width:46ch}
+}
+@media (max-width:860px){
+  .sheet{grid-template-columns:1fr;padding-inline-end:clamp(24px,4.5vw,64px)}
+  .colorbar{display:none}
+  .hero-media{min-height:0;aspect-ratio:4/3;order:-1;margin-bottom:34px}
+  .qc{inset-inline-start:12px;bottom:-18px;padding:12px 14px}
+  .crop{display:none}
+  .hd-tel span{display:none}
+  .bento{grid-template-columns:repeat(2,1fr);gap:12px}
+  .pc--big figure{min-height:220px}
+  .gal{columns:2;column-gap:12px}.g{margin-bottom:12px}
+  .g figcaption{translate:0 0;position:static;border-radius:0;font-size:.82rem;padding:8px 10px}
+  .art,.faq,.contact,.ft-grid{grid-template-columns:1fr}
+  .faq-side{position:static}
+}
+@media (max-width:520px){
+  .logo small,.hd-act .btn span{display:none}
+  .hd-act .btn{padding:0;width:42px}
+  .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pc-b{padding:12px 12px 14px}.pc p{display:none}.pc--big p{display:block}
+  .art-row{grid-template-columns:84px 1fr;gap:12px}
+  .fab span{display:none}.fab{padding:0;width:54px;min-height:54px}
+}
+</style>
+</head>
+<body id="top">
+<div class="inkbar" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+<header class="hd">
+  <div class="wrap hd-in">
+    <a class="logo" href="#top"><img src="../assets/logo.png" alt=""><span><b>چاپ آتیه</b><small>چاپ افست و تبلیغات</small></span></a>
+    <nav class="hd-nav" id="nav" data-menu aria-label="منوی اصلی"></nav>
+    <div class="hd-act">
+      <a class="hd-tel" id="tel" href="tel:+982136058728"></a>
+      <a class="btn btn--ink btn--sm" href="#top" id="login"></a>
+      <button class="burger" data-menu-toggle aria-label="باز و بسته کردن منو" aria-expanded="false"></button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="sheet">
+        <span class="crop crop--tr"></span><span class="crop crop--tl"></span><span class="crop crop--br"></span><span class="crop crop--bl"></span>
+        <div class="colorbar" id="colorbar" aria-hidden="true"></div>
+        <div class="hero-text">
+          <p class="chip hero-fade" style="--d:150ms"><i></i><span id="h-chip"></span></p>
+          <h1 id="h-title"></h1>
+          <p class="lead hero-fade" style="--d:800ms" id="h-text"></p>
+          <div class="cta-row hero-fade" style="--d:950ms" id="h-cta"></div>
+          <dl class="stats hero-fade" style="--d:1100ms" id="h-stats"></dl>
+        </div>
+        <div class="hero-media">
+          <div class="frame"><img src="../assets/img/hero-press.webp" alt="دستگاه چاپ افست در حال چاپ برگه‌های رنگی"></div>
+          <div class="qc hero-fade" style="--d:1500ms">
+            <div class="qc-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+            <div><b>کنترل رنگ CMYK</b><small>پروف و QC چندمرحله‌ای</small></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ticker marquee" aria-hidden="true" style="--dur:46s"><div class="marquee-track" id="ticker"></div></div>
+
+  <section class="sec" id="products">
+    <div class="wrap">
+      <div class="sec-hd">
+        <div data-reveal><h2>پرفروش‌ترین محصولات چاپی</h2><p>هر محصول را با جنس، گرماژ و خدمات تکمیلی دلخواه خودتان سفارش دهید.</p></div>
+        <a class="btn btn--line" href="#products" data-reveal id="all-products"></a>
+      </div>
+      <div class="bento" id="p-grid"></div>
+    </div>
+  </section>
+
+  <section class="sec sec--tint" id="process">
+    <div class="wrap">
+      <div class="sec-hd"><div data-reveal><h2>از مشاوره تا تحویل، در ۷ گام</h2><p>در هر گام می‌دانید سفارش‌تان کجاست و قدم بعدی چیست.</p></div></div>
+      <ol class="track" id="track"></ol>
+    </div>
+  </section>
+
+  <section class="sec" id="samples">
+    <div class="wrap">
+      <div class="sec-hd">
+        <div data-reveal><h2>نمونه کارهای چاپ‌شده</h2><p>بخشی از سفارش‌هایی که در چاپ آتیه چاپ و تحویل شده است.</p></div>
+        <div class="chips" id="s-chips" role="group" aria-label="فیلتر نمونه کارها" data-reveal></div>
+      </div>
+      <div class="gal" id="gal"></div>
+    </div>
+  </section>
+
+  <section class="sec sec--tint" id="articles">
+    <div class="wrap">
+      <div class="sec-hd">
+        <div data-reveal><h2>مقاله‌ها و راهنمای چاپ</h2><p>پیش از سفارش بخوانید تا انتخاب مطمئن‌تری داشته باشید.</p></div>
+        <a class="btn btn--line" href="#articles" data-reveal id="all-articles"></a>
+      </div>
+      <div class="art" id="art"></div>
+    </div>
+  </section>
+
+  <section class="sec" id="faq">
+    <div class="wrap faq">
+      <div class="faq-side" data-reveal>
+        <h2>پاسخ پرسش‌های رایج</h2>
+        <p>اگر پاسخ سوال خود را پیدا نکردید، با کارشناسان ما تماس بگیرید.</p>
+        <a class="btn btn--teal" href="#contact" id="faq-cta"></a>
+      </div>
+      <div id="faq-list"></div>
+    </div>
+  </section>
+
+  <section class="clients" aria-label="مشتریان">
+    <h2>همکاری با برندهای برتر</h2>
+    <div class="marquee" style="--dur:38s"><div class="marquee-track" id="clients"></div></div>
+  </section>
+
+  <section class="sec" id="contact" style="padding-bottom:0">
+    <div class="wrap">
+      <div class="contact" data-reveal>
+        <span class="crop crop--tr"></span><span class="crop crop--tl"></span><span class="crop crop--br"></span><span class="crop crop--bl"></span>
+        <div>
+          <h2>سفارش و استعلام قیمت</h2>
+          <p>برای استعلام قیمت یا هماهنگی بازدید از شوروم، تماس بگیرید یا در واتساپ پیام دهید.</p>
+          <div class="cta-row" id="c-cta"></div>
+        </div>
+        <ul class="info" id="c-info"></ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="ft">
+  <div class="wrap">
+    <div class="ft-grid">
+      <div><a class="logo" href="#top"><img src="../assets/logo.png" alt=""><span><b>چاپ آتیه</b><small>چاپ افست و تبلیغات</small></span></a>
+        <p>ارائه تمام خدمات طراحی و چاپ افست اختصاصی با قیمت مناسب، کیفیت تضمینی و تحویل سریع.</p></div>
+      <div><h3>دسترسی سریع</h3><ul id="ft-nav"></ul></div>
+      <div><h3>محصولات پرطرفدار</h3><ul id="ft-prod"></ul></div>
+    </div>
+    <div class="ft-bot">© ۱۴۰۵ چاپخانه چاپ آتیه. تمامی حقوق محفوظ است.</div>
+  </div>
+</footer>
+
+<a class="btn fab" href="#contact" id="fab"></a>
+
+<script src="shared.js"></script>
+<script>
+const { icon, fa, IMG, fill, $, $$ } = A;
+
+fill("#nav", A.nav.map(([h, t]) => `<a href="${h}">${t}</a>`));
+fill("#tel", `${icon("phone")}<span class="ltr">${A.contact.phone}</span>`);
+fill("#login", `${icon("user")}<span>ورود / ثبت‌نام</span>`);
+$(".burger").innerHTML = icon("menu", "ic-m") + icon("x", "ic-x");
+
+fill("#colorbar", ["teal", "teal-deep", "teal-soft", "copper", "sand", "ink", "ink-2", "muted", "line-2", "line"]
+  .map((c, i) => `<i style="background:var(--${c});--i:${i}"></i>`));
+fill("#h-chip", A.hero.chip);
+fill("#h-title", A.hero.lines.map((l, i) => `<span class="ln"><span style="--i:${i}">${l}</span></span>`));
+fill("#h-text", A.hero.text);
+fill("#h-cta", `<a class="btn btn--teal" href="#contact">${icon("chat")}مشاوره با کارشناس</a>
+  <a class="btn btn--line" href="#products">مشاهده محصولات${icon("go", "ic--go")}</a>`);
+fill("#h-stats", A.stats.map((s) => `<div><dt>${s.label}</dt><dd>${A.statHtml(s)}</dd></div>`));
+
+const tick = A.products.map((p) => `<span>${p.name}${icon("reg")}</span>`).join("");
+fill("#ticker", tick + tick + tick + tick);
+
+fill("#all-products", `همه محصولات${icon("go", "ic--go")}`);
+fill("#p-grid", A.products.map((p, i) => `
+  <a class="pc ${i === 0 ? "pc--big" : ""}" href="#products" data-reveal style="--d:${(i % 4) * 70}ms">
+    <figure><img src="${IMG + p.img}" alt="نمونه چاپ ${p.name}" loading="lazy"></figure>
+    <div class="pc-b"><h3>${p.name}</h3><p>${p.desc}</p><span class="pc-min">از ${fa(p.min)} عدد</span></div>
+    <span class="pc-go" aria-hidden="true">${icon("corner")}</span>
+  </a>`));
+
+fill("#track", A.steps.map((s, i) => `<li class="st"><span class="st-n">${fa(i + 1)}</span><h3>${s.t}</h3><p>${s.d}</p></li>`));
+
+fill("#s-chips", [`<button class="chipbtn" aria-pressed="true" data-tag="all">همه</button>`]
+  .concat(A.sampleTags.map((t, i) => `<button class="chipbtn" aria-pressed="false" data-tag="${i}">${t}</button>`)));
+fill("#gal", A.samples.map((s) => `
+  <figure class="g" data-tag="${s.tag}" tabindex="0"><img src="${IMG + s.img}" alt="${s.title}" loading="lazy">
+    <figcaption>${s.title}<small>${A.sampleTags[s.tag]}</small></figcaption></figure>`));
+$$("#s-chips .chipbtn").forEach((b) => b.addEventListener("click", () => {
+  $$("#s-chips .chipbtn").forEach((x) => x.setAttribute("aria-pressed", x === b));
+  $$("#gal .g").forEach((g) => {
+    const show = b.dataset.tag === "all" || g.dataset.tag === b.dataset.tag;
+    g.hidden = !show; if (show) { g.style.animation = "none"; g.offsetWidth; g.style.animation = ""; }
+  });
+}));
+
+fill("#all-articles", `همه مقاله‌ها${icon("go", "ic--go")}`);
+const [a0, ...rest] = A.articles;
+fill("#art", `
+  <a class="art-main" href="#articles" data-reveal>
+    <figure><img src="${IMG + a0.img}" alt="" loading="lazy"></figure>
+    <span class="tag">${a0.tag}</span><h3>${a0.title}</h3><p>${a0.excerpt}</p>
+    <div class="meta"><span>${a0.date}</span><span>${fa(a0.mins)} دقیقه مطالعه</span></div>
+  </a>
+  <div class="art-list">${rest.map((a, i) => `
+    <a class="art-row" href="#articles" data-reveal style="--d:${i * 90}ms">
+      <figure><img src="${IMG + a.img}" alt="" loading="lazy"></figure>
+      <div><span class="tag">${a.tag}</span><h3>${a.title}</h3><div class="meta"><span>${a.date}</span><span>${fa(a.mins)} دقیقه مطالعه</span></div></div>
+    </a>`).join("")}</div>`);
+
+fill("#faq-cta", `${icon("chat")}پرسش از کارشناس`);
+fill("#faq-list", A.faqHtml());
+
+const cl = A.clients.map((c) => `<span>${c}</span>`).join("");
+fill("#clients", cl + cl + cl + cl);
+
+fill("#c-cta", `<a class="btn btn--sand" href="${A.contact.tel}">${icon("phone")}<span class="ltr">${A.contact.phone}</span></a>
+  <a class="btn btn--ghost-light" href="${A.contact.whatsapp}">${icon("chat")}پیام در واتساپ</a>`);
+fill("#c-info", `
+  <li><span class="ib">${icon("pin")}</span><div><b>دفتر مرکزی و شوروم</b><span>${A.contact.address}</span></div></li>
+  <li><span class="ib">${icon("clock")}</span><div><b>ساعات کاری</b>${A.contact.hours.map(([d, h]) => `<span>${d}: ${h}</span>`).join("")}</div></li>
+  <li><span class="ib">${icon("mail")}</span><div><b>ایمیل</b><span class="ltr">${A.contact.email}</span></div></li>`);
+
+fill("#ft-nav", A.nav.map(([h, t]) => `<li><a href="${h}">${t}</a></li>`));
+fill("#ft-prod", A.products.slice(0, 6).map((p) => `<li><a href="#products">${p.name}</a></li>`));
+fill("#fab", `${icon("chat")}<span>مشاوره رایگان</span>`);
+
+A.init();
+
+/* خط زمانی مراحل با اسکرول پر می‌شود */
+const track = $("#track"), sts = $$(".st", track);
+function progress() {
+  const r = track.getBoundingClientRect(), vh = innerHeight;
+  const vertical = getComputedStyle(track).gridTemplateColumns.split(" ").length === 1;
+  const p = vertical ? A.clamp((vh * 0.6 - r.top) / r.height) : A.clamp((vh * 0.82 - r.top) / (vh * 0.5));
+  track.style.setProperty("--p", A.reduced ? 1 : p);
+  sts.forEach((s, i) => s.classList.toggle("on", A.reduced || p > (i + 0.15) / sts.length));
+}
+addEventListener("scroll", progress, { passive: true }); addEventListener("resize", progress); progress();
+</script>
+</body>
+</html>
