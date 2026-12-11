@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>چاپ آتیه | سه طرح اولیه صفحه اصلی</title>
+<meta name="claude:search" content="Three homepage design drafts for the Persian print shop Chap Atieh (چاپ آتیه), an offset printing and advertising business. Switch between the drafts with the tabs at the top and preview each in desktop or mobile width. All drafts are right-to-left, animated, and use a teal, copper and sand palette.">
+<style>
+@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font-family:"Vazirmatn",system-ui,sans-serif;background:#302a26;color:#fdfcf9;display:flex;flex-direction:column}
+.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#221c18;flex-wrap:wrap}
+.bar b{font-size:.95rem;font-weight:800;margin-inline-end:auto;white-space:nowrap}
+.seg{display:flex;gap:4px;background:#302a26;padding:4px;border-radius:14px}
+.seg button{font:inherit;font-size:.86rem;font-weight:600;color:#dad3ca;background:none;border:0;padding:.5em 1em;border-radius:10px;cursor:pointer;white-space:nowrap;transition:background-color .25s,color .25s}
+.seg button:hover{color:#fff}
+.seg button[aria-pressed="true"]{background:#f8d193;color:#221c18}
+.seg button:focus-visible{outline:2px solid #d2f3f0;outline-offset:2px}
+.seg small{font-weight:500;opacity:.75}
+.stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
+iframe{border:0;width:100%;height:100%;background:#fdfcf9;transition:width .5s cubic-bezier(.2,.7,.2,1),height .5s cubic-bezier(.2,.7,.2,1),border-radius .5s}
+.phone iframe{width:390px;height:min(844px,calc(100% - 28px));border-radius:28px;box-shadow:0 0 0 8px #221c18,0 40px 80px -30px #000}
+@media (max-width:640px){#dev{display:none}.seg small{display:none}.bar b{flex-basis:100%}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>چاپ آتیه — طرح‌های صفحه اصلی</b>
+  <div class="seg" id="tabs" role="group" aria-label="انتخاب طرح">
+    <button data-d="1" aria-pressed="true">طرح ۱ <small>برگه چاپ</small></button>
+    <button data-d="2" aria-pressed="false">طرح ۲ <small>مرکب تیره</small></button>
+    <button data-d="3" aria-pressed="false">طرح ۳ <small>میز کار</small></button>
+  </div>
+  <div class="seg" id="dev" role="group" aria-label="اندازه نمایش">
+    <button data-v="desk" aria-pressed="true">دسکتاپ</button>
+    <button data-v="phone" aria-pressed="false">موبایل</button>
+  </div>
+</div>
+<div class="stage" id="stage"><iframe id="frame" title="پیش‌نمایش طرح" src="1.html"></iframe></div>
+<script>
+const frame = document.getElementById("frame"), stage = document.getElementById("stage");
+const press = (group, el) => group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el));
+function show(n, push) {
+  const btn = document.querySelector(`#tabs [data-d="${n}"]`); if (!btn) return;
+  press(document.getElementById("tabs"), btn);
+  const src = `${n}.html`;
+  if (!frame.src.endsWith(src)) frame.src = src;
+  if (push) { try { location.hash = "draft-" + n; } catch (e) {} }
+}
+document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.d, true)));
+document.querySelectorAll("#dev button").forEach((b) => b.addEventListener("click", () => {
+  press(document.getElementById("dev"), b); stage.classList.toggle("phone", b.dataset.v === "phone");
+}));
+const fromHash = () => { const m = /^#draft-([123])$/.exec(location.hash); show(m ? m[1] : "1", false); };
+addEventListener("hashchange", fromHash); fromHash();
+</script>
+</body>
+</html>

@@ -3,57 +3,98 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>چاپ آتیه | طرح‌های صفحه اصلی</title>
-<meta name="claude:search" content="Three homepage design drafts for the Persian print shop Chap Atieh (چاپ آتیه), an offset printing and advertising business. Switch between the drafts with the tabs at the top and preview each in desktop or mobile width. All drafts are right-to-left, animated, and use a teal, copper and sand palette.">
-<style>
-@font-face{font-family:"Vazirmatn";src:url("assets/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{font-family:"Vazirmatn",system-ui,sans-serif;background:#302a26;color:#fdfcf9;display:flex;flex-direction:column}
-.bar{display:flex;align-items:center;gap:12px;padding:10px 14px;background:#221c18;flex-wrap:wrap}
-.bar b{font-size:.95rem;font-weight:800;margin-inline-end:auto;white-space:nowrap}
-.seg{display:flex;gap:4px;background:#302a26;padding:4px;border-radius:14px}
-.seg button{font:inherit;font-size:.86rem;font-weight:600;color:#dad3ca;background:none;border:0;padding:.5em 1em;border-radius:10px;cursor:pointer;white-space:nowrap;transition:background-color .25s,color .25s}
-.seg button:hover{color:#fff}
-.seg button[aria-pressed="true"]{background:#f8d193;color:#221c18}
-.seg button:focus-visible{outline:2px solid #d2f3f0;outline-offset:2px}
-.seg small{font-weight:500;opacity:.75}
-.stage{flex:1;min-height:0;display:grid;place-items:center;overflow:hidden}
-iframe{border:0;width:100%;height:100%;background:#fdfcf9;transition:width .5s cubic-bezier(.2,.7,.2,1),height .5s cubic-bezier(.2,.7,.2,1),border-radius .5s}
-.phone iframe{width:390px;height:min(844px,calc(100% - 28px));border-radius:28px;box-shadow:0 0 0 8px #221c18,0 40px 80px -30px #000}
-@media (max-width:640px){#dev{display:none}.seg small{display:none}.bar b{flex-basis:100%}}
-</style>
+<title>چاپ آتیه | چاپ افست و تبلیغات</title>
+<meta name="claude:search" content="Homepage of Chap Atieh (چاپ آتیه), a Persian offset printing and advertising shop. Visitors browse popular print products, filter and search them, see the seven print steps, sample works, client logos and contact details. Right-to-left layout with a dark animated hero, tile grid, side navigation rail on desktop and a bottom tab bar on phones, in teal, copper and sand.">
+<meta name="description" content="چاپ افست اختصاصی با مشاوره رایگان، ماکت اولیه و نظارت مستقیم بر رنگ؛ کاتالوگ، بروشور، جعبه، شاپینگ بگ، ست اداری و لیبل.">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/home.css">
 </head>
 <body>
-<div class="bar">
-  <b>چاپ آتیه — طرح‌های صفحه اصلی</b>
-  <div class="seg" id="tabs" role="group" aria-label="انتخاب طرح">
-    <button data-d="1" aria-pressed="true">طرح ۱ <small>برگه چاپ</small></button>
-    <button data-d="2" aria-pressed="false">طرح ۲ <small>مرکب تیره</small></button>
-    <button data-d="3" aria-pressed="false">طرح ۳ <small>میز کار</small></button>
-  </div>
-  <div class="seg" id="dev" role="group" aria-label="اندازه نمایش">
-    <button data-v="desk" aria-pressed="true">دسکتاپ</button>
-    <button data-v="phone" aria-pressed="false">موبایل</button>
-  </div>
-</div>
-<div class="stage" id="stage"><iframe id="frame" title="پیش‌نمایش طرح" src="drafts/1.html"></iframe></div>
-<script>
-const frame = document.getElementById("frame"), stage = document.getElementById("stage");
-const press = (group, el) => group.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b === el));
-function show(n, push) {
-  const btn = document.querySelector(`#tabs [data-d="${n}"]`); if (!btn) return;
-  press(document.getElementById("tabs"), btn);
-  const src = `drafts/${n}.html`;
-  if (!frame.src.endsWith(src)) frame.src = src;
-  if (push) { try { location.hash = "draft-" + n; } catch (e) {} }
-}
-document.querySelectorAll("#tabs button").forEach((b) => b.addEventListener("click", () => show(b.dataset.d, true)));
-document.querySelectorAll("#dev button").forEach((b) => b.addEventListener("click", () => {
-  press(document.getElementById("dev"), b); stage.classList.toggle("phone", b.dataset.v === "phone");
-}));
-const fromHash = () => { const m = /^#draft-([123])$/.exec(location.hash); show(m ? m[1] : "1", false); };
-addEventListener("hashchange", fromHash); fromHash();
-</script>
+
+<aside class="side" id="side"></aside>
+
+<div class="main"><div class="inner">
+  <header class="top" id="topbar"></header>
+
+  <main>
+    <section class="hero" id="home">
+      <div class="hero-bg" aria-hidden="true">
+        <img class="hero-photo" id="hero-photo" alt="">
+        <span class="hero-shade"></span><span class="blob blob--a"></span><span class="blob blob--b"></span>
+      </div>
+      <p class="hero-chip hero-fade" style="--d:200ms"><i></i><span id="h-chip"></span></p>
+      <h1 id="h-title"></h1>
+      <p class="hero-lead hero-fade" style="--d:900ms" id="h-text"></p>
+      <div class="cta-row hero-fade" style="--d:1050ms" id="h-cta"></div>
+      <div class="fan" id="fan"></div>
+    </section>
+
+    <section class="strip" aria-label="چاپ آتیه در یک نگاه"><dl id="stats"></dl></section>
+
+    <section class="duo-start">
+      <div class="tile t-start" data-reveal><h2>چه چیزی می‌خواهید چاپ کنید؟</h2><div class="picks" id="picks"></div></div>
+      <div class="t-help" data-reveal style="--d:100ms">
+        <div><h2>مشاوره رایگان با کارشناس</h2><p>پیش از سفارش، درباره کاغذ، قطع و خدمات تکمیلی بپرسید.</p></div>
+        <a class="btn btn--white" id="help-cta"></a>
+      </div>
+    </section>
+
+    <section class="sec" id="products">
+      <div class="sec-hd" data-reveal>
+        <div><h2>پرفروش‌ترین محصولات چاپی</h2><p>محبوب‌ترین سفارش‌های مشتریان ما. فهرست کامل را در صفحه محصولات ببینید.</p></div>
+        <a class="btn btn--ink" id="all-products"></a>
+      </div>
+      <div class="sec-tools" data-reveal><div class="chips" id="p-chips" role="group" aria-label="دسته‌بندی محصولات"></div></div>
+      <div class="grid" id="grid"></div>
+    </section>
+
+    <section class="sec" id="process">
+      <div class="sec-hd" data-reveal><div><h2>از مشاوره تا تحویل، در ۷ گام</h2><p>در هر گام می‌دانید سفارش‌تان کجاست و قدم بعدی چیست.</p></div></div>
+      <div class="steps" id="steps"></div>
+    </section>
+
+    <section class="sec" id="samples">
+      <div class="sec-hd" data-reveal>
+        <div><h2>نمونه کارهای چاپ‌شده</h2><p>چند نمونه از سفارش‌های تحویل‌شده. بقیه را در صفحه نمونه کارها ببینید.</p></div>
+        <a class="btn btn--ink" id="all-samples"></a>
+      </div>
+      <div class="mosaic" id="mosaic"></div>
+    </section>
+
+    <section class="sec tile clients" aria-label="مشتریان" data-reveal>
+      <h2>همکاری با برندهای برتر</h2>
+      <div class="marquee" style="--dur:36s"><div class="marquee-track" id="clients"></div></div>
+    </section>
+
+    <section class="sec lite">
+      <div class="lite-tile" id="articles" data-reveal>
+        <div class="lite-hd"><h2>تازه‌ترین مقاله‌ها</h2><a class="textlink" id="all-articles"></a></div>
+        <div id="art-list"></div>
+      </div>
+      <div class="lite-tile" id="faq" data-reveal style="--d:100ms">
+        <div class="lite-hd"><h2>پرسش‌های رایج</h2><a class="textlink" id="all-faq"></a></div>
+        <div id="faq-list"></div>
+      </div>
+    </section>
+
+    <section class="sec contact" id="contact" data-reveal>
+      <div>
+        <h2>سفارش و استعلام قیمت</h2>
+        <p>برای استعلام قیمت یا هماهنگی بازدید از شوروم، تماس بگیرید یا در واتساپ پیام دهید.</p>
+        <div class="cta-row" id="c-cta"></div>
+      </div>
+      <ul class="info" id="c-info"></ul>
+    </section>
+  </main>
+
+  <footer class="ft" id="footer"></footer>
+</div></div>
+
+<nav class="tabbar" id="tabbar" aria-label="منوی پایین"></nav>
+
+<script src="js/content.js"></script>
+<script src="js/site.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
