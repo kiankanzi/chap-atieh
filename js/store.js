@@ -1,13 +1,22 @@
-/* چاپ آتیه — انبار داده نمایشی. همه چیز در حافظه مرورگر (localStorage) نگه داشته می‌شود
-   تا بعداً با یک سرور واقعی و پنل پیامک جایگزین شود. */
+/* چاپ آتیه — انبار داده. همه چیز در حافظه مرورگر (localStorage) نگه داشته می‌شود.
+   دو حالت دارد:
+   - نمایشی: بدون سرور، با کاربران و درخواست‌های نمونه.
+   - زنده (وقتی js/config.js نشانی سرور را بدهد): ورود و حساب کاربر روی سرور است و
+     داده‌های نمونه کاربران و درخواست‌ها ساخته نمی‌شود. بقیه داده‌ها هنوز در مرورگر است. */
 (function () {
-  /* با تغییر ساختار داده‌ها شماره نسخه بالا می‌رود و داده‌های نمایشی از نو ساخته می‌شود */
-  const KEY = "atieh.v2", S = window.ATIEH_STATIC;
+  const LIVE = !!(window.ATIEH_CONFIG && window.ATIEH_CONFIG.api);
+  /* با تغییر ساختار داده‌ها شماره نسخه بالا می‌رود و داده‌ها از نو ساخته می‌شود */
+  const KEY = LIVE ? "atieh.live.v2" : "atieh.v2", S = window.ATIEH_STATIC;
+  const fresh = () => {
+    const d = window.ATIEH_SEED();
+    if (LIVE) { d.users = []; d.requests = []; d.notices = []; d.session = null; }
+    return d;
+  };
 
   function read() {
     try { localStorage.removeItem("atieh.v1"); const d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && d.v === 2 ? d : null; } catch (e) { return null; }
   }
-  let db = read() || window.ATIEH_SEED();
+  let db = read() || fresh();
 
   const fa = (v) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[d]);
   const en = (v) => String(v).replace(/[۰-۹]/g, (d) => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, (d) => "٠١٢٣٤٥٦٧٨٩".indexOf(d));
@@ -33,13 +42,35 @@
 
   const DB = {
     get db() { return db; },
+    live: LIVE,
     S, fa, en, num, money, size, jdate, jtime, jparts, ago, months,
     onFail: null,
     save() {
       try { localStorage.setItem(KEY, JSON.stringify(db)); return true; }
       catch (e) { if (DB.onFail) DB.onFail(e); return false; }
     },
-    reset() { db = window.ATIEH_SEED(); DB.save(); },
+    reset() {
+      const me = LIVE ? DB.me() : null;
+      db = fresh();
+      if (me) { db.users.push(me); db.session = { userId: me.id }; }
+      DB.save();
+    },
+    /* حالت زنده: کاربری که سرور تأیید کرده در داده‌های مرورگر می‌نشیند؛ null یعنی نشستی نیست */
+    adopt(su) {
+      if (!su) { if (db.session) { db.session = null; DB.save(); } return null; }
+      const id = "u" + su.id;
+      let u = db.users.find((x) => x.id === id);
+      if (!u) { u = { id, logins: [] }; db.users.push(u); }
+      Object.assign(u, {
+        phone: su.phone, first: su.first || "", last: su.last || "", gender: su.gender || "", dob: su.dob || "", email: su.email || "",
+        company: su.company || "", city: su.city || "", address: su.address || "", role: su.role || "customer",
+        profileDone: !!su.profileDone, createdAt: su.createdAt || u.createdAt || DB.now(),
+      });
+      if (su.lastLoginAt && !u.logins.length) u.logins = [su.lastLoginAt];
+      db.session = { userId: id };
+      DB.save();
+      return u;
+    },
     uid: (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
     now: () => new Date().toISOString(),
 

@@ -385,7 +385,8 @@
           <label class="search search--in"><span class="sr-only">جستجو در کاربران</span><input type="search" id="u-q" placeholder="جستجو: نام، موبایل یا شرکت" autocomplete="off">${icon("search")}</label>
           <div class="chips" id="u-chips" role="group" aria-label="نقش"><button class="chipbtn" type="button" data-r="" aria-pressed="true">همه (${fa(d.users.length)})</button>
             ${S.roles.map((r) => `<button class="chipbtn" type="button" data-r="${r.id}" aria-pressed="false">${r.label} (${fa(d.users.filter((u) => u.role === r.id).length)})</button>`).join("")}</div>
-          <div id="u-tbl"></div>`, `<button class="btn btn--sand" type="button" id="u-new">${icon("plus")}کاربر جدید</button>`),
+          ${DB.live ? `<p class="notice">${icon("info")}<span><b>فقط کاربرانی که در همین مرورگر وارد شده‌اند دیده می‌شوند</b>حساب کاربران روی سرور ذخیره می‌شود و نقش کارکنان از فایل تنظیمات سرور خوانده می‌شود.</span></p>` : ""}
+          <div id="u-tbl"></div>`, DB.live ? "" : `<button class="btn btn--sand" type="button" id="u-new">${icon("plus")}کاربر جدید</button>`),
         ready(view) {
           function draw() {
             const term = en(q);
@@ -399,7 +400,7 @@
           on(view, "click", "#u-chips .chipbtn", (e, b) => { role = b.dataset.r; $$("#u-chips .chipbtn", view).forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
           $("#u-q", view).addEventListener("input", (e) => { q = e.target.value.trim(); draw(); });
           on(view, "click", "tr[data-go]", (e, tr) => { if (!e.target.closest("a")) A.go(tr.dataset.go); });
-          $("#u-new", view).addEventListener("click", () => A.modal({
+          if (!DB.live) $("#u-new", view).addEventListener("click", () => A.modal({
             title: "تعریف کاربر جدید",
             html: `<form id="nu" novalidate>${A.fieldsHtml(newFields, { role: "customer" }, "nu")}<p class="help" style="margin-top:10px">کاربر با همین شماره و کد پیامکی وارد می‌شود و بقیه مشخصات را خودش کامل می‌کند.</p>
               <div class="row-end"><button class="btn btn--line" type="button" data-close>انصراف</button><button class="btn btn--teal" type="submit">${icon("check")}ثبت کاربر</button></div></form>`,
@@ -423,7 +424,7 @@
     render(id) {
       const d = DB.db, u = DB.user(id), me = DB.me();
       if (!u) return frame("admin-users", "کاربران", A.empty("این کاربر پیدا نشد", "", `<a class="btn btn--teal" href="#admin-users">بازگشت به کاربران</a>`));
-      const reqs = sorted(d.requests.filter((r) => r.userId === u.id)), canRole = DB.can("users.edit") && u.id !== me.id;
+      const reqs = sorted(d.requests.filter((r) => r.userId === u.id)), canRole = DB.can("users.edit") && u.id !== me.id && !DB.live;
       const info = [["موبایل", `<span class="ltr">${fa(u.phone)}</span>`], ["جنسیت", esc(u.gender) || "—"], ["تاریخ تولد", u.dob ? fa(u.dob) : "—"], ["ایمیل", u.email ? `<span class="ltr">${esc(u.email)}</span>` : "—"],
         ["شرکت یا کسب‌وکار", esc(u.company) || "—"], ["شهر", esc(u.city) || "—"], ["نشانی", esc(u.address) || "—"], ["عضویت", DB.jdate(u.createdAt)],
         ["آخرین ورود", (u.logins || [])[0] ? DB.jtime(u.logins[0]) : "هنوز وارد نشده"], ["مشخصات", u.profileDone ? "کامل" : "ناقص"]];
@@ -438,7 +439,7 @@
             <section class="tile box"><h3>${icon("shield")}نقش و دسترسی</h3>
               ${canRole ? `<form id="role-form" novalidate>${A.fieldsHtml([{ id: "role", type: "select", label: "نقش کاربر", required: true, options: roleOpts() }], { role: u.role }, "rl")}
                   <button class="btn btn--teal" type="submit" style="margin-top:12px">${icon("check")}ذخیره نقش</button></form>`
-                : `<p><b>${esc(DB.role(u).label)}</b></p><p class="help">${u.id === me.id ? "نقش خودتان را نمی‌توانید تغییر دهید." : "تغییر نقش فقط برای مدیر کل ممکن است."}</p>`}
+                : `<p><b>${esc(DB.role(u).label)}</b></p><p class="help">${DB.live ? "نقش کارکنان در فایل تنظیمات سرور تعیین می‌شود." : u.id === me.id ? "نقش خودتان را نمی‌توانید تغییر دهید." : "تغییر نقش فقط برای مدیر کل ممکن است."}</p>`}
               <p class="help" style="margin-top:12px">دسترسی این نقش: ${DB.role(u).caps.map((c) => CAPS[c]).join("، ") || "فقط پنل کاربری"}</p></section>
           </div>`),
         ready(view) {

@@ -184,6 +184,14 @@
           f.addEventListener("submit", (e) => {
             e.preventDefault();
             const v = A.readForm(f, A.profileFields); if (!v) return;
+            if (DB.live) {
+              const btn = $("button[type=submit]", f); btn.disabled = true;
+              return A.api("auth/profile", v).then((r) => {
+                btn.disabled = false;
+                if (!r.ok) return A.toast(r.message, "err");
+                DB.adopt(r.user); A.shell(); A.toast("مشخصات ذخیره شد."); A.render();
+              });
+            }
             Object.assign(u, v, { profileDone: true }); DB.save(); A.shell(); A.toast("مشخصات ذخیره شد."); A.render();
           });
         },

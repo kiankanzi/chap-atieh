@@ -315,7 +315,7 @@
         <nav aria-label="دسترسی سریع">${NAV.slice(1).map((n) => `<a href="#${n.id}">${n.label}</a>`).join("")}<a href="#faq">پرسش‌های رایج</a><a href="#${acc}">${u ? "پنل کاربری" : "ورود / ثبت‌نام"}</a></nav>
         <div class="ft-c"><a class="ltr" href="tel:${esc(c.tel)}">${esc(c.phone)}</a><span>${esc(c.address)}</span></div>
       </div>
-      <div class="ft-bot"><span>© ۱۴۰۵ چاپخانه ${b.name}. تمامی حقوق محفوظ است.</span><span>نسخه نمایشی؛ داده‌ها فقط در همین مرورگر ذخیره می‌شوند.</span></div>`;
+      <div class="ft-bot"><span>© ۱۴۰۵ چاپخانه ${b.name}. تمامی حقوق محفوظ است.</span><span>${DB.live ? "ورود با پیامک فعال است؛ درخواست‌ها فعلاً فقط در همین مرورگر ذخیره می‌شوند." : "نسخه نمایشی؛ داده‌ها فقط در همین مرورگر ذخیره می‌شوند."}</span></div>`;
     setNav();
   }
   function setNav() {
@@ -384,6 +384,22 @@
     $$("[data-count]", root).forEach((el) => cio.observe(el));
   }
 
+  /* ── تماس با سرور (فقط در حالت زنده) ── */
+  const CFG = window.ATIEH_CONFIG || {};
+  async function api(route, body) {
+    let res;
+    try {
+      res = await fetch(CFG.api + "?r=" + route, {
+        method: body ? "POST" : "GET", credentials: "same-origin", cache: "no-store",
+        signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
+        headers: body ? { "Content-Type": "application/json", "X-Requested-With": "atieh" } : {},
+        body: body ? JSON.stringify(body) : undefined,
+      });
+    } catch (e) { return { ok: false, error: "network", message: "اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید و دوباره تلاش کنید." }; }
+    const j = await res.json().catch(() => null);
+    return j && typeof j.ok === "boolean" ? j : { ok: false, error: "server", message: "پاسخ سرور خوانده نشد. کمی بعد دوباره تلاش کنید." };
+  }
+
   function start() {
     document.documentElement.classList.add("js");
     DB.onFail = () => toast("حافظه مرورگر پر است؛ تغییر ذخیره نشد. چند تصویر بارگذاری‌شده را حذف کنید.", "err");
@@ -412,9 +428,14 @@
       if (A.cur.name !== "products") go("products"); else if (A.onQuery) A.onQuery();
     });
     document.addEventListener("submit", (e) => { if (!e.defaultPrevented) e.preventDefault(); }, false);
-    addEventListener("hashchange", render);
-    render();
-    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+    const boot = () => {
+      addEventListener("hashchange", render);
+      render();
+      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+    };
+    /* حالت زنده: پیش از نمایش اولین صفحه، نشست کاربر از سرور پرسیده می‌شود */
+    if (DB.live) api("auth/me").then((r) => { if (r.ok) { DB.adopt(r.user); shell(); } }).then(boot, boot);
+    else boot();
   }
 
   const A = window.A = {
@@ -422,7 +443,7 @@
     toast, modal, ask, shrink, pickImage,
     fieldHtml, fieldsHtml, readField, readForm, setError, answerText, isSize, dimsOf, SIZE,
     statHtml, faqHtml, badge, head, pimg, priceText, productCard, expertCard, empty,
-    page, go, render, shell, live, start,
+    page, go, render, shell, live, start, api,
     cur: { name: "home", param: "" }, query: "", returnTo: "", onQuery: null, onLeave: null,
   };
   page("404", { title: "صفحه پیدا نشد", render: () => head({ title: "این صفحه پیدا نشد", lead: "نشانی را بررسی کنید یا از منو به بخش دلخواه بروید.", crumbs: [["خانه", "home"], ["۴۰۴"]], side: `<a class="btn btn--sand" href="#home">بازگشت به خانه${icon("go", "ic--go")}</a>` }) });
