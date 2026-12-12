@@ -1,0 +1,2776 @@
+{
+ "settings": {
+  "contact": {
+   "phone": "۰۲۱-۳۶۰۵۸۷۲۸",
+   "tel": "+982136058728",
+   "whatsapp": "989101876181",
+   "email": "printatieh@gmail.com",
+   "address": "تهران، خیابان جمهوری، نرسیده به ظهیرالاسلام، کوچه مراغه، پلاک ۱۴",
+   "workshop": "تهران، نرسیده به خیابان ظهیرالاسلام، پلاک ۱۴",
+   "hours": "شنبه تا چهارشنبه: ۹:۰۰ تا ۱۷:۰۰\nپنج‌شنبه: ۹:۰۰ تا ۱۳:۰۰",
+   "instagram": "https://instagram.com/atiehprint",
+   "telegram": "https://t.me/989101876181",
+   "bale": "https://ble.ir/chapeatieh",
+   "eitaa": "https://eitaa.com/chapeatieh"
+  },
+  "about": {
+   "title": "بیش از بیست سال در بورس چاپ تهران",
+   "body": "چاپ آتیه با بیش از بیست سال سابقه در خیابان جمهوری، تمام خدمات طراحی و چاپ افست اختصاصی را زیر یک سقف ارائه می‌دهد؛ از مشاوره و ماکت اولیه تا لیتوگرافی، چاپ، خدمات تکمیلی و ارسال.\nما با دستگاه‌های هایدلبرگ چاپ می‌کنیم و در هر سفارش، رنگ را مستقیم کنترل می‌کنیم تا نتیجه با ماکت تأییدشده یکی باشد.\nبیش از ۱۵۰ محصول چاپی، از کاتالوگ و ست اداری تا جعبه، شاپینگ بگ و لیبل، با قیمت مناسب و تحویل به‌موقع به سراسر ایران ارسال می‌شود."
+  },
+  "featuredProducts": [
+   "catalog",
+   "brochure",
+   "packaging",
+   "shopping-bag",
+   "office-set",
+   "labels",
+   "poster",
+   "desk-calendar",
+   "notebook"
+  ]
+ },
+ "filters": [
+  {
+   "id": "cat",
+   "name": "دسته‌بندی",
+   "options": [
+    {
+     "id": "c0",
+     "label": "تبلیغاتی و بازاریابی",
+     "desc": "کاتالوگ، بروشور، پوستر، تقویم و دفتر یادداشت؛ هر آنچه برای معرفی کسب‌وکار و محصول خود به مشتری نیاز دارید."
+    },
+    {
+     "id": "c1",
+     "label": "اداری و مالی",
+     "desc": "سربرگ، پاکت، فاکتور، فولدر و ست اداری با هویت بصری یکپارچه سازمان شما."
+    },
+    {
+     "id": "c2",
+     "label": "بسته‌بندی",
+     "desc": "جعبه، شاپینگ بگ، کاغذ بسته‌بندی و تگ؛ با قالب و ابعاد اختصاصی محصول شما."
+    },
+    {
+     "id": "c3",
+     "label": "لیبل و اقلام ویژه",
+     "desc": "لیبل و برچسب، کارت اسکرچ و اقلام نمایشگاهی که به مواد یا برش خاص نیاز دارند."
+    }
+   ]
+  },
+  {
+   "id": "time",
+   "name": "زمان تحویل",
+   "options": [
+    {
+     "id": "t1",
+     "label": "تا ۵ روز کاری",
+     "desc": "محصولاتی که چاپ و خدمات تکمیلی ساده‌تری دارند و زودتر آماده می‌شوند."
+    },
+    {
+     "id": "t2",
+     "label": "۵ تا ۱۰ روز کاری",
+     "desc": "زمان معمول بیشتر سفارش‌های افست؛ شامل لیتوگرافی، چاپ و صحافی."
+    },
+    {
+     "id": "t3",
+     "label": "بیش از ۱۰ روز کاری",
+     "desc": "محصولاتی که قالب‌سازی، ساخت نمونه یا مونتاژ دستی دارند."
+    }
+   ]
+  },
+  {
+   "id": "fin",
+   "name": "خدمات تکمیلی",
+   "options": [
+    {
+     "id": "n1",
+     "label": "سلفون",
+     "desc": "روکش محافظ مات یا براق که کار را در برابر خط و رطوبت مقاوم می‌کند."
+    },
+    {
+     "id": "n2",
+     "label": "یووی موضعی",
+     "desc": "براق‌کردن بخشی از طرح، مثل لوگو، روی زمینه مات."
+    },
+    {
+     "id": "n3",
+     "label": "طلاکوب",
+     "desc": "انتقال فویل طلایی، نقره‌ای یا رنگی با حرارت روی بخشی از طرح."
+    },
+    {
+     "id": "n4",
+     "label": "صحافی",
+     "desc": "سیمی، منگنه یا چسب گرم برای کارهای چندبرگی مثل کاتالوگ و دفتر."
+    }
+   ]
+  }
+ ],
+ "products": [
+  {
+   "id": "catalog",
+   "name": "کاتالوگ",
+   "summary": "سیمی، منگنه‌ای و چسب گرم در قطع A4، A5 و خشتی",
+   "about": "کاتالوگ اولین چیزی است که مشتری از کسب‌وکار شما در دست می‌گیرد. در چاپ آتیه کاتالوگ را با صحافی سیمی، منگنه یا چسب گرم و در قطع‌های رایج یا اختصاصی چاپ می‌کنیم.\nپیش از چاپ، ماکت اولیه برای تأیید شما آماده می‌شود تا رنگ و صفحه‌آرایی دقیقاً همان باشد که می‌خواهید.",
+   "images": [
+    "assets/img/catalog.webp"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه ۱۳۵ تا ۲۵۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۷ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n1",
+     "n4"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": true,
+    "title": "پیش از ثبت درخواست",
+    "text": "تعداد صفحات کاتالوگ باید مضربی از ۴ باشد. اگر فایل آماده ندارید، گزینه «نیاز به طراحی» را انتخاب کنید."
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "pages",
+     "type": "number",
+     "label": "تعداد صفحات",
+     "required": true,
+     "half": true,
+     "help": "مضربی از ۴",
+     "placeholder": "مثلاً ۱۶",
+     "options": []
+    },
+    {
+     "id": "bind",
+     "type": "select",
+     "label": "نوع صحافی",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سیمی",
+      "منگنه",
+      "چسب گرم"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A5",
+      "خشتی ۲۰×۲۰",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۳۵ گرم",
+      "گلاسه ۱۷۰ گرم",
+      "گلاسه ۲۵۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "یووی موضعی",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "brochure",
+   "name": "بروشور",
+   "summary": "دولت، سه‌لت و آکاردئونی با برش و خط‌تای اختصاصی",
+   "about": "بروشور برای معرفی کوتاه و مؤثر محصول یا خدمات شماست. انواع تا (دولت، سه‌لت، آکاردئونی) و برش اختصاصی را با خط‌تای دقیق اجرا می‌کنیم.",
+   "images": [
+    "assets/img/brochure.jpg"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه ۱۳۵ تا ۱۷۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۷ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n1"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "fold",
+     "type": "select",
+     "label": "نوع تا",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "دولت",
+      "سه‌لت",
+      "آکاردئونی",
+      "بدون تا"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A5",
+      "A3",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۳۵ گرم",
+      "گلاسه ۱۷۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "radio",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "یووی موضعی",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "packaging",
+   "name": "جعبه و بسته‌بندی",
+   "summary": "جعبه مقوایی، کشویی و لوکس با طلاکوب و یووی موضعی",
+   "about": "بسته‌بندی بخشی از تجربه محصول شماست. جعبه مقوایی، کشویی و هارد باکس را بر اساس ابعاد محصول شما طراحی و قالب‌سازی می‌کنیم.\nبرای این محصول معمولاً ساخت نمونه اولیه پیش از تولید انجام می‌شود.",
+   "images": [
+    "assets/img/packaging.png"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "ایندربرد و پشت طوسی"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۱۰ تا ۱۵ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c2"
+    ],
+    "time": [
+     "t3"
+    ],
+    "fin": [
+     "n1",
+     "n2",
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "box",
+     "type": "select",
+     "label": "نوع جعبه",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "مقوایی تاشو",
+      "کشویی",
+      "هارد باکس",
+      "فست‌فود"
+     ]
+    },
+    {
+     "id": "dims",
+     "type": "size3",
+     "label": "ابعاد داخلی جعبه",
+     "required": true,
+     "half": false,
+     "help": "ابعاد داخلی را وارد کنید تا محصول شما در جعبه جا شود.",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "طول",
+      "عرض",
+      "ارتفاع"
+     ],
+     "unit": "سانتی‌متر"
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "ایندربرد ۳۰۰ گرم",
+      "ایندربرد ۳۵۰ گرم",
+      "پشت طوسی ۴۰۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "یووی موضعی",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "shopping-bag",
+   "name": "شاپینگ بگ",
+   "summary": "ساک دستی کرافت و گلاسه با دسته طنابی یا روبانی",
+   "about": "ساک دستی تبلیغاتی نام شما را از فروشگاه تا خانه مشتری می‌برد. ساک کرافت و گلاسه را با دسته طنابی، روبانی یا کاغذی تولید می‌کنیم.",
+   "images": [
+    "assets/img/shopping-bag.png"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "کرافت و گلاسه ۲۰۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۱۰ تا ۱۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c2"
+    ],
+    "time": [
+     "t3"
+    ],
+    "fin": [
+     "n1",
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "handle",
+     "type": "radio",
+     "label": "نوع دسته",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "طنابی",
+      "روبانی",
+      "کاغذی"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "کوچک ۲۰×۲۵",
+      "متوسط ۳۰×۴۰",
+      "بزرگ ۴۰×۵۰",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "custom",
+     "type": "size3",
+     "label": "ابعاد دلخواه ساک",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «ابعاد دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "عرض",
+      "ارتفاع",
+      "عمق کف"
+     ],
+     "unit": "سانتی‌متر"
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "کرافت ۱۲۰ گرم",
+      "گلاسه ۲۰۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "یووی موضعی",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "office-set",
+   "name": "ست اداری",
+   "summary": "سربرگ، پاکت، کارت ویزیت و فولدر با هویت یکپارچه",
+   "about": "ست اداری هماهنگ، هویت سازمان شما را در هر نامه و ملاقات یکسان نشان می‌دهد. سربرگ، پاکت، کارت ویزیت و فولدر را با یک رنگ و یک کیفیت چاپ می‌کنیم.",
+   "images": [
+    "assets/img/office-set.jpg"
+   ],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "تحریر و کتان ۱۰۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۷ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "items",
+     "type": "checks",
+     "label": "اقلام ست",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سربرگ A4",
+      "سربرگ A5",
+      "پاکت نامه",
+      "کارت ویزیت",
+      "فولدر"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۱۰۰ گرم",
+      "کتان ۱۰۰ گرم",
+      "گلاسه ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "طلاکوب",
+      "برجسته‌سازی"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "labels",
+   "name": "لیبل و برچسب",
+   "summary": "لیبل کاغذی و PVC مقاوم در برابر رطوبت و حرارت",
+   "about": "لیبل محصول باید در برابر رطوبت، سرما و جابه‌جایی دوام بیاورد. لیبل کاغذی پشت‌چسب‌دار و PVC شفاف یا سفید را با برش دلخواه تولید می‌کنیم.",
+   "images": [
+    "assets/img/labels.jpg"
+   ],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "کاغذ پشت‌چسب‌دار و PVC"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c3"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n2",
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گرد",
+      "مربع",
+      "مستطیل",
+      "برش اختصاصی"
+     ]
+    },
+    {
+     "id": "label-size",
+     "type": "size2",
+     "label": "ابعاد لیبل",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "عرض",
+      "ارتفاع"
+     ],
+     "unit": "میلی‌متر"
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "کاغذ پشت‌چسب‌دار",
+      "PVC سفید",
+      "PVC شفاف",
+      "متالایز"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "poster",
+   "name": "پوستر",
+   "summary": "چاپ پوستر تبلیغاتی در ابعاد متنوع با کاغذ گلاسه",
+   "about": "پوستر تبلیغاتی را در ابعاد A3 تا A1 و با رنگ‌های دقیق چاپ می‌کنیم؛ مناسب نمایشگاه، فروشگاه و رویداد.",
+   "images": [
+    "assets/img/poster.webp"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه ۱۳۵ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۲ تا ۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": [
+     "n1"
+    ]
+   },
+   "price": {
+    "mode": "range",
+    "from": 2400000,
+    "to": 5200000,
+    "note": "برای ۵۰۰ عدد، بسته به ابعاد"
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A3",
+      "A2",
+      "A1",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "custom",
+     "type": "size2",
+     "label": "ابعاد دلخواه پوستر",
+     "required": false,
+     "half": true,
+     "help": "فقط اگر «ابعاد دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "عرض",
+      "ارتفاع"
+     ],
+     "unit": "سانتی‌متر"
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۳۵ گرم",
+      "گلاسه ۱۷۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "desk-calendar",
+   "name": "تقویم رومیزی",
+   "summary": "تقویم رومیزی اختصاصی با پایه مقوایی و صفحات رنگی",
+   "about": "تقویم رومیزی یک سال تمام روی میز مشتری شما می‌ماند. تقویم را با پایه مقوایی محکم، صحافی سیمی و طرح اختصاصی هر ماه تولید می‌کنیم.",
+   "images": [
+    "assets/img/calendar.jpg",
+    "assets/img/calendar.webp"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه ۲۵۰ گرم + مقوا"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۱۰ تا ۱۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t3"
+    ],
+    "fin": [
+     "n1",
+     "n4"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": true,
+    "title": "سفارش تقویم سال جدید",
+    "text": "برای تحویل پیش از نوروز، درخواست خود را تا پایان دی ثبت کنید."
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "ایستاده",
+      "خوابیده"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۲۵۰ گرم",
+      "کتان ۲۵۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "یووی موضعی"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "notebook",
+   "name": "دفتر یادداشت",
+   "summary": "دفتر یادداشت تبلیغاتی با جلد اختصاصی و صحافی متنوع",
+   "about": "دفتر یادداشت تبلیغاتی با جلد سخت یا نرم، صحافی سیمی یا ته‌چسب و صفحات خط‌دار، ساده یا طرح اختصاصی.",
+   "images": [
+    "assets/img/notebook.jpeg"
+   ],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "تحریر ۸۰ گرم + جلد سخت"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۱۰ تا ۱۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t3"
+    ],
+    "fin": [
+     "n3",
+     "n4"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "cover",
+     "type": "radio",
+     "label": "نوع جلد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "جلد سخت",
+      "جلد نرم"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A5",
+      "A6",
+      "رقعی"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "کاهی ۷۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "طلاکوب",
+      "سلفون مات"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "business-card",
+   "name": "کارت ویزیت",
+   "summary": "کارت ویزیت کتان و گلاسه با طلاکوب و برجسته‌سازی",
+   "about": "کارت ویزیت روی کتان یا گلاسه ۳۰۰ گرم، با امکان سلفون، طلاکوب و گوشه گرد.",
+   "images": [],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "کتان و گلاسه ۳۰۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۳ تا ۵ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": [
+     "n1",
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "range",
+    "from": 850000,
+    "to": 1400000,
+    "note": "برای ۱۰۰۰ عدد، بسته به جنس و خدمات تکمیلی"
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۸٫۵ × ۴٫۸",
+      "۹ × ۵",
+      "مربع ۶ × ۶"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۳۰۰ گرم",
+      "کتان ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "radio",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "یووی موضعی",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "letterhead",
+   "name": "سربرگ",
+   "summary": "سربرگ اداری روی تحریر و کتان",
+   "about": "سربرگ A4 و A5 روی تحریر یا کتان ۱۰۰ گرم با رنگ ثابت سازمانی.",
+   "images": [],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "تحریر و کتان ۱۰۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۷ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "fixed",
+    "from": 1900000,
+    "to": "",
+    "note": "۱۰۰۰ برگ A4، تحریر ۱۰۰ گرم، چاپ چهاررنگ"
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A5"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۱۰۰ گرم",
+      "کتان ۱۰۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "envelope",
+   "name": "پاکت نامه",
+   "summary": "پاکت ملخی، A4 و A5 با چاپ اختصاصی",
+   "about": "پاکت نامه در قطع‌های ملخی، A5 و A4 با چاپ لوگو و نشانی.",
+   "images": [],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "تحریر ۱۰۰ تا ۱۲۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۷ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "ملخی",
+      "A5",
+      "A4"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۱۰۰ گرم",
+      "تحریر ۱۲۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "invoice",
+   "name": "فاکتور و قبض",
+   "summary": "فاکتور کاربن‌لس دو و سه برگ",
+   "about": "فاکتور، قبض و فرم اداری کاربن‌لس با شماره‌زنی و پرفراژ.",
+   "images": [],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "کاربن‌لس دو و سه برگ"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۷ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A5",
+      "A6"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "کاربن‌لس دو برگ",
+      "کاربن‌لس سه برگ"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "شماره‌زنی",
+      "پرفراژ"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "folder",
+   "name": "فولدر و پوشه",
+   "summary": "فولدر جیب‌دار با سلفون",
+   "about": "فولدر و پوشه تبلیغاتی با جیب داخلی، جای کارت ویزیت و سلفون مات یا براق.",
+   "images": [],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه ۳۰۰ گرم + سلفون"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۷ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n1"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A5"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "سلفون براق",
+      "یووی موضعی",
+      "طلاکوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "wrapping",
+   "name": "کاغذ بسته‌بندی",
+   "summary": "کاغذ کرافت و مومی با چاپ اختصاصی",
+   "about": "کاغذ بسته‌بندی کرافت و مومی با طرح تکرارشونده اختصاصی؛ مناسب فروشگاه، رستوران و هدیه.",
+   "images": [],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "کرافت و مومی"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۷ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c2"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۵۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۳۵ × ۵۰",
+      "۵۰ × ۷۰",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "کرافت",
+      "مومی"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "tag",
+   "name": "تگ و اتیکت",
+   "summary": "تگ پوشاک و اتیکت محصول",
+   "about": "تگ و اتیکت روی گلاسه و کتان ۳۵۰ گرم با سوراخ و نخ.",
+   "images": [],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه و کتان ۳۵۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۷ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c2"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵ × ۹",
+      "۴ × ۸",
+      "برش اختصاصی"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۳۵۰ گرم",
+      "کتان ۳۵۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "radio",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "طلاکوب",
+      "سلفون مات"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "scratch-card",
+   "name": "کارت اسکرچ",
+   "summary": "کارت قرعه‌کشی و تخفیف با لایه اسکرچ",
+   "about": "کارت اسکرچ برای قرعه‌کشی، تخفیف و باشگاه مشتریان با شماره‌زنی اختصاصی.",
+   "images": [],
+   "min": 1000,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه ۳۰۰ گرم + اسکرچ"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۱۰ تا ۱۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c3"
+    ],
+    "time": [
+     "t3"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۸٫۵ × ۴٫۸",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "شماره‌زنی"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "exhibition",
+   "name": "اقلام نمایشگاهی",
+   "summary": "استند مقوایی، وابلر و دنگلر",
+   "about": "اقلام نمایشگاهی و فروشگاهی روی مقوا و فوم‌برد.",
+   "images": [],
+   "min": 100,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "مقوا و فوم‌برد"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۷ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c3"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "نوع",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "استند مقوایی",
+      "وابلر",
+      "دنگلر"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "مقوا",
+      "فوم‌برد"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  }
+ ],
+ "samples": [
+  {
+   "id": "s1",
+   "title": "جعبه تبلیغاتی پپسی",
+   "tag": "بسته‌بندی",
+   "img": "assets/img/packaging.png",
+   "featured": true
+  },
+  {
+   "id": "s2",
+   "title": "بروشور سه‌لت",
+   "tag": "تبلیغاتی",
+   "img": "assets/img/brochure.jpg",
+   "featured": true
+  },
+  {
+   "id": "s3",
+   "title": "شاپینگ بگ نامی خودرو",
+   "tag": "بسته‌بندی",
+   "img": "assets/img/shopping-bag.png",
+   "featured": true
+  },
+  {
+   "id": "s4",
+   "title": "طلاکوب روی مقوای مشکی",
+   "tag": "خدمات تکمیلی",
+   "img": "assets/img/labels.jpg",
+   "featured": true
+  },
+  {
+   "id": "s5",
+   "title": "ست اداری",
+   "tag": "اداری",
+   "img": "assets/img/office-set.jpg",
+   "featured": true
+  },
+  {
+   "id": "s6",
+   "title": "کاتالوگ سیمی شرکتی",
+   "tag": "تبلیغاتی",
+   "img": "assets/img/catalog.webp",
+   "featured": true
+  },
+  {
+   "id": "s7",
+   "title": "تقویم رومیزی ۱۴۰۵",
+   "tag": "تبلیغاتی",
+   "img": "assets/img/calendar.webp",
+   "featured": true
+  },
+  {
+   "id": "s8",
+   "title": "پوستر تاشو",
+   "tag": "تبلیغاتی",
+   "img": "assets/img/poster.webp",
+   "featured": true
+  },
+  {
+   "id": "s9",
+   "title": "دفتر یادداشت و ماگ تبلیغاتی",
+   "tag": "تبلیغاتی",
+   "img": "assets/img/notebook.jpeg",
+   "featured": true
+  },
+  {
+   "id": "s10",
+   "title": "تقویم رومیزی اداری",
+   "tag": "اداری",
+   "img": "assets/img/calendar.jpg",
+   "featured": false
+  }
+ ],
+ "articles": [
+  {
+   "id": "offset-vs-digital",
+   "title": "چاپ افست یا دیجیتال؛ کدام برای سفارش شما مناسب‌تر است؟",
+   "tag": "راهنمای چاپ",
+   "img": "assets/img/hero-press.webp",
+   "date": "2026-12-04T13:22:30.567Z",
+   "mins": 6,
+   "published": true,
+   "excerpt": "تیراژ، زمان تحویل و دقت رنگ سه عاملی هستند که روش چاپ را تعیین می‌کنند.",
+   "body": "انتخاب روش چاپ بیش از هر چیز به تیراژ بستگی دارد. در چاپ افست هزینه اولیه ساخت زینک ثابت است و با بالا رفتن تعداد، قیمت هر برگ به‌سرعت پایین می‌آید.\n## چه زمانی افست؟\n- تیراژ ۵۰۰ عدد و بیشتر\n- نیاز به رنگ یکدست در همه نسخه‌ها\n- استفاده از رنگ ساختگی (پنتون)، طلاکوب یا یووی\n## چه زمانی دیجیتال؟\n- تیراژ کم و فوری\n- نمونه‌گیری پیش از چاپ اصلی\n- چاپ با اطلاعات متغیر مثل نام یا شماره\nاگر مطمئن نیستید، مشخصات سفارش را برای کارشناسان ما بفرستید تا هر دو روش را برایتان برآورد کنند."
+  },
+  {
+   "id": "paper-weight",
+   "title": "راهنمای انتخاب گرماژ کاغذ برای کاتالوگ و بروشور",
+   "tag": "کاغذ و مقوا",
+   "img": "assets/img/catalog.webp",
+   "date": "2026-11-25T13:22:30.567Z",
+   "mins": 4,
+   "published": true,
+   "excerpt": "گلاسه ۱۳۵ یا ۲۵۰ گرم؟ تفاوت را در دست و در هزینه ببینید.",
+   "body": "گرماژ یعنی وزن یک متر مربع کاغذ. هرچه گرماژ بالاتر باشد، کاغذ ضخیم‌تر و محکم‌تر است اما هزینه و وزن ارسال هم بیشتر می‌شود.\n## پیشنهاد ما\n- صفحات داخلی کاتالوگ: گلاسه ۱۳۵ تا ۱۷۰ گرم\n- جلد کاتالوگ: گلاسه ۲۵۰ تا ۳۰۰ گرم با سلفون\n- بروشور تاشو: گلاسه ۱۳۵ تا ۱۷۰ گرم تا خط تا ترک نخورد\nدر شوروم ما می‌توانید نمونه همه گرماژها را از نزدیک لمس کنید."
+  },
+  {
+   "id": "print-ready-file",
+   "title": "فایل خود را چطور برای چاپ آماده کنیم؟",
+   "tag": "آماده‌سازی فایل",
+   "img": "assets/img/brochure.jpg",
+   "date": "2026-11-16T13:22:30.567Z",
+   "mins": 5,
+   "published": true,
+   "excerpt": "حالت رنگ CMYK، حاشیه برش و رزولوشن مناسب، به زبان ساده.",
+   "body": "بیشتر خطاهای چاپ از فایل شروع می‌شود. با رعایت چند نکته ساده، فایل شما بدون رفت‌وبرگشت تأیید می‌شود.\n## سه نکته اصلی\n- حالت رنگ را روی CMYK بگذارید، نه RGB\n- از هر طرف ۳ تا ۵ میلی‌متر حاشیه برش (بلید) در نظر بگیرید\n- رزولوشن تصاویر دست‌کم ۳۰۰ dpi باشد\n## قالب فایل\nPDF با فونت‌های تبدیل‌شده به منحنی بهترین انتخاب است. فایل لایه‌باز PSD یا AI هم پذیرفته می‌شود."
+  },
+  {
+   "id": "finishing",
+   "title": "طلاکوب، یووی موضعی و سلفون؛ خدمات تکمیلی را بشناسید",
+   "tag": "خدمات تکمیلی",
+   "img": "assets/img/labels.jpg",
+   "date": "2026-11-07T13:22:30.567Z",
+   "mins": 7,
+   "published": true,
+   "excerpt": "هر کدام چه جلوه‌ای می‌دهد و برای چه محصولی مناسب است.",
+   "body": "خدمات تکمیلی پس از چاپ انجام می‌شود و ظاهر و دوام کار را تغییر می‌دهد.\n## سلفون\nلایه‌ای محافظ که مات یا براق است و کار را در برابر خط و رطوبت مقاوم می‌کند.\n## یووی موضعی\nبرق‌انداختن بخشی از طرح، مثل لوگو، روی زمینه مات.\n## طلاکوب\nانتقال فویل طلایی، نقره‌ای یا رنگی با حرارت؛ مناسب کارت ویزیت، جعبه و جلد."
+  }
+ ],
+ "faqs": [
+  {
+   "id": "q1",
+   "q": "چگونه سفارش چاپ خود را ثبت کنم؟",
+   "a": "محصول مورد نظر را انتخاب کنید، فرم درخواست را پر کنید و فایل خود را بفرستید. کارشناس ما پس از بررسی با شما تماس می‌گیرد و پیش‌فاکتور می‌دهد."
+  },
+  {
+   "id": "q2",
+   "q": "حداقل تیراژ چاپ افست چقدر است؟",
+   "a": "برای بیشتر محصولات از ۵۰۰ عدد و برای ست اداری و لیبل از ۱۰۰۰ عدد شروع می‌شود."
+  },
+  {
+   "id": "q3",
+   "q": "سفارش‌ها چند روزه تحویل داده می‌شوند؟",
+   "a": "بسته به محصول، از ۲ تا ۱۵ روز کاری. زمان هر محصول در صفحه همان محصول نوشته شده است."
+  },
+  {
+   "id": "q4",
+   "q": "آیا خدمات طراحی هم ارائه می‌دهید؟",
+   "a": "بله. هنگام ثبت درخواست گزینه «نیاز به طراحی دارم» را انتخاب کنید تا طراح ما با شما هماهنگ شود."
+  },
+  {
+   "id": "q5",
+   "q": "آیا قبل از سفارش می‌توانم نمونه کار و کاغذ را ببینم؟",
+   "a": "بله. در شوروم خیابان جمهوری می‌توانید نمونه‌های چاپ‌شده و انواع کاغذ و مقوا را از نزدیک ببینید."
+  },
+  {
+   "id": "q6",
+   "q": "آیا چاپ‌ها گارانتی کیفیت دارند؟",
+   "a": "هر سفارش پیش از تحویل کنترل کیفیت می‌شود. اگر نتیجه با ماکت تأییدشده مغایرت داشته باشد، آن را بررسی و جبران می‌کنیم."
+  }
+ ],
+ "experts": [
+  {
+   "id": "e1",
+   "name": "مریم احمدی",
+   "role": "کارشناس محصولات تبلیغاتی",
+   "scope": "کاتالوگ، بروشور، تقویم و دفترچه",
+   "phone": "+982136058728",
+   "whatsapp": "989101876181"
+  },
+  {
+   "id": "e2",
+   "name": "علی رحیمی",
+   "role": "کارشناس بسته‌بندی",
+   "scope": "جعبه، شاپینگ بگ و کاغذ بسته‌بندی",
+   "phone": "+982136058728",
+   "whatsapp": "989101876181"
+  },
+  {
+   "id": "e3",
+   "name": "سارا کریمی",
+   "role": "کارشناس ست اداری و لیبل",
+   "scope": "سربرگ، پاکت، فاکتور و لیبل",
+   "phone": "+982136058728",
+   "whatsapp": "989101876181"
+  }
+ ],
+ "clients": [
+  {
+   "id": "k1",
+   "name": "کوکاکولا",
+   "logo": "assets/clients/cocacola.svg",
+   "h": 2.3
+  },
+  {
+   "id": "k2",
+   "name": "پپسی",
+   "logo": "assets/clients/pepsi.png",
+   "h": 1.25
+  },
+  {
+   "id": "k3",
+   "name": "نامی خودرو",
+   "logo": "assets/clients/nami.webp",
+   "h": 1.1
+  },
+  {
+   "id": "k4",
+   "name": "جوجو",
+   "logo": "assets/clients/jojo.webp",
+   "h": 1.45
+  },
+  {
+   "id": "k5",
+   "name": "سداد",
+   "logo": "assets/clients/sadad.svg",
+   "h": 0.72
+  }
+ ]
+}

@@ -55,6 +55,7 @@
 
   /* ── پیام کوتاه و پنجره ── */
   function toast(msg, kind = "ok") {
+    if (!msg) return; /* پیام خالی یعنی خطا قبلاً گفته شده است */
     let box = $("#toasts");
     if (!box) { box = document.createElement("div"); box.id = "toasts"; box.setAttribute("aria-live", "polite"); document.body.append(box); }
     const t = document.createElement("div");
@@ -97,6 +98,15 @@
     });
   });
 
+  /* تا پایان یک کار دکمه خاموش می‌ماند تا دو بار فرستاده نشود؛ اگر کار در جریان باشد null برمی‌گرداند */
+  async function run(btn, job) {
+    if (btn && btn.disabled) return null;
+    if (btn) { btn.disabled = true; btn.classList.add("is-busy"); }
+    try { return await job(); }
+    catch (e) { console.error(e); return { ok: false, message: "کار انجام نشد. دوباره تلاش کنید." }; }
+    finally { if (btn) { btn.disabled = false; btn.classList.remove("is-busy"); } }
+  }
+
   /* ── فیلدهای فرم ──
      هر فیلد: { id, type, label, required, half, help, placeholder, options }
      type: text | textarea | number | select | radio | checks | check | date | file | size2 | size3 | tel | email
@@ -108,6 +118,12 @@
   const dimsOf = (f) => SIZE[f.type].map((n, i) => ((f.dims || [])[i] || "").trim() || n);
   const dec = (n) => fa(String(n)).replace(".", "٫");
   const filesHtml = (list) => list.map((x, i) => `<li>${icon("file")}<span>${esc(x.name)}</span><small>${DB.size(x.size)}</small><button type="button" data-rmfile="${i}" aria-label="حذف ${esc(x.name)}">${icon("x")}</button></li>`).join("");
+  /* فهرست فایل‌های ثبت‌شده؛ در حالت زنده هر فایل پیوند دریافت دارد */
+  const fileName = (x) => { const url = DB.fileUrl(x); return url ? `<a href="${esc(url)}" download="${esc(x.name)}">${esc(x.name)}</a>` : `<span>${esc(x.name)}</span>`; };
+  const fileList = (list) => (list || []).length ? `<ul class="files files--ro">${list.map((x) => `<li>${icon("file")}${fileName(x)}<small>${DB.size(x.size)}</small></li>`).join("")}</ul>` : "";
+  /* محدودیت‌های بارگذاری را سرور می‌گوید (فقط حالت زنده) */
+  const limits = () => (DB.db.meta || {}).upload || null;
+  const setFiles = (el, list) => { el.dataset.files = JSON.stringify(list); $(".files", el).innerHTML = filesHtml(list); };
 
   function fieldHtml(f, v, ns = "f") {
     const id = `${ns}-${f.id}`, req = f.required ? '<i class="req" aria-hidden="true">*</i>' : "";
@@ -142,11 +158,12 @@
           ${f.unit ? `<span class="dim-unit">${esc(f.unit)}</span>` : ""}</div>`, true);
       }
       case "file": {
-        const list = Array.isArray(v) ? v : [];
+        /* فایلی که هنوز به سرور نرفته فقط تا وقتی صفحه باز است در دسترس است */
+        const list = (Array.isArray(v) ? v : []).filter((x) => !x.lid || DB.blobs.has(x.lid)), lim = limits();
         return `<div class="field${f.half ? "" : " full"}" data-fid="${esc(f.id)}" data-type="file" data-files="${esc(JSON.stringify(list))}">
           <span class="lbl" id="${id}-l">${esc(f.label)}${req}</span>
-          <div class="filebox"><input type="file" id="${id}" multiple class="sr-only" aria-labelledby="${id}-l"><label class="btn btn--line" for="${id}">${icon("upload")}انتخاب فایل</label><ul class="files">${filesHtml(list)}</ul></div>
-          ${help}<small class="err" hidden></small></div>`;
+          <div class="filebox"><input type="file" id="${id}" multiple class="sr-only" aria-labelledby="${id}-l"${lim ? ` accept="${lim.types.map((t) => "." + t).join(",")}"` : ""}><label class="btn btn--line" for="${id}">${icon("upload")}انتخاب فایل</label><ul class="files">${filesHtml(list)}</ul></div>
+          ${help}${lim ? `<small class="help">حجم هر فایل تا ${DB.size(lim.maxBytes)}</small>` : ""}<small class="err" hidden></small></div>`;
       }
       default: return wrap(`<input class="inp${f.type === "tel" || f.type === "email" ? " ltr" : ""}" id="${id}" type="${f.type === "email" ? "email" : "text"}"${f.type === "tel" ? ' inputmode="tel"' : ""}${ph} value="${esc(v)}" autocomplete="off">`);
     }
@@ -202,10 +219,30 @@
     return null;
   }
   const fieldsHtml = (fields, vals = {}, ns = "f") => `<div class="fields">${fields.map((f) => fieldHtml(f, vals[f.id], ns)).join("")}</div>`;
+  /* فایل‌های انتخاب‌شده در فیلدهای فایل را پیش از ثبت فرم به سرور می‌فرستد و در values جای
+     هر کدام مشخصات فایل ذخیره‌شده را می‌گذارد. درصد پیشرفت روی دکمه دیده می‌شود.
+     در حالت نمایشی چیزی فرستاده نمی‌شود. */
+  async function sendFiles(root, fields, values, btn) {
+    const jobs = fields.filter((f) => f.type === "file" && (values[f.id] || []).length);
+    const todo = (l) => l.reduce((n, x) => n + (x.id ? 0 : x.size), 0), total = jobs.reduce((n, f) => n + todo(values[f.id]), 0);
+    const label = btn ? btn.innerHTML : "";
+    let base = 0;
+    try {
+      for (const f of jobs) {
+        const r = await DB.act.uploadFiles(values[f.id], (n) => { if (btn && total) btn.textContent = `در حال بارگذاری فایل‌ها… ${fa(Math.min(99, Math.floor(((base + n) / total) * 100)))}٪`; });
+        if (!r.ok) { setError(root, f, r.message); toast(r.message, "err"); return r; }
+        base += todo(values[f.id]); values[f.id] = r.files;
+        /* اگر ثبت فرم بعداً خطا بدهد، این فایل‌ها دوباره فرستاده نمی‌شوند */
+        const el = fieldEl(root, f); if (el) setFiles(el, r.files);
+      }
+      return { ok: true };
+    } finally { if (btn) btn.innerHTML = label; }
+  }
+
   /* نمایش یک پاسخ ثبت‌شده */
   function answerText(a) {
     const v = a.value;
-    if (a.type === "file") return (v || []).length ? `<ul class="files files--ro">${v.map((x) => `<li>${icon("file")}<span>${esc(x.name)}</span><small>${DB.size(x.size)}</small></li>`).join("")}</ul>` : "—";
+    if (a.type === "file") return fileList(v) || "—";
     if (isSize(a.type)) { const d = dimsOf(a); return Array.isArray(v) && v.length ? v.map((n, i) => `${esc(d[i] || "")} ${dec(n)}`).join(" × ") + (a.unit ? " " + esc(a.unit) : "") : "—"; }
     if (Array.isArray(v)) return v.length ? esc(v.join("، ")) : "—";
     if (typeof v === "boolean") return v ? "بله" : "خیر";
@@ -239,13 +276,16 @@
     modal({
       title, wide: true, onClose: (v) => res(v || null),
       html: `<label class="btn btn--teal" for="pick-up">${icon("upload")}بارگذاری تصویر تازه</label><input type="file" id="pick-up" accept="image/*" class="sr-only">
-        <p class="help" style="margin-block:10px">یا یکی از تصاویر موجود را انتخاب کنید. تصویر بارگذاری‌شده کوچک و در همین مرورگر ذخیره می‌شود.</p>
+        <p class="help" style="margin-block:10px">یا یکی از تصاویر موجود را انتخاب کنید. تصویر بارگذاری‌شده کوچک و ${DB.live ? "روی سرور" : "در همین مرورگر"} ذخیره می‌شود.</p>
         <div class="lib">${[...set].map((s) => `<button type="button" data-src="${esc(s)}"><img src="${esc(s)}" alt="" loading="lazy"></button>`).join("")}</div>`,
       ready: (el, close) => {
         on(el, "click", "[data-src]", (e, b) => close(b.dataset.src));
-        $("#pick-up", el).addEventListener("change", (e) => {
-          const f = e.target.files[0]; if (!f) return;
-          shrink(f).then(close, () => toast("این فایل تصویر نیست یا خوانده نشد.", "err"));
+        $("#pick-up", el).addEventListener("change", async (e) => {
+          const f = e.target.files[0], lbl = $('label[for="pick-up"]', el); if (!f || lbl.classList.contains("is-busy")) return;
+          lbl.classList.add("is-busy");
+          const r = await DB.act.uploadImage(f);
+          lbl.classList.remove("is-busy"); e.target.value = "";
+          if (r.ok) close(r.url); else toast(r.message, "err");
         });
       },
     });
@@ -315,7 +355,7 @@
         <nav aria-label="دسترسی سریع">${NAV.slice(1).map((n) => `<a href="#${n.id}">${n.label}</a>`).join("")}<a href="#faq">پرسش‌های رایج</a><a href="#${acc}">${u ? "پنل کاربری" : "ورود / ثبت‌نام"}</a></nav>
         <div class="ft-c"><a class="ltr" href="tel:${esc(c.tel)}">${esc(c.phone)}</a><span>${esc(c.address)}</span></div>
       </div>
-      <div class="ft-bot"><span>© ۱۴۰۵ چاپخانه ${b.name}. تمامی حقوق محفوظ است.</span><span>${DB.live ? "ورود با پیامک فعال است؛ درخواست‌ها فعلاً فقط در همین مرورگر ذخیره می‌شوند." : "نسخه نمایشی؛ داده‌ها فقط در همین مرورگر ذخیره می‌شوند."}</span></div>`;
+      <div class="ft-bot"><span>© ۱۴۰۵ چاپخانه ${b.name}. تمامی حقوق محفوظ است.</span><span>${DB.live ? "طراحی و چاپ افست اختصاصی" : "نسخه نمایشی؛ داده‌ها فقط در همین مرورگر ذخیره می‌شوند."}</span></div>`;
     setNav();
   }
   function setNav() {
@@ -339,15 +379,30 @@
     if (replace) { try { history.replaceState(null, "", "#" + hash); return render(); } catch (e) { /* در قاب محدود */ } }
     if (location.hash.slice(1) === hash) render(); else location.hash = hash;
   }
-  function render() {
-    let [name, param] = parse(), p = pages[name];
+  /* هر صفحه می‌تواند load داشته باشد: در حالت زنده پیش از نمایش، داده‌اش را از سرور می‌آورد.
+     render(false) همان صفحه را با داده‌های فعلی دوباره می‌کشد (پس از کاری که پاسخش داده تازه را آورده). */
+  let turn = 0;
+  const loading = (on) => document.documentElement.classList.toggle("loading", on);
+  async function render(fresh) {
+    const [name, param] = parse(), p = pages[name], mine = ++turn;
+    loading(false);
     if (p.auth && !DB.me()) { A.returnTo = location.hash.slice(1); return go("login", true); }
+    const denied = p.cap && !p.cap.some((c) => DB.can(c));
+    let failed = null;
+    if (DB.live && p.load && !denied && fresh !== false) {
+      loading(true);
+      const r = await p.load(param);
+      if (mine !== turn) return; /* در این فاصله صفحه دیگری خواسته شده */
+      loading(false);
+      if (p.auth && !DB.me()) return; /* نشست تمام شده؛ صفحه ورود باز می‌شود */
+      if (!r.ok) failed = r;
+    }
     if (A.onLeave) { A.onLeave(); A.onLeave = null; }
     A.cur = { name, param }; A.onQuery = null;
     if (name !== "products") { A.query = ""; const q = $("#q"); if (q) q.value = ""; }
     $$(".modal").forEach((m) => m.remove());
-    let out = p.cap && !p.cap.some((c) => DB.can(c))
-      ? head({ title: "دسترسی ندارید", lead: "نقش کاربری شما اجازه دیدن این بخش را ندارد.", crumbs: [["خانه", "home"], ["دسترسی"]] })
+    let out = failed ? head({ title: "اطلاعات این صفحه دریافت نشد", lead: failed.message || "کمی بعد دوباره تلاش کنید.", crumbs: [["خانه", "home"], ["خطا"]], side: `<button class="btn btn--sand" type="button" data-retry>${icon("refresh")}تلاش دوباره</button>` })
+      : denied ? head({ title: "دسترسی ندارید", lead: "نقش کاربری شما اجازه دیدن این بخش را ندارد.", crumbs: [["خانه", "home"], ["دسترسی"]] })
       : p.render(param);
     if (out == null) return;
     if (typeof out === "string") out = { html: out };
@@ -356,7 +411,7 @@
     view.className = "view in"; view.innerHTML = out.html; old.replaceWith(view);
     document.title = (out.title || p.title ? (out.title || p.title) + " | " : "") + "چاپ آتیه | چاپ افست و تبلیغات";
     setNav();
-    scrollTo({ top: 0, behavior: "instant" });
+    if (fresh !== false) scrollTo({ top: 0, behavior: "instant" });
     if (out.ready) out.ready(view);
     live(view);
   }
@@ -384,22 +439,6 @@
     $$("[data-count]", root).forEach((el) => cio.observe(el));
   }
 
-  /* ── تماس با سرور (فقط در حالت زنده) ── */
-  const CFG = window.ATIEH_CONFIG || {};
-  async function api(route, body) {
-    let res;
-    try {
-      res = await fetch(CFG.api + "?r=" + route, {
-        method: body ? "POST" : "GET", credentials: "same-origin", cache: "no-store",
-        signal: AbortSignal.timeout ? AbortSignal.timeout(20000) : undefined,
-        headers: body ? { "Content-Type": "application/json", "X-Requested-With": "atieh" } : {},
-        body: body ? JSON.stringify(body) : undefined,
-      });
-    } catch (e) { return { ok: false, error: "network", message: "اتصال به سرور برقرار نشد. اینترنت خود را بررسی کنید و دوباره تلاش کنید." }; }
-    const j = await res.json().catch(() => null);
-    return j && typeof j.ok === "boolean" ? j : { ok: false, error: "server", message: "پاسخ سرور خوانده نشد. کمی بعد دوباره تلاش کنید." };
-  }
-
   function start() {
     document.documentElement.classList.add("js");
     DB.onFail = () => toast("حافظه مرورگر پر است؛ تغییر ذخیره نشد. چند تصویر بارگذاری‌شده را حذف کنید.", "err");
@@ -412,38 +451,61 @@
     });
     const clear = (e) => { const f = e.target.closest && e.target.closest(".field.bad"); if (f) { f.classList.remove("bad"); $(".err", f).hidden = true; } };
     document.addEventListener("input", clear); document.addEventListener("change", clear);
+    /* انتخاب فایل: در حالت نمایشی فقط نام و حجم نگه داشته می‌شود؛ در حالت زنده خود فایل تا
+       لحظه ثبت فرم در DB.blobs می‌ماند و نوع و حجمش با محدودیت‌های سرور سنجیده می‌شود */
     document.addEventListener("change", (e) => {
       const inp = e.target; if (!inp.matches || !inp.matches('.filebox input[type="file"]')) return;
-      const f = inp.closest(".field"), list = JSON.parse(f.dataset.files || "[]");
-      [...inp.files].forEach((x) => list.push({ name: x.name, size: x.size }));
-      f.dataset.files = JSON.stringify(list); $(".files", f).innerHTML = filesHtml(list); inp.value = "";
+      const f = inp.closest(".field"), list = JSON.parse(f.dataset.files || "[]"), lim = limits(), bad = [];
+      [...inp.files].forEach((x) => {
+        if (!lim) return list.push({ name: x.name, size: x.size });
+        const ext = (/\.([^.]+)$/.exec(x.name) || [])[1] || "";
+        if (!lim.types.includes(ext.toLowerCase())) return bad.push(`نوع فایل «${x.name}» پذیرفته نمی‌شود.`);
+        if (!x.size) return bad.push(`فایل «${x.name}» خالی است.`);
+        if (x.size > lim.maxBytes) return bad.push(`حجم «${x.name}» بیشتر از ${DB.size(lim.maxBytes)} است.`);
+        if (list.length >= lim.maxFilesPerField) return bad.push(`حداکثر ${fa(lim.maxFilesPerField)} فایل برای هر مورد پذیرفته می‌شود.`);
+        const lid = DB.uid("l"); DB.blobs.set(lid, x); list.push({ lid, name: x.name, size: x.size });
+      });
+      setFiles(f, list); inp.value = "";
+      [...new Set(bad)].slice(0, 3).forEach((m) => toast(m, "err"));
     });
     on(document, "click", "[data-rmfile]", (e, b) => {
       const f = b.closest(".field"), list = JSON.parse(f.dataset.files || "[]");
-      list.splice(+b.dataset.rmfile, 1); f.dataset.files = JSON.stringify(list); $(".files", f).innerHTML = filesHtml(list);
+      const [x] = list.splice(+b.dataset.rmfile, 1); if (x && x.lid) DB.blobs.delete(x.lid);
+      setFiles(f, list);
     });
+    on(document, "click", "[data-retry]", () => render());
     document.addEventListener("input", (e) => {
       if (e.target.id !== "q") return;
       A.query = e.target.value.trim();
       if (A.cur.name !== "products") go("products"); else if (A.onQuery) A.onQuery();
     });
     document.addEventListener("submit", (e) => { if (!e.defaultPrevented) e.preventDefault(); }, false);
-    const boot = () => {
-      addEventListener("hashchange", render);
-      render();
-      requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+    const show = () => requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.add("ready")));
+    const boot = () => { addEventListener("hashchange", render); render(); show(); };
+    if (!DB.live) return boot();
+    /* حالت زنده: پیش از نمایش اولین صفحه، محتوای سایت و کاربر واردشده از سرور می‌آید */
+    DB.onAuthLost = () => {
+      shell(); toast("نشست شما تمام شده است؛ دوباره وارد شوید.", "err");
+      if ((pages[A.cur.name] || {}).auth) { A.returnTo = location.hash.slice(1); go("login"); }
     };
-    /* حالت زنده: پیش از نمایش اولین صفحه، نشست کاربر از سرور پرسیده می‌شود */
-    if (DB.live) api("auth/me").then((r) => { if (r.ok) { DB.adopt(r.user); shell(); } }).then(boot, boot);
-    else boot();
+    const open = async () => {
+      loading(true);
+      const r = await DB.boot();
+      loading(false);
+      if (r.ok) { shell(); return boot(); }
+      $("#view").innerHTML = head({ title: "سایت باز نشد", lead: r.message || "کمی بعد دوباره تلاش کنید.", side: `<button class="btn btn--sand" type="button" id="boot-retry">${icon("refresh")}تلاش دوباره</button>` });
+      $("#boot-retry").addEventListener("click", () => { $("#view").innerHTML = ""; open(); });
+      show();
+    };
+    open();
   }
 
   const A = window.A = {
     S, DB, icon, fa, en, $, $$, esc, nl, on, clamp, reduced, pad,
-    toast, modal, ask, shrink, pickImage,
-    fieldHtml, fieldsHtml, readField, readForm, setError, answerText, isSize, dimsOf, SIZE,
+    toast, modal, ask, run, shrink, pickImage,
+    fieldHtml, fieldsHtml, readField, readForm, setError, answerText, fileList, fileName, sendFiles, isSize, dimsOf, SIZE,
     statHtml, faqHtml, badge, head, pimg, priceText, productCard, expertCard, empty,
-    page, go, render, shell, live, start, api,
+    page, go, render, redraw: () => render(false), shell, live, start, api: DB.api,
     cur: { name: "home", param: "" }, query: "", returnTo: "", onQuery: null, onLeave: null,
   };
   page("404", { title: "صفحه پیدا نشد", render: () => head({ title: "این صفحه پیدا نشد", lead: "نشانی را بررسی کنید یا از منو به بخش دلخواه بروید.", crumbs: [["خانه", "home"], ["۴۰۴"]], side: `<a class="btn btn--sand" href="#home">بازگشت به خانه${icon("go", "ic--go")}</a>` }) });

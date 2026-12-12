@@ -71,6 +71,8 @@
   ];
   A.page("product", {
     nav: "products", param: true,
+    /* فرم محصول باید همان باشد که سرور می‌شناسد؛ اگر محتوا کهنه شده باشد تازه می‌شود */
+    load: () => DB.pull("site", 60000),
     render(id) {
       const d = DB.db, p = DB.product(id);
       if (!p || (!p.active && !DB.can("products"))) return gone("این محصول پیدا نشد", "products", "همه محصولات");
@@ -137,30 +139,39 @@
           $("#to-req", view).addEventListener("click", () => $("#req", view).scrollIntoView({ behavior: A.reduced ? "auto" : "smooth" }));
           if (want) want.addEventListener("change", () => { $("#d-more", view).hidden = !want.checked; });
           const dc = $("#draft-clear", view);
-          if (dc) dc.addEventListener("click", () => { delete d.draft; DB.save(); A.render(); });
+          if (dc) dc.addEventListener("click", () => { delete d.draft; DB.save(); A.redraw(); });
 
-          form.addEventListener("submit", (e) => {
+          form.addEventListener("submit", async (e) => {
             e.preventDefault();
+            const btn = $("button[type=submit]", form); if (btn.disabled) return;
             const vals = A.readForm(form, p.form); if (!vals) return;
-            let design = { wanted: false, note: "", files: [] };
+            let design = { wanted: false, note: "", files: [] }, dv = null;
             if (want && want.checked) {
-              const dv = A.readForm(form, designFields); if (!dv) return;
+              dv = A.readForm(form, designFields); if (!dv) return;
               design = { wanted: true, note: dv["d-note"], files: dv["d-files"] };
             }
             const u = DB.me();
-            if (!u) {
+            /* بدون ورود یا با مشخصات ناقص، فرم نگه داشته می‌شود تا پس از ورود ثبت شود */
+            if (!u || !u.profileDone) {
               d.draft = { pid: p.id, values: vals, design }; DB.save();
               A.returnTo = "product-" + p.id;
-              A.toast("برای ثبت درخواست وارد شوید؛ فرم شما حفظ شده است.");
+              A.toast(u ? "ابتدا مشخصات حساب خود را کامل کنید؛ فرم شما حفظ شده است." : "برای ثبت درخواست وارد شوید؛ فرم شما حفظ شده است.");
               return A.go("login");
             }
-            const n = d.seq++, at = DB.now();
-            const r = {
-              id: "r" + n, code: "AT-" + n, userId: u.id, productId: p.id, productName: p.name, status: "pending",
-              answers: p.form.map((f) => Object.assign({ id: f.id, label: f.label, type: f.type, value: vals[f.id] }, A.isSize(f.type) ? { dims: A.dimsOf(f), unit: f.unit || "" } : {})),
-              design, quote: null, createdAt: at, updatedAt: at, timeline: [{ at, type: "created", by: u.id }],
-            };
-            d.requests.unshift(r); delete d.draft; DB.save();
+            const res = await A.run(btn, async () => {
+              /* اول فایل‌ها به سرور می‌روند، بعد خود درخواست ثبت می‌شود */
+              let up = await A.sendFiles(form, p.form, vals, btn);
+              if (up.ok && dv) { up = await A.sendFiles(form, designFields, dv, btn); design.files = dv["d-files"]; }
+              return up.ok ? DB.act.createRequest({ product: p, values: vals, design }) : Object.assign(up, { shown: true });
+            });
+            if (!res || res.ok === false) {
+              if (!res || res.shown) return;
+              const f = p.form.concat(designFields).find((x) => x.id === res.field);
+              if (!f) return A.toast(res.message, "err");
+              A.setError(form, f, res.message);
+              return $(`.field[data-fid="${CSS.escape(f.id)}"]`, form).scrollIntoView({ block: "center", behavior: A.reduced ? "auto" : "smooth" });
+            }
+            const r = res.request;
             $("#req", view).innerHTML = `<div class="tile okcard">
               <span class="done-ic">${icon("check")}</span><h2>درخواست شما ثبت شد</h2>
               <p>کد پیگیری: <b class="ltr">${esc(r.code)}</b></p>

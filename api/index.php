@@ -1,15 +1,13 @@
 <?php
 /* چاپ آتیه — ورودی سرور. نشانی‌ها: api/index.php?r=<مسیر>
-   status | config | check | auth/request | auth/verify | auth/me | auth/profile | auth/logout */
+   فهرست کامل مسیرها و شکل پاسخ‌ها در docs/API.md آمده است. */
 declare(strict_types=1);
 
 const ATIEH_API = true;
 /* خطاها در error_log هاست نوشته می‌شوند، نه در پاسخ */
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
-require __DIR__ . '/lib/core.php';
-require __DIR__ . '/lib/sms.php';
-require __DIR__ . '/lib/auth.php';
+foreach (['core', 'sms', 'auth', 'files', 'site', 'requests', 'users'] as $lib) require __DIR__ . "/lib/$lib.php";
 
 $r = is_string($_GET['r'] ?? null) ? $_GET['r'] : 'status';
 
@@ -21,18 +19,41 @@ if ($r === 'config') {
     exit;
 }
 
+/* مسیرهای خواندنی (GET) و تغییردهنده (POST با بدنه JSON) */
+const GET_ROUTES = [
+    'site' => 'site_route', 'auth/me' => 'auth_me', 'my' => 'my_route', 'request' => 'request_route', 'files/get' => 'files_get',
+    'admin/summary' => 'admin_summary', 'admin/requests' => 'admin_requests', 'admin/users' => 'admin_users', 'admin/user' => 'admin_user',
+];
+const POST_ROUTES = [
+    'auth/request' => 'auth_request', 'auth/verify' => 'auth_verify', 'auth/profile' => 'auth_profile',
+    'requests/create' => 'requests_create', 'requests/resubmit' => 'requests_resubmit', 'requests/cancel' => 'requests_cancel',
+    'requests/status' => 'requests_status', 'requests/quote' => 'requests_quote', 'requests/revision' => 'requests_revision', 'requests/note' => 'requests_note',
+    'notices/read' => 'notices_read',
+    'files/start' => 'files_start', 'files/finish' => 'files_finish', 'files/delete' => 'files_delete',
+    'admin/users/create' => 'admin_users_create', 'admin/users/role' => 'admin_users_role',
+    'admin/products/save' => 'products_save', 'admin/products/flags' => 'products_flags', 'admin/products/delete' => 'products_delete',
+    'admin/filters/save' => 'filters_save', 'admin/samples/save' => 'samples_save', 'admin/content/save' => 'content_save',
+    'admin/articles/save' => 'articles_save', 'admin/articles/flags' => 'articles_flags', 'admin/articles/delete' => 'articles_delete',
+];
+/* مسیرهایی که فایل می‌گیرند (POST چندبخشی) */
+const UPLOAD_ROUTES = ['files/chunk' => 'files_chunk', 'admin/images/upload' => 'images_upload'];
+
 try {
     if ($r === 'check') check_page();
     if ($r === 'status') out(['ok' => true, 'live' => true, 'ready' => configured() && sms_ready()]);
-    if ($r === 'auth/me') auth_me();
     if ($r === 'auth/logout') { input(); auth_logout(); }
-    if (in_array($r, ['auth/request', 'auth/verify', 'auth/profile'], true)) {
-        $in = input();
-        if (!configured()) fail('setup', 'ورود با پیامک هنوز راه‌اندازی نشده است.', 503);
-        if ($r === 'auth/request') auth_request($in);
-        if ($r === 'auth/verify') auth_verify($in);
-        auth_profile($in);
+    $known = isset(GET_ROUTES[$r]) || isset(POST_ROUTES[$r]) || isset(UPLOAD_ROUTES[$r]);
+    if (!$known) fail('route', 'این نشانی پیدا نشد.', 404);
+    if ($r === 'auth/me' && !configured()) auth_me();
+    if (isset(POST_ROUTES[$r])) {
+        $in = input(strpos($r, 'admin/') === 0 ? 2000000 : 200000);
+        if (!configured()) fail('setup', 'سرور سایت هنوز راه‌اندازی نشده است.', 503);
+        (POST_ROUTES[$r])($in);
     }
+    if (!configured()) fail('setup', 'سرور سایت هنوز راه‌اندازی نشده است.', 503);
+    if (isset(UPLOAD_ROUTES[$r])) (UPLOAD_ROUTES[$r])();
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') fail('method', 'این نشانی فقط درخواست GET می‌پذیرد.', 405);
+    (GET_ROUTES[$r])();
     fail('route', 'این نشانی پیدا نشد.', 404);
 } catch (PDOException $e) {
     error_log('[atieh] پایگاه داده: ' . $e->getMessage());
@@ -69,12 +90,27 @@ function check_page(): void
     try {
         db();
         $tables = q('SHOW TABLES')->fetchAll(PDO::FETCH_COLUMN);
-        $missing = array_diff(['meta', 'users', 'otp_codes', 'sessions'], $tables);
+        $missing = array_diff(['meta', 'users', 'otp_codes', 'sessions', 'logins', 'docs', 'products', 'articles', 'requests', 'request_events', 'notices', 'files', 'request_files'], $tables);
         $line(!$missing, 'پایگاه داده و جدول‌ها' . ($missing ? ' — جدول‌های ساخته‌نشده: ' . implode(', ', $missing) : ''));
         echo '          کاربران ثبت‌شده: ' . (int) q('SELECT COUNT(*) FROM users')->fetchColumn() . "\n";
+        seed_if_empty();
+        $np = (int) q('SELECT COUNT(*) FROM products')->fetchColumn();
+        $line($np > 0, 'محتوای اولیه سایت (محصولات: ' . $np . '، درخواست‌ها: ' . (int) q('SELECT COUNT(*) FROM requests')->fetchColumn() . ')' . ($np ? '' : ' — فایل api/seed.json بارگذاری نشده است'));
     } catch (Throwable $e) {
         $line(false, 'اتصال به پایگاه داده — بخش db در config.php را بررسی کنید. پیام: ' . $e->getMessage());
     }
+
+    $up = upload_cfg();
+    try {
+        $dir = storage_dir();
+        $line(is_writable($dir), 'پوشه خصوصی فایل‌های مشتریان قابل نوشتن است: ' . $dir);
+    } catch (Throwable $e) {
+        $line(false, 'پوشه خصوصی فایل‌های مشتریان ساخته نشد — ' . $e->getMessage());
+    }
+    $pub = $up['publicDir'];
+    $line(is_dir($pub) ? is_writable($pub) : is_writable(dirname($pub)), 'پوشه تصاویر سایت قابل نوشتن است: ' . $pub);
+    echo '          سقف هر فایل مشتری: ' . (int) ($up['maxBytes'] / 1048576) . ' مگابایت، در تکه‌های ' . round($up['chunkBytes'] / 1048576, 1) . " مگابایتی\n";
+    echo '          php.ini: upload_max_filesize = ' . ini_get('upload_max_filesize') . '، post_max_size = ' . ini_get('post_max_size') . "\n";
 
     $driver = (string) cfg('sms.driver', 'smsir');
     if ($driver === 'log') {
@@ -93,6 +129,10 @@ function check_page(): void
     $admins = count(array_filter($staff, function ($role) { return $role === 'admin'; }));
     $line($admins > 0, "شماره مدیر کل در بخش staff ($admins شماره)");
     if ($bad) $line(false, 'این ردیف‌های staff شماره یا نقش نادرست دارند: ' . implode(', ', $bad));
+
+    $nt = (array) cfg('notify', []);
+    echo '          پیامک خبری برای کارکنان: ' . ((int) ($nt['new_request_template'] ?? 0) > 0 && !empty($nt['staff_phones']) ? 'روشن' : 'خاموش')
+        . '، برای مشتری: ' . ((int) ($nt['customer_template'] ?? 0) > 0 ? 'روشن' : 'خاموش') . "\n";
 
     $o = otp_cfg();
     echo "\nکد {$o['digits']} رقمی، اعتبار {$o['ttl']} ثانیه، فاصله ارسال دوباره {$o['wait']} ثانیه، {$o['max_attempts']} تلاش برای هر کد.\n";

@@ -23,14 +23,14 @@
   /* رویدادهای تاریخچه؛ در پنل کاربر و پنل مدیریت یکسان است */
   const EV = { created: "درخواست ثبت شد", quote: "پیش‌فاکتور ثبت شد", note: "یادداشت کارشناس", revision: "درخواست بازطراحی", resubmit: "فایل اصلاح‌شده فرستاده شد", cancel: "درخواست لغو شد" };
   A.timeline = (r) => `<ol class="tl">${r.timeline.slice().reverse().map((e) => {
-    const by = DB.user(e.by), who = !by ? "" : by.role === "customer" ? "مشتری" : `${DB.role(by).label}، ${DB.name(by)}`;
+    const who = DB.who(e.by);
     return `<li class="tl-${e.type}"><i></i><div><b>${e.type === "status" ? `وضعیت به «${esc(DB.status(e.status))}» تغییر کرد` : EV[e.type] || e.type}</b>
       ${e.text ? `<p>${esc(e.text).replace(/\n/g, "<br>")}</p>` : ""}
-      ${(e.files || []).length ? `<ul class="files files--ro">${e.files.map((x) => `<li>${icon("file")}<span>${esc(x.name)}</span><small>${DB.size(x.size)}</small></li>`).join("")}</ul>` : ""}
+      ${A.fileList(e.files)}
       <small>${DB.jtime(e.at)}${who ? " | " + esc(who) : ""}</small></div></li>`;
   }).join("")}</ol>`;
   A.answers = (r) => `<dl class="ans">${r.answers.map((a) => `<div><dt>${esc(a.label)}</dt><dd>${A.answerText(a)}</dd></div>`).join("")}</dl>
-    ${r.design.wanted ? `<div class="ans-design">${icon("brush")}<div><b>نیاز به طراحی یا بازطراحی</b><p>${esc(r.design.note).replace(/\n/g, "<br>")}</p>${A.answerText({ type: "file", value: r.design.files }) !== "—" ? A.answerText({ type: "file", value: r.design.files }) : ""}</div></div>` : ""}`;
+    ${r.design.wanted ? `<div class="ans-design">${icon("brush")}<div><b>نیاز به طراحی یا بازطراحی</b><p>${esc(r.design.note).replace(/\n/g, "<br>")}</p>${A.fileList(r.design.files)}</div></div>` : ""}`;
   A.quoteCard = (r) => r.quote ? `<div class="quote"><small>پیش‌فاکتور (${DB.jdate(r.quote.at)})</small><b>${DB.money(r.quote.amount)}</b>
     ${r.quote.days ? `<span>${icon("clock")}زمان تحویل: ${fa(r.quote.days)} روز کاری</span>` : ""}${r.quote.note ? `<p>${esc(r.quote.note)}</p>` : ""}</div>` : "";
   const FLOW = ["pending", "reviewing", "approved", "printing", "delivered"];
@@ -39,7 +39,8 @@
     return `<ol class="stepper${off ? " off" : ""}">${FLOW.map((s, i) => `<li class="${off ? "" : i < idx ? "done" : i === idx ? "cur" + (rev ? " warn" : "") : ""}"><i>${!off && i < idx ? icon("check") : fa(i + 1)}</i><span>${rev && i === 1 ? "نیاز به بازطراحی" : DB.status(s)}</span></li>`).join("")}</ol>`;
   };
 
-  const page = (name, o) => A.page(name, Object.assign({ auth: true, nav: "panel" }, o));
+  /* در حالت زنده، پیش از هر صفحه پنل، درخواست‌ها و اعلان‌های کاربر از سرور می‌آید */
+  const page = (name, o) => A.page(name, Object.assign({ auth: true, nav: "panel", load: () => DB.pull("my") }, o));
 
   /* ════════ پیشخوان ════════ */
   page("panel", {
@@ -61,7 +62,7 @@
     },
   });
   const ntRow = (n) => `<a class="nt${n.read ? "" : " new"}" href="#panel-request-${esc(n.requestId)}" data-nt="${esc(n.id)}"><i></i><span>${esc(n.text)}<small>${DB.ago(n.at)}</small></span>${icon("go")}</a>`;
-  on(document, "click", "[data-nt]", (e, a) => { const n = DB.db.notices.find((x) => x.id === a.dataset.nt); if (n && !n.read) { n.read = true; DB.save(); } });
+  on(document, "click", "[data-nt]", (e, a) => { const n = DB.db.notices.find((x) => x.id === a.dataset.nt); if (n && !n.read) DB.act.readNotice({ id: n.id }); });
 
   /* ════════ درخواست‌های من ════════ */
   page("panel-requests", {
@@ -83,7 +84,7 @@
   });
 
   /* ════════ جزئیات یک درخواست ════════ */
-  const fixField = { id: "fix", type: "file", label: "فایل اصلاح‌شده", required: true, help: "در این نسخه نمایشی فقط نام و حجم فایل ثبت می‌شود." };
+  const fixField = { id: "fix", type: "file", label: "فایل اصلاح‌شده", required: true, help: DB.live ? "" : "در این نسخه نمایشی فقط نام و حجم فایل ثبت می‌شود." };
   page("panel-request", {
     param: true,
     render(id) {
@@ -112,11 +113,17 @@
           </div>`),
         ready(view) {
           const fx = $("#fix-form", view);
-          if (fx) fx.addEventListener("submit", (e) => {
+          if (fx) fx.addEventListener("submit", async (e) => {
             e.preventDefault();
+            const btn = $("button[type=submit]", fx); if (btn.disabled) return;
             const v = A.readForm(fx, [fixField]); if (!v) return;
-            r.status = "reviewing"; DB.event(r, "resubmit", { files: v.fix, status: "reviewing" }); DB.save();
-            A.toast("فایل اصلاح‌شده فرستاده شد."); A.render();
+            const res = await A.run(btn, async () => {
+              const up = await A.sendFiles(fx, [fixField], v, btn);
+              return up.ok ? DB.act.resubmit({ id: r.id, files: v.fix }) : Object.assign(up, { message: "" });
+            });
+            if (!res) return;
+            if (!res.ok) return A.toast(res.message, "err");
+            A.toast("فایل اصلاح‌شده فرستاده شد."); A.redraw();
           });
           $("#again", view).addEventListener("click", () => {
             const p = DB.product(r.productId);
@@ -128,8 +135,10 @@
           const c = $("#cancel", view);
           if (c) c.addEventListener("click", async () => {
             if (!(await A.ask(`درخواست ${r.code} لغو شود؟`, "لغو درخواست", true))) return;
-            r.status = "cancelled"; DB.event(r, "cancel", { status: "cancelled" }); DB.save();
-            A.toast("درخواست لغو شد."); A.render();
+            const res = await A.run(c, () => DB.act.cancel({ id: r.id }));
+            if (!res) return;
+            if (!res.ok) { A.toast(res.message, "err"); return A.render(); }
+            A.toast("درخواست لغو شد."); A.redraw();
           });
         },
       };
@@ -146,7 +155,11 @@
           <div class="tile nts">${list.map(ntRow).join("") || `<p class="help" style="padding:18px">اعلانی ندارید. تغییر وضعیت، پیش‌فاکتور و یادداشت کارشناس اینجا دیده می‌شود.</p>`}</div>`),
         ready(view) {
           const b = $("#read-all", view);
-          if (b) b.addEventListener("click", () => { list.forEach((n) => { n.read = true; }); DB.save(); A.render(); });
+          if (b) b.addEventListener("click", async () => {
+            const res = await A.run(b, () => DB.act.readAllNotices());
+            if (res && !res.ok) A.toast(res.message, "err");
+            if (res) A.redraw();
+          });
         },
       };
     },
@@ -157,9 +170,9 @@
     title: "فایل‌های من",
     render() {
       const rows = mine(DB.me()).flatMap((r) => DB.files(r).map((f) => Object.assign({ r }, f)));
-      return frame("panel-files", `<div class="mini-hd"><h2>فایل‌های من</h2><small class="help">در این نسخه نمایشی فقط نام و حجم فایل نگه داشته می‌شود.</small></div>
+      return frame("panel-files", `<div class="mini-hd"><h2>فایل‌های من</h2><small class="help">${DB.live ? "برای دریافت هر فایل روی نام آن بزنید." : "در این نسخه نمایشی فقط نام و حجم فایل نگه داشته می‌شود."}</small></div>
         ${rows.length ? `<div class="tbl-wrap tile"><table class="tbl"><thead><tr><th>نام فایل</th><th>نوع</th><th>درخواست</th><th>تاریخ</th><th>حجم</th></tr></thead><tbody>
-          ${rows.map((f) => `<tr><td data-l="نام فایل"><span class="fname">${icon("file")}${esc(f.name)}</span></td><td data-l="نوع">${esc(f.kind)}</td><td data-l="درخواست"><a class="textlink ltr" href="#panel-request-${esc(f.r.id)}">${esc(f.r.code)}</a></td><td data-l="تاریخ">${DB.jdate(f.at)}</td><td data-l="حجم">${DB.size(f.size)}</td></tr>`).join("")}
+          ${rows.map((f) => `<tr><td data-l="نام فایل"><span class="fname">${icon("file")}${A.fileName(f)}</span></td><td data-l="نوع">${esc(f.kind)}</td><td data-l="درخواست"><a class="textlink ltr" href="#panel-request-${esc(f.r.id)}">${esc(f.r.code)}</a></td><td data-l="تاریخ">${DB.jdate(f.at)}</td><td data-l="حجم">${DB.size(f.size)}</td></tr>`).join("")}
         </tbody></table></div>` : A.empty("هنوز فایلی نفرستاده‌اید", "فایل‌هایی که همراه درخواست‌ها می‌فرستید اینجا فهرست می‌شوند.")}`);
     },
   });
@@ -181,18 +194,13 @@
         </div>`),
         ready(view) {
           const f = $("#acc-form", view);
-          f.addEventListener("submit", (e) => {
+          f.addEventListener("submit", async (e) => {
             e.preventDefault();
             const v = A.readForm(f, A.profileFields); if (!v) return;
-            if (DB.live) {
-              const btn = $("button[type=submit]", f); btn.disabled = true;
-              return A.api("auth/profile", v).then((r) => {
-                btn.disabled = false;
-                if (!r.ok) return A.toast(r.message, "err");
-                DB.adopt(r.user); A.shell(); A.toast("مشخصات ذخیره شد."); A.render();
-              });
-            }
-            Object.assign(u, v, { profileDone: true }); DB.save(); A.shell(); A.toast("مشخصات ذخیره شد."); A.render();
+            const res = await A.run($("button[type=submit]", f), () => DB.act.saveProfile(v));
+            if (!res) return;
+            if (!res.ok) return A.toast(res.message, "err");
+            A.shell(); A.toast("مشخصات ذخیره شد."); A.redraw();
           });
         },
       };

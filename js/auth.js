@@ -17,9 +17,14 @@
   const phoneField = { id: "phone", type: "tel", label: "شماره موبایل", required: true, placeholder: "۰۹۱۲۰۰۰۰۰۰۰", check: (v) => /^09\d{9}$/.test(v) ? "" : "شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود." };
   A.phoneField = phoneField;
 
-  A.logout = function () {
-    if (DB.live) A.api("auth/logout", {});
-    DB.db.session = null; DB.save(); A.shell();
+  A.logout = async function () {
+    if (DB.live) {
+      /* سرور نشست را می‌بندد؛ سپس محتوای سایت دوباره از نگاه بازدیدکننده خوانده می‌شود */
+      const staff = DB.isStaff();
+      await A.api("auth/logout", {});
+      DB.forget(); if (staff) await DB.pull("site", 0);
+    } else { DB.db.session = null; DB.save(); }
+    A.shell();
     A.toast("از حساب خود خارج شدید."); A.go("home");
   };
   on(document, "click", "[data-logout]", () => A.logout());
@@ -83,9 +88,11 @@
           }
           /* تا رسیدن پاسخ سرور، دکمه‌های فرم خاموش می‌مانند */
           const busy = (on) => { pending = on; box.querySelectorAll("button").forEach((x) => { x.disabled = on; }); };
-          const enter = () => {
-            user.logins = [DB.now()].concat(user.logins || []).slice(0, 8);
-            DB.save(); A.shell();
+          const enter = async () => {
+            /* حالت زنده: ورودهای اخیر را سرور نگه می‌دارد و کارکنان محتوای پنهان را هم می‌بینند */
+            if (LIVE) { if (DB.isStaff(user)) { busy(true); await DB.pull("site", 0); busy(false); user = DB.me() || user; } }
+            else { user.logins = [DB.now()].concat(user.logins || []).slice(0, 8); DB.save(); }
+            A.shell();
             if (user.profileDone) return finish();
             step = "profile"; draw();
           };
@@ -133,14 +140,11 @@
               enter();
             } else if (e.target.id === "f-prof") {
               const v = A.readForm(box, A.profileFields); if (!v) return;
-              if (LIVE) {
-                busy(true);
-                const r = await A.api("auth/profile", v);
-                busy(false);
-                if (!r.ok) return A.toast(r.message, "err");
-                user = DB.adopt(r.user);
-              } else Object.assign(user, v, { profileDone: true });
-              DB.save(); A.shell(); finish();
+              busy(true);
+              const r = await DB.act.saveProfile(v);
+              busy(false);
+              if (!r.ok) return A.toast(r.message, "err");
+              user = DB.me(); A.shell(); finish();
             }
           });
           draw();

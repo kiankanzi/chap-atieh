@@ -3,8 +3,21 @@
 declare(strict_types=1);
 defined('ATIEH_API') || exit;
 
-const SCHEMA_VERSION = 1;
+const SCHEMA_VERSION = 2;
 const ROLES = ['admin', 'sales', 'designer', 'content', 'customer'];
+/* دسترسی هر نقش؛ همین فهرست در پاسخ site هم به سایت داده می‌شود */
+const ROLE_CAPS = [
+    'admin' => ['requests', 'products', 'filters', 'users', 'users.edit', 'articles', 'samples', 'content'],
+    'sales' => ['requests', 'users'],
+    'designer' => ['requests.design'],
+    'content' => ['products', 'filters', 'articles', 'samples', 'content'],
+    'customer' => [],
+];
+const ROLE_LABELS = ['admin' => 'مدیر کل', 'sales' => 'کارشناس فروش', 'designer' => 'طراح', 'content' => 'مدیر محتوا', 'customer' => 'مشتری'];
+const STATUSES = [
+    'pending' => 'در انتظار بررسی', 'reviewing' => 'در حال بررسی', 'revision' => 'نیاز به بازطراحی', 'approved' => 'تأیید شده',
+    'printing' => 'در حال چاپ', 'delivered' => 'تحویل شده', 'cancelled' => 'لغو شده',
+];
 
 /** مقدار یک تنظیم از config.php؛ کلید تودرتو با نقطه نوشته می‌شود: cfg('otp.ttl', 120) */
 function cfg(string $key, $default = null)
@@ -123,8 +136,8 @@ function client_ip(): string
     return $ip;
 }
 
-/** بدنه JSON درخواست‌های POST. درخواست باید از خود سایت آمده باشد. */
-function input(): array
+/** درخواست‌های تغییردهنده باید POST باشند و از خود سایت آمده باشند */
+function guard_post(): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail('method', 'این نشانی فقط درخواست POST می‌پذیرد.', 405);
     if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') !== 'atieh') fail('origin', 'درخواست نامعتبر است.', 403);
@@ -132,8 +145,14 @@ function input(): array
     if ($origin !== '' && parse_url($origin, PHP_URL_HOST) !== preg_replace('/:\d+$/', '', (string) ($_SERVER['HTTP_HOST'] ?? ''))) {
         fail('origin', 'درخواست نامعتبر است.', 403);
     }
-    $raw = (string) file_get_contents('php://input');
-    if (strlen($raw) > 20000) fail('size', 'درخواست بیش از اندازه بزرگ است.', 413);
+}
+
+/** بدنه JSON درخواست‌های POST */
+function input(int $max = 20000): array
+{
+    guard_post();
+    $raw = (string) file_get_contents('php://input', false, null, 0, $max + 1);
+    if (strlen($raw) > $max) fail('size', 'درخواست بیش از اندازه بزرگ است.', 413);
     $j = json_decode($raw !== '' ? $raw : '{}', true);
     return is_array($j) ? $j : [];
 }
@@ -161,4 +180,83 @@ function clean($v, int $max): string
 {
     $s = is_string($v) ? trim((string) preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $v)) : '';
     return mb_substr($s, 0, $max);
+}
+
+/** متن چندخطی پاک‌شده با سقف طول */
+function clean_text($v, int $max): string
+{
+    $s = is_string($v) ? trim((string) preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', ' ', str_replace("\r", '', $v))) : '';
+    return mb_substr($s, 0, $max);
+}
+
+function fa_digits($v): string
+{
+    return strtr((string) $v, ['0' => '۰', '1' => '۱', '2' => '۲', '3' => '۳', '4' => '۴', '5' => '۵', '6' => '۶', '7' => '۷', '8' => '۸', '9' => '۹']);
+}
+
+/** عدد با جداکننده هزارگان فارسی */
+function fa_num($n): string
+{
+    return fa_digits(number_format((float) $n, 0, '.', '٬'));
+}
+
+function jenc($v): string
+{
+    return (string) json_encode($v, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+}
+
+function jdec(?string $s, $default = [])
+{
+    $v = $s === null || $s === '' ? null : json_decode($s, true);
+    return $v === null ? $default : $v;
+}
+
+/** شناسه کوتاه و بی‌خطر؛ اگر مقدار داده‌شده درست نباشد یکی ساخته می‌شود */
+function safe_id($v, string $prefix): string
+{
+    return is_string($v) && preg_match('/^[A-Za-z0-9_-]{1,40}$/', $v) ? $v : $prefix . bin2hex(random_bytes(5));
+}
+
+/** شماره بعدی برای شناسه محصول و مقاله */
+function next_seq(): int
+{
+    q("INSERT IGNORE INTO meta (k, v) VALUES ('seq', '1003')");
+    q("UPDATE meta SET v = LAST_INSERT_ID(CAST(v AS UNSIGNED) + 1) WHERE k = 'seq'");
+    return (int) db()->lastInsertId();
+}
+
+function doc_get(string $k, $default = [])
+{
+    $v = q('SELECT v FROM docs WHERE k = ?', [$k])->fetchColumn();
+    return $v === false ? $default : jdec((string) $v, $default);
+}
+
+function doc_set(string $k, $v, ?int $by = null): void
+{
+    q('REPLACE INTO docs (k, v, updated_at, updated_by) VALUES (?, ?, ?, ?)', [$k, jenc($v), now(), $by]);
+}
+
+function in_tx(callable $fn)
+{
+    $pdo = db();
+    $pdo->beginTransaction();
+    try {
+        $r = $fn();
+        $pdo->commit();
+        return $r;
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        throw $e;
+    }
+}
+
+/** اندازه‌های php.ini مثل 8M به بایت */
+function ini_bytes(string $key): int
+{
+    $v = trim((string) ini_get($key));
+    if ($v === '' || $v === '-1') return 0;
+    $n = (float) $v;
+    $u = strtolower(substr($v, -1));
+    if ($u === 'g') $n *= 1073741824; elseif ($u === 'm') $n *= 1048576; elseif ($u === 'k') $n *= 1024;
+    return (int) $n;
 }

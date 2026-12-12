@@ -13,8 +13,10 @@
   const allowed = (caps) => !caps || caps.some((c) => DB.can(c));
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const page = (name, o) => A.page(name, Object.assign({ auth: true, nav: "admin" }, o));
-  const visible = () => DB.can("requests") ? DB.db.requests : DB.can("requests.design") ? DB.db.requests.filter(DB.forDesigner) : [];
+  /* صفحه‌هایی که محتوای سایت را ویرایش می‌کنند، در حالت زنده با تازه‌ترین محتوا باز می‌شوند */
+  const site = () => DB.pull("site");
   const sorted = (l) => l.slice().sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  const PAGE = 50;
 
   function frame(cur, title, body, side = "") {
     const u = DB.me();
@@ -86,16 +88,25 @@
       <button type="button" class="btn btn--line" data-act="add" data-path="${path}">${icon("plus")}${addLabel}</button></div>`;
   }
   const savebar = (back, extra = "", label = "ذخیره") => `<div class="savebar"><a class="btn btn--line" href="#${back}">انصراف</a>${extra}<button class="btn btn--teal" type="button" data-do="save">${icon("check")}${label}</button></div>`;
-  const saved = (msg, to) => { if (DB.save()) { A.toast(msg); if (to) A.go(to); else A.render(); } };
+  /* یک کار را انجام می‌دهد؛ اگر شد پیام می‌دهد و به صفحه to می‌رود یا همین صفحه را تازه می‌کند */
+  async function commit(btn, job, msg, to) {
+    const r = await A.run(btn, job);
+    if (!r) return null;
+    if (!r.ok) { A.toast(r.message, "err"); return r; }
+    A.shell(); A.toast(msg);
+    if (to) A.go(typeof to === "function" ? to(r) : to); else A.redraw();
+    return r;
+  }
+  const more = (shown, total) => (shown < total ? `<div class="more"><button class="btn btn--line" type="button" data-more>${icon("down")}نمایش بیشتر (${fa(total - shown)} مورد دیگر)</button></div>` : "");
 
   /* ════════ داشبورد ════════ */
   page("admin", {
-    title: "پنل مدیریت", cap: ANY,
+    title: "پنل مدیریت", cap: ANY, load: () => DB.pull("summary"),
     render() {
-      const d = DB.db, u = DB.me(), reqs = visible(), n = (st) => reqs.filter((r) => r.status === st).length;
+      const d = DB.db, u = DB.me(), reqs = DB.scope(), sum = DB.summary(), n = (st) => sum.counts[st] || 0;
       const kpi = [];
       if (allowed(["requests", "requests.design"])) kpi.push(["در انتظار بررسی", n("pending"), "inbox", "admin-requests"], ["در حال بررسی", n("reviewing"), "eye", "admin-requests"], ["نیاز به بازطراحی", n("revision"), "brush", "admin-requests"], ["در حال چاپ", n("printing"), "reg", "admin-requests"]);
-      if (DB.can("users")) kpi.push(["مشتریان", d.users.filter((x) => x.role === "customer").length, "users", "admin-users"]);
+      if (DB.can("users")) kpi.push(["مشتریان", sum.customers, "users", "admin-users"]);
       if (DB.can("products")) kpi.push(["محصولات فعال", d.products.filter((p) => p.active).length, "grid", "admin-products"]);
       if (DB.can("articles")) kpi.push(["مقاله‌های منتشرشده", d.articles.filter((a) => a.published).length, "book", "admin-articles"]);
       if (DB.can("samples")) kpi.push(["نمونه کارها", d.samples.length, "image", "admin-samples"]);
@@ -117,34 +128,44 @@
   page("admin-requests", {
     title: "درخواست‌ها", cap: ["requests", "requests.design"],
     render() {
-      const all = sorted(visible());
-      let st = "", q = "";
+      let st = "", q = "", rows = [], total = 0, turn = 0, timer = 0;
       return {
         html: frame("admin-requests", "درخواست‌ها", `
           <label class="search search--in"><span class="sr-only">جستجو در درخواست‌ها</span><input type="search" id="rq-q" placeholder="جستجو: کد پیگیری، نام مشتری، موبایل یا محصول" autocomplete="off">${icon("search")}</label>
-          <div class="chips" id="st-chips" role="group" aria-label="وضعیت"><button class="chipbtn" type="button" data-st="" aria-pressed="true">همه (${fa(all.length)})</button>
-            ${S.statuses.map((s) => `<button class="chipbtn" type="button" data-st="${s.id}" aria-pressed="false">${s.label} (${fa(all.filter((r) => r.status === s.id).length)})</button>`).join("")}</div>
-          <div id="rq-tbl"></div>`),
+          <div class="chips" id="st-chips" role="group" aria-label="وضعیت"></div>
+          <div id="rq-tbl" aria-live="polite"><p class="wait">در حال دریافت…</p></div>`),
         ready(view) {
+          const box = $("#rq-tbl", view);
+          A.onLeave = () => clearTimeout(timer);
+          function chips(counts) {
+            const all = S.statuses.reduce((n, s) => n + (counts[s.id] || 0), 0);
+            $("#st-chips", view).innerHTML = `<button class="chipbtn" type="button" data-st="" aria-pressed="${!st}">همه (${fa(all)})</button>`
+              + S.statuses.map((s) => `<button class="chipbtn" type="button" data-st="${s.id}" aria-pressed="${st === s.id}">${s.label} (${fa(counts[s.id] || 0)})</button>`).join("");
+          }
           function draw() {
-            const term = en(q);
-            const list = all.filter((r) => {
-              const u = DB.user(r.userId);
-              return (!st || r.status === st) && (!term || [r.code, r.productName, DB.name(u), u ? u.phone : ""].join(" ").toLowerCase().includes(term.toLowerCase()));
-            });
-            $("#rq-tbl", view).innerHTML = list.length ? `<div class="tbl-wrap tile"><table class="tbl tbl--click"><thead><tr><th>کد</th><th>محصول</th><th>مشتری</th><th>ثبت</th><th>وضعیت</th><th>پیش‌فاکتور</th></tr></thead><tbody>
-              ${list.map((r) => { const u = DB.user(r.userId); return `<tr data-go="admin-request-${esc(r.id)}">
+            box.innerHTML = rows.length ? `<div class="tbl-wrap tile"><table class="tbl tbl--click"><thead><tr><th>کد</th><th>محصول</th><th>مشتری</th><th>ثبت</th><th>وضعیت</th><th>پیش‌فاکتور</th></tr></thead><tbody>
+              ${rows.map((r) => { const u = DB.user(r.userId); return `<tr data-go="admin-request-${esc(r.id)}">
                 <td data-l="کد"><a class="code ltr" href="#admin-request-${esc(r.id)}">${esc(r.code)}</a></td>
                 <td data-l="محصول">${esc(r.productName)}${r.design.wanted ? `<span class="tagc tagc--sm">${icon("brush")}طراحی</span>` : ""}</td>
                 <td data-l="مشتری">${esc(DB.name(u))}<small class="ltr">${u ? fa(u.phone) : ""}</small></td>
                 <td data-l="ثبت">${DB.jdate(r.createdAt)}</td><td data-l="وضعیت">${A.badge(r.status)}</td>
                 <td data-l="پیش‌فاکتور">${r.quote ? DB.money(r.quote.amount) : "—"}</td></tr>`; }).join("")}
-              </tbody></table></div>` : A.empty("درخواستی با این مشخصات پیدا نشد");
+              </tbody></table></div>${more(rows.length, total)}` : A.empty("درخواستی با این مشخصات پیدا نشد");
           }
-          on(view, "click", "#st-chips .chipbtn", (e, b) => { st = b.dataset.st; $$("#st-chips .chipbtn", view).forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
-          $("#rq-q", view).addEventListener("input", (e) => { q = e.target.value.trim(); draw(); });
+          /* فهرست از سرور (یا در حالت نمایشی از مرورگر) خواسته می‌شود؛ add یعنی ادامه همان فهرست */
+          async function query(add) {
+            const mine = ++turn, r = await DB.list.requests({ status: st, q, offset: add ? rows.length : 0, limit: PAGE });
+            if (mine !== turn || !view.isConnected) return;
+            if (!r.ok) { if (!add) box.innerHTML = A.empty("فهرست درخواست‌ها دریافت نشد", r.message, `<button class="btn btn--teal" type="button" data-again>تلاش دوباره</button>`); else A.toast(r.message, "err"); return; }
+            rows = add ? rows.concat(r.requests) : r.requests; total = r.total;
+            chips(r.counts); draw();
+          }
+          on(view, "click", "#st-chips .chipbtn", (e, b) => { st = b.dataset.st; $$("#st-chips .chipbtn", view).forEach((x) => x.setAttribute("aria-pressed", x === b)); query(); });
+          $("#rq-q", view).addEventListener("input", (e) => { q = e.target.value.trim(); clearTimeout(timer); timer = setTimeout(query, DB.live ? 350 : 0); });
           on(view, "click", "tr[data-go]", (e, tr) => { if (!e.target.closest("a")) A.go(tr.dataset.go); });
-          draw();
+          on(view, "click", "[data-more]", (e, b) => { b.disabled = true; query(true); });
+          on(view, "click", "[data-again]", () => query());
+          query();
         },
       };
     },
@@ -157,10 +178,10 @@
     note: [{ id: "note", type: "textarea", label: "یادداشت برای مشتری", required: true, rows: 3 }],
   };
   page("admin-request", {
-    param: true, cap: ["requests", "requests.design"],
+    param: true, cap: ["requests", "requests.design"], load: (id) => DB.pull("request", id),
     render(id) {
       const r = DB.request(id), full = DB.can("requests");
-      if (!r || !visible().includes(r)) return frame("admin-requests", "درخواست‌ها", A.empty("این درخواست پیدا نشد یا در دسترس نقش شما نیست", "", `<a class="btn btn--teal" href="#admin-requests">بازگشت به درخواست‌ها</a>`));
+      if (!r || !DB.scope().includes(r)) return frame("admin-requests", "درخواست‌ها", A.empty("این درخواست پیدا نشد یا در دسترس نقش شما نیست", "", `<a class="btn btn--teal" href="#admin-requests">بازگشت به درخواست‌ها</a>`));
       const u = DB.user(r.userId), closed = r.status === "cancelled" || r.status === "delivered";
       const form = (k, title, ic, btn, vals = {}) => `<form class="tile box act" data-f="${k}" novalidate><h3>${icon(ic)}${title}</h3>${A.fieldsHtml(F[k], vals, k)}<button class="btn btn--teal" type="submit">${btn}</button></form>`;
       return {
@@ -188,24 +209,17 @@
           on(view, "submit", "form[data-f]", (e, f) => {
             e.preventDefault();
             const k = f.dataset.f, v = A.readForm(f, F[k]); if (!v) return;
+            let job;
             if (k === "status") {
               if (v.st === r.status && !v.stn) return A.toast("وضعیت تغییری نکرده است.", "err");
               if (v.st === "revision" && !v.stn) return A.setError(f, F.status[1], "برای بازطراحی بنویسید چه چیزی باید اصلاح شود.");
-              r.status = v.st; DB.event(r, v.st === "revision" ? "revision" : "status", { status: v.st, text: v.stn });
-              DB.notify(r.userId, r.id, `وضعیت درخواست ${r.code} به «${DB.status(v.st)}» تغییر کرد.`);
+              job = () => DB.act.setStatus({ id: r.id, status: v.st, text: v.stn });
             } else if (k === "quote") {
               if (!(v.amount > 0)) return A.setError(f, F.quote[0], "مبلغ را به تومان وارد کنید.");
-              r.quote = { amount: v.amount, days: v.days || "", note: v.qn, at: DB.now() };
-              DB.event(r, "quote", { text: `مبلغ ${DB.money(v.amount)}${v.days ? `، تحویل ${fa(v.days)} روز کاری` : ""}` });
-              DB.notify(r.userId, r.id, `پیش‌فاکتور درخواست ${r.code} ثبت شد.`);
-            } else if (k === "rev") {
-              r.status = "revision"; DB.event(r, "revision", { status: "revision", text: v.rev });
-              DB.notify(r.userId, r.id, `برای درخواست ${r.code} بازطراحی خواسته شده است.`);
-            } else {
-              DB.event(r, "note", { text: v.note });
-              DB.notify(r.userId, r.id, `یادداشت تازه‌ای برای درخواست ${r.code} ثبت شد.`);
-            }
-            saved("ثبت شد و به مشتری اعلان داده شد.");
+              job = () => DB.act.setQuote({ id: r.id, amount: v.amount, days: v.days || "", note: v.qn });
+            } else if (k === "rev") job = () => DB.act.askRevision({ id: r.id, text: v.rev });
+            else job = () => DB.act.addNote({ id: r.id, text: v.note });
+            commit($("button[type=submit]", f), job, "ثبت شد و به مشتری اعلان داده شد.");
           });
         },
       };
@@ -215,7 +229,7 @@
   /* ════════ محصولات ════════ */
   const PRICE = { none: "بدون قیمت", fixed: "قیمت ثابت", range: "بازه قیمت" };
   page("admin-products", {
-    title: "محصولات", cap: ["products"],
+    title: "محصولات", cap: ["products"], load: site,
     render() {
       const d = DB.db, feat = d.settings.featuredProducts, g0 = d.filters[0];
       return {
@@ -229,12 +243,13 @@
             <td class="tbl-act"><a class="iconbtn" href="#product-${esc(p.id)}" aria-label="دیدن در سایت">${icon("eye")}</a><a class="iconbtn" href="#admin-product-${esc(p.id)}" aria-label="ویرایش">${icon("edit")}</a></td></tr>`).join("")}
           </tbody></table></div>`, `<a class="btn btn--sand" href="#admin-product-new">${icon("plus")}محصول جدید</a>`),
         ready(view) {
-          view.addEventListener("change", (e) => {
-            const t = e.target;
-            if (t.dataset.active) { DB.product(t.dataset.active).active = t.checked; t.closest("tr").classList.toggle("off", !t.checked); }
-            else if (t.dataset.feat) { const i = feat.indexOf(t.dataset.feat); if (t.checked && i < 0) feat.push(t.dataset.feat); if (!t.checked && i >= 0) feat.splice(i, 1); }
-            else return;
-            if (DB.save()) A.toast("ذخیره شد.");
+          view.addEventListener("change", async (e) => {
+            const t = e.target, id = t.dataset.active || t.dataset.feat; if (!id) return;
+            const r = await A.run(t, () => DB.act.flagProduct(t.dataset.active ? { id, active: t.checked } : { id, featured: t.checked }));
+            if (!r) return;
+            if (!r.ok) { t.checked = !t.checked; return A.toast(r.message, "err"); }
+            if (t.dataset.active) t.closest("tr").classList.toggle("off", !t.checked);
+            A.toast("ذخیره شد.");
           });
         },
       };
@@ -291,7 +306,7 @@
       <section class="tile box"><h3>نمایش</h3><div class="field--sw">${sw("p.active", "نمایش در سایت", p.active)}${sw("featured", "نمایش در «پرفروش‌ترین‌ها»ی صفحه اصلی", st.featured)}</div></section>`;
   }
   page("admin-product", {
-    param: true, cap: ["products"],
+    param: true, cap: ["products"], load: site,
     render(id) {
       const d = DB.db, isNew = id === "new", src = isNew ? null : DB.product(id);
       if (!isNew && !src) return frame("admin-products", "محصولات", A.empty("این محصول پیدا نشد", "", `<a class="btn btn--teal" href="#admin-products">بازگشت به محصولات</a>`));
@@ -317,9 +332,7 @@
               ${p.design.on ? `<div class="design"><label class="chk chk--big"><input type="checkbox"><span>نیاز به طراحی یا بازطراحی دارم</span></label></div>` : ""}<div class="req-submit"><button class="btn btn--teal btn--lg" type="button" data-close>${icon("check")}ثبت درخواست</button></div>` });
             if (act === "delete") {
               if (!(await A.ask(`محصول «${src.name}» حذف شود؟ درخواست‌های ثبت‌شده آن باقی می‌مانند.`, "حذف محصول", true))) return;
-              d.products.splice(d.products.indexOf(src), 1);
-              d.settings.featuredProducts = d.settings.featuredProducts.filter((x) => x !== src.id);
-              return saved("محصول حذف شد.", "admin-products");
+              return commit(b, () => DB.act.deleteProduct({ id: src.id }), "محصول حذف شد.", "admin-products");
             }
             if (act !== "save") return;
             p.name = p.name.trim();
@@ -334,9 +347,7 @@
               if (!hasOpts(f.type)) f.options = [];
               if (A.isSize(f.type)) { f.dims = A.dimsOf(f); f.unit = (f.unit || "").trim(); } else { delete f.dims; delete f.unit; }
             });
-            if (isNew) { p.id = "p" + d.seq++; d.products.push(p); } else d.products[d.products.indexOf(src)] = p;
-            const fl = d.settings.featuredProducts.filter((x) => x !== p.id); if (st.featured) fl.push(p.id); d.settings.featuredProducts = fl;
-            saved("محصول ذخیره شد.", "admin-products");
+            commit(b, () => DB.act.saveProduct({ product: clone(p), featured: st.featured }), "محصول ذخیره شد.", "admin-products");
           });
         },
       };
@@ -345,7 +356,7 @@
 
   /* ════════ فیلترها ════════ */
   page("admin-filters", {
-    title: "فیلترها", cap: ["filters"],
+    title: "فیلترها", cap: ["filters"], load: site,
     render() {
       const d = DB.db, st = { filters: clone(d.filters) };
       const tpl = (s) => `<p class="help">گروه‌ها و گزینه‌هایی که مشتری در صفحه محصولات با آن‌ها فیلتر می‌کند. گروه اول «دسته‌بندی» است: بالای صفحه محصولات با کاشی‌های بزرگ و در صفحه اصلی هم نمایش داده می‌شود. توضیح هر گزینه در پایین صفحه محصولات می‌آید.</p>
@@ -357,15 +368,10 @@
         html: frame("admin-filters", "فیلترهای محصولات", `<div class="ed" id="ed"></div>${savebar("admin", "", "ذخیره فیلترها")}`),
         ready(view) {
           editor($("#ed", view), st, tpl, { filters: () => ({ id: DB.uid("g"), name: "", options: [] }), "filters.*.options": () => ({ id: DB.uid("o"), label: "", desc: "" }) });
-          on(view, "click", '[data-do="save"]', () => {
+          on(view, "click", '[data-do="save"]', (e, b) => {
             st.filters.forEach((g) => { g.name = g.name.trim(); g.options = g.options.filter((o) => (o.label = o.label.trim())); g.options.forEach((o) => { o.desc = (o.desc || "").trim(); }); });
             if (st.filters.some((g) => !g.name)) return A.toast("برای همه گروه‌ها نام بنویسید یا گروه خالی را حذف کنید.", "err");
-            d.filters = clone(st.filters);
-            d.products.forEach((p) => Object.keys(p.filters).forEach((gid) => {
-              const g = d.filters.find((x) => x.id === gid);
-              if (!g) delete p.filters[gid]; else p.filters[gid] = p.filters[gid].filter((o) => g.options.some((x) => x.id === o));
-            }));
-            saved("فیلترها ذخیره شد.");
+            commit(b, () => DB.act.saveFilters({ filters: st.filters }), "فیلترها ذخیره شد.");
           });
         },
       };
@@ -377,54 +383,67 @@
   page("admin-users", {
     title: "کاربران", cap: ["users"],
     render() {
-      const d = DB.db; let q = "", role = "";
+      let q = "", role = "", rows = [], total = 0, turn = 0, timer = 0;
       const newFields = [A.phoneField, { id: "first", type: "text", label: "نام", required: true, half: true }, { id: "last", type: "text", label: "نام خانوادگی", required: true, half: true }]
         .concat(DB.can("users.edit") ? [{ id: "role", type: "select", label: "نقش", required: true, options: roleOpts() }] : []);
       return {
         html: frame("admin-users", "کاربران", `
           <label class="search search--in"><span class="sr-only">جستجو در کاربران</span><input type="search" id="u-q" placeholder="جستجو: نام، موبایل یا شرکت" autocomplete="off">${icon("search")}</label>
-          <div class="chips" id="u-chips" role="group" aria-label="نقش"><button class="chipbtn" type="button" data-r="" aria-pressed="true">همه (${fa(d.users.length)})</button>
-            ${S.roles.map((r) => `<button class="chipbtn" type="button" data-r="${r.id}" aria-pressed="false">${r.label} (${fa(d.users.filter((u) => u.role === r.id).length)})</button>`).join("")}</div>
-          ${DB.live ? `<p class="notice">${icon("info")}<span><b>فقط کاربرانی که در همین مرورگر وارد شده‌اند دیده می‌شوند</b>حساب کاربران روی سرور ذخیره می‌شود و نقش کارکنان از فایل تنظیمات سرور خوانده می‌شود.</span></p>` : ""}
-          <div id="u-tbl"></div>`, DB.live ? "" : `<button class="btn btn--sand" type="button" id="u-new">${icon("plus")}کاربر جدید</button>`),
+          <div class="chips" id="u-chips" role="group" aria-label="نقش"></div>
+          <div id="u-tbl" aria-live="polite"><p class="wait">در حال دریافت…</p></div>`, `<button class="btn btn--sand" type="button" id="u-new">${icon("plus")}کاربر جدید</button>`),
         ready(view) {
-          function draw() {
-            const term = en(q);
-            const list = d.users.filter((u) => (!role || u.role === role) && (!term || [DB.name(u), u.phone, u.company].join(" ").includes(term)));
-            $("#u-tbl", view).innerHTML = list.length ? `<div class="tbl-wrap tile"><table class="tbl tbl--click"><thead><tr><th>نام</th><th>موبایل</th><th>نقش</th><th>عضویت</th><th>درخواست‌ها</th></tr></thead><tbody>
-              ${list.map((u) => `<tr data-go="admin-user-${esc(u.id)}"><td data-l="نام"><a class="ucell" href="#admin-user-${esc(u.id)}"><span class="avatar">${esc((u.first || "؟")[0])}</span>${esc(DB.name(u))}</a></td>
-                <td data-l="موبایل" class="ltr">${fa(u.phone)}</td><td data-l="نقش"><span class="tagc tagc--sm${u.role === "customer" ? "" : " tagc--staff"}">${esc(DB.role(u).label)}</span></td>
-                <td data-l="عضویت">${DB.jdate(u.createdAt)}</td><td data-l="درخواست‌ها">${fa(d.requests.filter((r) => r.userId === u.id).length)}</td></tr>`).join("")}
-              </tbody></table></div>` : A.empty("کاربری با این مشخصات پیدا نشد");
+          const box = $("#u-tbl", view);
+          A.onLeave = () => clearTimeout(timer);
+          function chips(counts) {
+            const all = S.roles.reduce((n, r) => n + (counts[r.id] || 0), 0);
+            $("#u-chips", view).innerHTML = `<button class="chipbtn" type="button" data-r="" aria-pressed="${!role}">همه (${fa(all)})</button>`
+              + S.roles.map((r) => `<button class="chipbtn" type="button" data-r="${r.id}" aria-pressed="${role === r.id}">${r.label} (${fa(counts[r.id] || 0)})</button>`).join("");
           }
-          on(view, "click", "#u-chips .chipbtn", (e, b) => { role = b.dataset.r; $$("#u-chips .chipbtn", view).forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
-          $("#u-q", view).addEventListener("input", (e) => { q = e.target.value.trim(); draw(); });
+          function draw() {
+            box.innerHTML = rows.length ? `<div class="tbl-wrap tile"><table class="tbl tbl--click"><thead><tr><th>نام</th><th>موبایل</th><th>نقش</th><th>عضویت</th><th>درخواست‌ها</th></tr></thead><tbody>
+              ${rows.map((u) => `<tr data-go="admin-user-${esc(u.id)}"><td data-l="نام"><a class="ucell" href="#admin-user-${esc(u.id)}"><span class="avatar">${esc((u.first || "؟")[0])}</span>${esc(DB.name(u))}</a></td>
+                <td data-l="موبایل" class="ltr">${fa(u.phone)}</td><td data-l="نقش"><span class="tagc tagc--sm${u.role === "customer" ? "" : " tagc--staff"}">${esc(DB.role(u).label)}</span></td>
+                <td data-l="عضویت">${DB.jdate(u.createdAt)}</td><td data-l="درخواست‌ها">${fa(u.reqCount || 0)}</td></tr>`).join("")}
+              </tbody></table></div>${more(rows.length, total)}` : A.empty("کاربری با این مشخصات پیدا نشد");
+          }
+          async function query(add) {
+            const mine = ++turn, r = await DB.list.users({ role, q, offset: add ? rows.length : 0, limit: PAGE });
+            if (mine !== turn || !view.isConnected) return;
+            if (!r.ok) { if (!add) box.innerHTML = A.empty("فهرست کاربران دریافت نشد", r.message, `<button class="btn btn--teal" type="button" data-again>تلاش دوباره</button>`); else A.toast(r.message, "err"); return; }
+            rows = add ? rows.concat(r.users) : r.users; total = r.total;
+            chips(r.counts); draw();
+          }
+          on(view, "click", "#u-chips .chipbtn", (e, b) => { role = b.dataset.r; $$("#u-chips .chipbtn", view).forEach((x) => x.setAttribute("aria-pressed", x === b)); query(); });
+          $("#u-q", view).addEventListener("input", (e) => { q = e.target.value.trim(); clearTimeout(timer); timer = setTimeout(query, DB.live ? 350 : 0); });
           on(view, "click", "tr[data-go]", (e, tr) => { if (!e.target.closest("a")) A.go(tr.dataset.go); });
-          if (!DB.live) $("#u-new", view).addEventListener("click", () => A.modal({
+          on(view, "click", "[data-more]", (e, b) => { b.disabled = true; query(true); });
+          on(view, "click", "[data-again]", () => query());
+          $("#u-new", view).addEventListener("click", () => A.modal({
             title: "تعریف کاربر جدید",
             html: `<form id="nu" novalidate>${A.fieldsHtml(newFields, { role: "customer" }, "nu")}<p class="help" style="margin-top:10px">کاربر با همین شماره و کد پیامکی وارد می‌شود و بقیه مشخصات را خودش کامل می‌کند.</p>
               <div class="row-end"><button class="btn btn--line" type="button" data-close>انصراف</button><button class="btn btn--teal" type="submit">${icon("check")}ثبت کاربر</button></div></form>`,
             ready(el) {
-              $("#nu", el).addEventListener("submit", (e) => {
+              $("#nu", el).addEventListener("submit", async (e) => {
                 e.preventDefault();
                 const v = A.readForm(el, newFields); if (!v) return;
-                if (d.users.some((u) => u.phone === v.phone)) return A.setError(el, A.phoneField, "کاربری با این شماره قبلاً ثبت شده است.");
-                const u = { id: DB.uid("u"), phone: v.phone, first: v.first, last: v.last, gender: "", dob: "", email: "", company: "", city: "", address: "", role: v.role || "customer", profileDone: false, createdAt: DB.now(), logins: [] };
-                d.users.push(u); saved("کاربر ثبت شد.", "admin-user-" + u.id);
+                const r = await A.run($("button[type=submit]", el), () => DB.act.createUser(v));
+                if (!r) return;
+                if (!r.ok) { const f = newFields.find((x) => x.id === r.field); return f ? A.setError(el, f, r.message) : A.toast(r.message, "err"); }
+                A.toast("کاربر ثبت شد."); A.go("admin-user-" + r.id);
               });
             },
           }));
-          draw();
+          query();
         },
       };
     },
   });
   page("admin-user", {
-    param: true, cap: ["users"],
+    param: true, cap: ["users"], load: (id) => DB.pull("user", id),
     render(id) {
       const d = DB.db, u = DB.user(id), me = DB.me();
       if (!u) return frame("admin-users", "کاربران", A.empty("این کاربر پیدا نشد", "", `<a class="btn btn--teal" href="#admin-users">بازگشت به کاربران</a>`));
-      const reqs = sorted(d.requests.filter((r) => r.userId === u.id)), canRole = DB.can("users.edit") && u.id !== me.id && !DB.live;
+      const reqs = sorted(d.requests.filter((r) => r.userId === u.id)), canRole = DB.can("users.edit") && u.id !== me.id && !u.roleLocked;
       const info = [["موبایل", `<span class="ltr">${fa(u.phone)}</span>`], ["جنسیت", esc(u.gender) || "—"], ["تاریخ تولد", u.dob ? fa(u.dob) : "—"], ["ایمیل", u.email ? `<span class="ltr">${esc(u.email)}</span>` : "—"],
         ["شرکت یا کسب‌وکار", esc(u.company) || "—"], ["شهر", esc(u.city) || "—"], ["نشانی", esc(u.address) || "—"], ["عضویت", DB.jdate(u.createdAt)],
         ["آخرین ورود", (u.logins || [])[0] ? DB.jtime(u.logins[0]) : "هنوز وارد نشده"], ["مشخصات", u.profileDone ? "کامل" : "ناقص"]];
@@ -439,7 +458,7 @@
             <section class="tile box"><h3>${icon("shield")}نقش و دسترسی</h3>
               ${canRole ? `<form id="role-form" novalidate>${A.fieldsHtml([{ id: "role", type: "select", label: "نقش کاربر", required: true, options: roleOpts() }], { role: u.role }, "rl")}
                   <button class="btn btn--teal" type="submit" style="margin-top:12px">${icon("check")}ذخیره نقش</button></form>`
-                : `<p><b>${esc(DB.role(u).label)}</b></p><p class="help">${DB.live ? "نقش کارکنان در فایل تنظیمات سرور تعیین می‌شود." : u.id === me.id ? "نقش خودتان را نمی‌توانید تغییر دهید." : "تغییر نقش فقط برای مدیر کل ممکن است."}</p>`}
+                : `<p><b>${esc(DB.role(u).label)}</b></p><p class="help">${u.roleLocked ? "نقش این کاربر در فایل تنظیمات سرور تعیین شده است و از این‌جا تغییر نمی‌کند." : u.id === me.id ? "نقش خودتان را نمی‌توانید تغییر دهید." : "تغییر نقش فقط برای مدیر کل ممکن است."}</p>`}
               <p class="help" style="margin-top:12px">دسترسی این نقش: ${DB.role(u).caps.map((c) => CAPS[c]).join("، ") || "فقط پنل کاربری"}</p></section>
           </div>`),
         ready(view) {
@@ -447,7 +466,7 @@
           if (f) f.addEventListener("submit", (e) => {
             e.preventDefault();
             const v = A.readForm(f, [{ id: "role", type: "select", required: true }]); if (!v) return;
-            u.role = v.role; saved(`نقش ${DB.name(u)} به «${DB.role(u).label}» تغییر کرد.`);
+            commit($("button[type=submit]", f), () => DB.act.setRole({ id: u.id, role: v.role }), `نقش ${DB.name(u)} به «${DB.role({ role: v.role }).label}» تغییر کرد.`);
           });
         },
       };
@@ -456,7 +475,7 @@
 
   /* ════════ مقاله‌ها ════════ */
   page("admin-articles", {
-    title: "مقاله‌ها", cap: ["articles"],
+    title: "مقاله‌ها", cap: ["articles"], load: site,
     render() {
       const d = DB.db, list = d.articles.slice().sort((a, b) => b.date.localeCompare(a.date));
       return {
@@ -467,17 +486,20 @@
             <td class="tbl-act"><a class="iconbtn" href="#article-${esc(a.id)}" aria-label="دیدن در سایت">${icon("eye")}</a><a class="iconbtn" href="#admin-article-${esc(a.id)}" aria-label="ویرایش">${icon("edit")}</a></td></tr>`).join("")}
           </tbody></table></div>` : A.empty("هنوز مقاله‌ای ندارید"), `<a class="btn btn--sand" href="#admin-article-new">${icon("plus")}مقاله جدید</a>`),
         ready(view) {
-          view.addEventListener("change", (e) => {
-            const id = e.target.dataset.pub; if (!id) return;
-            d.articles.find((a) => a.id === id).published = e.target.checked; e.target.closest("tr").classList.toggle("off", !e.target.checked);
-            if (DB.save()) A.toast(e.target.checked ? "مقاله منتشر شد." : "مقاله از سایت برداشته شد.");
+          view.addEventListener("change", async (e) => {
+            const t = e.target, id = t.dataset.pub; if (!id) return;
+            const r = await A.run(t, () => DB.act.flagArticle({ id, published: t.checked }));
+            if (!r) return;
+            if (!r.ok) { t.checked = !t.checked; return A.toast(r.message, "err"); }
+            t.closest("tr").classList.toggle("off", !t.checked);
+            A.toast(t.checked ? "مقاله منتشر شد." : "مقاله از سایت برداشته شد.");
           });
         },
       };
     },
   });
   page("admin-article", {
-    param: true, cap: ["articles"],
+    param: true, cap: ["articles"], load: site,
     render(id) {
       const d = DB.db, isNew = id === "new", src = isNew ? null : d.articles.find((a) => a.id === id);
       if (!isNew && !src) return frame("admin-articles", "مقاله‌ها", A.empty("این مقاله پیدا نشد", "", `<a class="btn btn--teal" href="#admin-articles">بازگشت به مقاله‌ها</a>`));
@@ -498,13 +520,12 @@
             const a = st.a;
             if (b.dataset.do === "delete") {
               if (!(await A.ask(`مقاله «${src.title}» حذف شود؟`, "حذف مقاله", true))) return;
-              d.articles.splice(d.articles.indexOf(src), 1); return saved("مقاله حذف شد.", "admin-articles");
+              return commit(b, () => DB.act.deleteArticle({ id: src.id }), "مقاله حذف شد.", "admin-articles");
             }
             a.title = a.title.trim();
             if (!a.title || !a.body.trim()) return A.toast("عنوان و متن مقاله را بنویسید.", "err");
             a.mins = +a.mins > 0 ? +a.mins : 1;
-            if (isNew) { a.id = "a" + d.seq++; d.articles.push(a); } else d.articles[d.articles.indexOf(src)] = a;
-            saved("مقاله ذخیره شد.", "admin-articles");
+            commit(b, () => DB.act.saveArticle({ article: clone(a) }), "مقاله ذخیره شد.", "admin-articles");
           });
         },
       };
@@ -513,7 +534,7 @@
 
   /* ════════ نمونه کارها ════════ */
   page("admin-samples", {
-    title: "نمونه کارها", cap: ["samples"],
+    title: "نمونه کارها", cap: ["samples"], load: site,
     render() {
       const d = DB.db, st = { samples: clone(d.samples) };
       const tpl = (s) => `<p class="help">نمونه‌هایی که «نمایش در صفحه اصلی» دارند در موزاییک صفحه اصلی دیده می‌شوند (تا ۹ مورد). ترتیب همین فهرست رعایت می‌شود.</p>
@@ -522,9 +543,9 @@
         html: frame("admin-samples", "نمونه کارها", `<div class="ed" id="ed"></div>${savebar("admin", "", "ذخیره نمونه کارها")}`, `<a class="btn btn--ghost-light" href="#samples">${icon("eye")}دیدن در سایت</a>`),
         ready(view) {
           editor($("#ed", view), st, tpl, { samples: () => ({ id: DB.uid("s"), title: "", tag: "", img: "", featured: false }) });
-          on(view, "click", '[data-do="save"]', () => {
+          on(view, "click", '[data-do="save"]', (e, b) => {
             if (st.samples.some((s) => !s.title.trim() || !s.img)) return A.toast("هر نمونه کار باید عنوان و تصویر داشته باشد.", "err");
-            d.samples = clone(st.samples); saved("نمونه کارها ذخیره شد.");
+            commit(b, () => DB.act.saveSamples({ samples: st.samples }), "نمونه کارها ذخیره شد.");
           });
         },
       };
@@ -532,39 +553,40 @@
   });
 
   /* ════════ محتوای سایت ════════ */
-  const CT = [["home", "صفحه اصلی"], ["faq", "پرسش‌های رایج"], ["about", "درباره ما"], ["contact", "تماس و ساعات کاری"], ["experts", "کارشناسان"], ["clients", "لوگوی مشتریان"], ["reset", "بازنشانی"]];
+  /* «بازنشانی» فقط در حالت نمایشی معنا دارد: داده‌های مرورگر را به حالت اول برمی‌گرداند */
+  const CT = [["home", "صفحه اصلی"], ["faq", "پرسش‌های رایج"], ["about", "درباره ما"], ["contact", "تماس و ساعات کاری"], ["experts", "کارشناسان"], ["clients", "لوگوی مشتریان"]].concat(DB.live ? [] : [["reset", "بازنشانی"]]);
   let ctTab = "home";
   page("admin-content", {
-    title: "محتوای سایت", cap: ["content"],
+    title: "محتوای سایت", cap: ["content"], load: site,
     render() {
-      const d = DB.db, s = d.settings;
+      const d = DB.db;
       const make = {
-        home: () => ({ st: { featured: s.featuredProducts.filter(DB.product) },
+        home: () => ({ st: { featured: d.settings.featuredProducts.filter(DB.product) },
           tpl: (x) => `<section class="tile box"><h3>محصولات «پرفروش‌ترین‌ها» در صفحه اصلی</h3><p class="help">به همین ترتیب نمایش داده می‌شوند. نمونه کارهای صفحه اصلی را در بخش «نمونه کارها» انتخاب کنید.</p>
             <div class="rows">${x.featured.map((id, i) => `<div class="row row--line"><b>${fa(i + 1)}. ${esc(DB.product(id).name)}</b>${tools("featured", i, x.featured.length)}</div>`).join("")}</div>
             <div class="addline"><select class="inp" id="add-feat" aria-label="محصول"><option value="">افزودن محصول…</option>${d.products.filter((p) => p.active && !x.featured.includes(p.id)).map((p) => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("")}</select>
               <button type="button" class="btn btn--line" data-act="add" data-path="featured">${icon("plus")}افزودن</button></div></section>`,
-          blanks: { featured: () => $("#add-feat").value }, save: (x) => { s.featuredProducts = x.featured.slice(); } }),
+          blanks: { featured: () => $("#add-feat").value }, key: "featured", value: (x) => x.featured.slice() }),
         faq: () => ({ st: { faqs: clone(d.faqs) },
           tpl: (x) => `<section class="tile box"><h3>پرسش‌های رایج</h3><p class="help">چهار پرسش اول در صفحه اصلی هم دیده می‌شوند.</p>${rows("faqs", x.faqs, [{ k: "q", label: "پرسش", full: true }, { k: "a", label: "پاسخ", area: true, full: true }], "افزودن پرسش")}</section>`,
-          blanks: { faqs: () => ({ id: DB.uid("q"), q: "", a: "" }) }, save: (x) => { d.faqs = x.faqs.filter((f) => f.q.trim() && f.a.trim()); } }),
-        about: () => ({ st: { about: clone(s.about) },
+          blanks: { faqs: () => ({ id: DB.uid("q"), q: "", a: "" }) }, key: "faqs", value: (x) => x.faqs.filter((f) => f.q.trim() && f.a.trim()) }),
+        about: () => ({ st: { about: clone(d.settings.about) },
           tpl: (x) => `<section class="tile box"><h3>متن درباره ما</h3><div class="fields">${inp("about.title", "عنوان", x.about.title, { full: true })}${inp("about.body", "متن", x.about.body, { area: true, full: true, rows: 10, help: "هر خط یک بند جدا می‌شود." })}</div></section>`,
-          save: (x) => { s.about = x.about; } }),
-        contact: () => ({ st: { c: clone(s.contact) },
+          key: "about", value: (x) => x.about }),
+        contact: () => ({ st: { c: clone(d.settings.contact) },
           tpl: ({ c }) => `<section class="tile box"><h3>راه‌های تماس</h3><div class="fields">
               ${inp("c.phone", "تلفن (شکل نمایش)", c.phone)}${inp("c.tel", "تلفن برای دکمه تماس", c.tel, { ltr: true, ph: "+982136058728" })}
               ${inp("c.whatsapp", "شماره واتساپ (بدون +)", c.whatsapp, { ltr: true })}${inp("c.email", "ایمیل", c.email, { ltr: true })}
               ${inp("c.address", "نشانی دفتر مرکزی و شوروم", c.address, { full: true })}${inp("c.workshop", "نشانی کارگاه چاپ", c.workshop, { full: true })}
               ${inp("c.hours", "ساعات کاری", c.hours, { area: true, full: true, help: "هر خط یک ردیف" })}</div></section>
             <section class="tile box"><h3>شبکه‌های اجتماعی</h3><div class="fields">${inp("c.instagram", "اینستاگرام", c.instagram, { ltr: true })}${inp("c.telegram", "تلگرام", c.telegram, { ltr: true })}${inp("c.bale", "بله", c.bale, { ltr: true })}${inp("c.eitaa", "ایتا", c.eitaa, { ltr: true })}</div></section>`,
-          save: (x) => { s.contact = x.c; } }),
+          key: "contact", value: (x) => x.c }),
         experts: () => ({ st: { experts: clone(d.experts) },
           tpl: (x) => `<section class="tile box"><h3>کارشناسان</h3><p class="help">در صفحه‌های «تماس با ما» و «درباره ما» نمایش داده می‌شوند.</p>${rows("experts", x.experts, [{ k: "name", label: "نام" }, { k: "role", label: "سمت" }, { k: "scope", label: "حوزه کاری", full: true }, { k: "phone", label: "تلفن", ltr: true }, { k: "whatsapp", label: "واتساپ (بدون +)", ltr: true }], "افزودن کارشناس")}</section>`,
-          blanks: { experts: () => ({ id: DB.uid("e"), name: "", role: "", scope: "", phone: s.contact.tel, whatsapp: s.contact.whatsapp }) }, save: (x) => { d.experts = x.experts.filter((e) => e.name.trim()); } }),
+          blanks: { experts: () => ({ id: DB.uid("e"), name: "", role: "", scope: "", phone: d.settings.contact.tel, whatsapp: d.settings.contact.whatsapp }) }, key: "experts", value: (x) => x.experts.filter((e) => e.name.trim()) }),
         clients: () => ({ st: { clients: clone(d.clients) },
           tpl: (x) => `<section class="tile box"><h3>لوگوی مشتریان</h3><p class="help">«اندازه نسبی» برای هم‌قدکردن لوگوهای کشیده و مربعی است (۱ یعنی اندازه معمول).</p>${rows("clients", x.clients, [{ k: "logo", label: "لوگو", type: "image" }, { k: "name", label: "نام برند" }, { k: "h", label: "اندازه نسبی", num: true }], "افزودن لوگو")}</section>`,
-          blanks: { clients: () => ({ id: DB.uid("k"), name: "", logo: "", h: 1 }) }, save: (x) => { d.clients = x.clients.filter((k) => k.logo).map((k) => Object.assign(k, { h: +k.h > 0 ? +k.h : 1 })); } }),
+          blanks: { clients: () => ({ id: DB.uid("k"), name: "", logo: "", h: 1 }) }, key: "clients", value: (x) => x.clients.filter((k) => k.logo).map((k) => Object.assign(k, { h: +k.h > 0 ? +k.h : 1 })) }),
       };
       return {
         html: frame("admin-content", "محتوای سایت", `<div class="chips" id="ct-chips" role="group" aria-label="بخش محتوا">${CT.map(([k, l]) => `<button class="chipbtn" type="button" data-t="${k}" aria-pressed="${k === ctTab}">${l}</button>`).join("")}</div><div id="ct-wrap"></div>`, `<a class="btn btn--ghost-light" href="#home">${icon("eye")}دیدن سایت</a>`),
@@ -588,8 +610,10 @@
               if (!(await A.ask("همه داده‌های این مرورگر پاک و سایت به حالت اولیه برگردانده شود؟", "بازنشانی", true))) return;
               DB.reset(); ctTab = "home"; A.shell(); A.toast("داده‌ها به حالت اولیه برگشت."); return A.go("home");
             }
-            cur.save(cur.st);
-            if (DB.save()) { A.shell(); A.toast("ذخیره شد."); open(); }
+            const r = await A.run(b, () => DB.act.saveContent({ key: cur.key, value: clone(cur.value(cur.st)) }));
+            if (!r) return;
+            if (!r.ok) return A.toast(r.message, "err");
+            A.shell(); A.toast("ذخیره شد."); open();
           });
           open();
         },

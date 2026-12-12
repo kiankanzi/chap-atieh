@@ -27,13 +27,34 @@ function code_hash(string $phone, string $code): string
     return hash_hmac('sha256', $phone . ':' . $code, secret());
 }
 
-/** نقش کاربر: اگر شماره در فهرست staff تنظیمات باشد همان، وگرنه نقش ثبت‌شده */
+/** نقشی که در فهرست staff تنظیمات برای این شماره نوشته شده؛ اگر نباشد null */
+function staff_role(string $phone): ?string
+{
+    foreach ((array) cfg('staff', []) as $p => $role) {
+        if (norm_phone((string) $p) === $phone && in_array($role, ROLES, true)) return $role;
+    }
+    return null;
+}
+
+/** نقش کاربر: اگر شماره در فهرست staff تنظیمات باشد همان، وگرنه نقش ثبت‌شده در پایگاه داده */
 function role_of(array $u): string
 {
-    foreach ((array) cfg('staff', []) as $phone => $role) {
-        if (norm_phone((string) $phone) === $u['phone'] && in_array($role, ROLES, true)) return $role;
-    }
-    return in_array($u['role'], ROLES, true) ? $u['role'] : 'customer';
+    return staff_role($u['phone']) ?? (in_array($u['role'], ROLES, true) ? $u['role'] : 'customer');
+}
+
+function caps_of(?array $u): array
+{
+    return $u ? ROLE_CAPS[role_of($u)] : [];
+}
+
+function can(?array $u, string ...$caps): bool
+{
+    return (bool) array_intersect($caps, caps_of($u));
+}
+
+function user_name(array $u): string
+{
+    return trim($u['first_name'] . ' ' . $u['last_name']);
 }
 
 function user_public(array $u): array
@@ -50,10 +71,18 @@ function user_public(array $u): array
         'city' => $u['city'],
         'address' => $u['address'],
         'role' => role_of($u),
+        'roleLocked' => staff_role($u['phone']) !== null,
         'profileDone' => (bool) $u['profile_done'],
         'createdAt' => iso($u['created_at']),
         'lastLoginAt' => iso($u['last_login_at']),
     ];
+}
+
+/** کاربر واردشده، با دسترسی‌ها و ورودهای اخیرش */
+function me_public(array $u): array
+{
+    $logins = q('SELECT at FROM logins WHERE user_id = ? ORDER BY id DESC LIMIT 8', [$u['id']])->fetchAll(PDO::FETCH_COLUMN);
+    return user_public($u) + ['caps' => caps_of($u), 'logins' => array_map('iso', $logins)];
 }
 
 function session_cookie(string $value, int $expires): void
@@ -75,6 +104,23 @@ function current_user(): ?array
     if (!$t) return null;
     $u = q('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token_hash = ? AND s.expires_at > ?', [hash('sha256', $t), now()])->fetch();
     return $u ?: null;
+}
+
+/** کاربر واردشده؛ اگر کسی وارد نشده باشد پاسخ 401 */
+function need_user(): array
+{
+    static $u = false;
+    if ($u === false) $u = configured() ? current_user() : null;
+    if (!$u) fail('auth', 'ابتدا وارد حساب خود شوید.', 401);
+    return $u;
+}
+
+/** کاربر واردشده با دست‌کم یکی از این دسترسی‌ها؛ وگرنه پاسخ 403 */
+function need_cap(string ...$caps): array
+{
+    $u = need_user();
+    if (!can($u, ...$caps)) fail('forbidden', 'نقش کاربری شما اجازه این کار را ندارد.', 403);
+    return $u;
 }
 
 /* ── درخواست کد ── */
@@ -152,26 +198,26 @@ function auth_verify(array $in): void
     q('INSERT IGNORE INTO users (phone, created_at) VALUES (?, ?)', [$phone, now()]);
     q('UPDATE users SET last_login_at = ? WHERE phone = ?', [now(), $phone]);
     $u = q('SELECT * FROM users WHERE phone = ?', [$phone])->fetch();
+    q('INSERT INTO logins (user_id, at) VALUES (?, ?)', [$u['id'], now()]);
 
     $days = max(1, (int) cfg('session_days', 30));
     $token = bin2hex(random_bytes(32));
     q('INSERT INTO sessions (token_hash, user_id, created_at, expires_at, ip, agent) VALUES (?, ?, ?, ?, ?, ?)',
         [hash('sha256', $token), $u['id'], now(), now($days * 86400), client_ip(), mb_substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 255)]);
     session_cookie($token, time() + $days * 86400);
-    out(['ok' => true, 'user' => user_public($u)]);
+    out(['ok' => true, 'user' => me_public($u)]);
 }
 
 function auth_me(): void
 {
     $u = configured() ? current_user() : null;
-    out(['ok' => true, 'user' => $u ? user_public($u) : null]);
+    out(['ok' => true, 'user' => $u ? me_public($u) : null]);
 }
 
 /* ── تکمیل یا ویرایش مشخصات ── */
 function auth_profile(array $in): void
 {
-    $u = current_user();
-    if (!$u) fail('auth', 'ابتدا وارد حساب خود شوید.', 401);
+    $u = need_user();
 
     $first = clean($in['first'] ?? '', 60);
     $last = clean($in['last'] ?? '', 60);
@@ -185,7 +231,7 @@ function auth_profile(array $in): void
 
     q('UPDATE users SET first_name = ?, last_name = ?, gender = ?, dob = ?, email = ?, company = ?, city = ?, address = ?, profile_done = 1 WHERE id = ?',
         [$first, $last, $gender, $dob, $email, clean($in['company'] ?? '', 120), clean($in['city'] ?? '', 60), clean($in['address'] ?? '', 255), $u['id']]);
-    out(['ok' => true, 'user' => user_public(q('SELECT * FROM users WHERE id = ?', [$u['id']])->fetch())]);
+    out(['ok' => true, 'user' => me_public(q('SELECT * FROM users WHERE id = ?', [$u['id']])->fetch())]);
 }
 
 function auth_logout(): void
