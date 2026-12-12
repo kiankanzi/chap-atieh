@@ -99,8 +99,14 @@
 
   /* ── فیلدهای فرم ──
      هر فیلد: { id, type, label, required, half, help, placeholder, options }
-     type: text | textarea | number | select | radio | checks | check | date | file | tel | email */
+     type: text | textarea | number | select | radio | checks | check | date | file | size2 | size3 | tel | email
+     فیلدهای سایز علاوه بر این‌ها dims (نام هر بُعد) و unit (واحد) دارند. */
   const opts = (f) => (f.options || []).map((o) => Array.isArray(o) ? o : [o, o]);
+  const SIZE = { size2: ["طول", "عرض"], size3: ["طول", "عرض", "ارتفاع"] };
+  const isSize = (t) => t === "size2" || t === "size3";
+  /* نام بُعدها؛ هر نامی که مدیر خالی گذاشته باشد با نام پیش‌فرض پر می‌شود */
+  const dimsOf = (f) => SIZE[f.type].map((n, i) => ((f.dims || [])[i] || "").trim() || n);
+  const dec = (n) => fa(String(n)).replace(".", "٫");
   const filesHtml = (list) => list.map((x, i) => `<li>${icon("file")}<span>${esc(x.name)}</span><small>${DB.size(x.size)}</small><button type="button" data-rmfile="${i}" aria-label="حذف ${esc(x.name)}">${icon("x")}</button></li>`).join("");
 
   function fieldHtml(f, v, ns = "f") {
@@ -129,6 +135,12 @@
           ${sel("ماه", DB.months.map((n, i) => [i + 1, n]), m)}
           ${sel("سال", years.map((n) => [n, fa(n)]), y)}</div>`, true);
       }
+      case "size2": case "size3": {
+        const cur = Array.isArray(v) ? v : [];
+        return wrap(`<div class="dims" role="group" aria-labelledby="${id}-l">${dimsOf(f).map((n, i) =>
+          `${i ? '<i aria-hidden="true">×</i>' : ""}<label class="dim"><span>${esc(n)}</span><input class="inp" inputmode="decimal" autocomplete="off" value="${cur[i] || cur[i] === 0 ? dec(cur[i]) : ""}"></label>`).join("")}
+          ${f.unit ? `<span class="dim-unit">${esc(f.unit)}</span>` : ""}</div>`, true);
+      }
       case "file": {
         const list = Array.isArray(v) ? v : [];
         return `<div class="field${f.half ? "" : " full"}" data-fid="${esc(f.id)}" data-type="file" data-files="${esc(JSON.stringify(list))}">
@@ -150,6 +162,13 @@
       case "check": return $("input", el).checked;
       case "date": { const [d, m, y] = $$("select", el).map((s) => s.value); return !d && !m && !y ? "" : (!d || !m || !y ? null : `${y}/${pad(m)}/${pad(d)}`); }
       case "file": return JSON.parse(el.dataset.files || "[]");
+      case "size2": case "size3": {
+        /* خالی: ""، ناقص یا نادرست: null، درست: آرایه‌ای از عددها */
+        const raw = $$("input", el).map((i) => en(i.value).replace(/[,٬\s]/g, "").replace(/[٫\/]/g, "."));
+        if (raw.every((x) => x === "")) return "";
+        const nums = raw.map((x) => (x === "" || isNaN(+x) ? NaN : +x));
+        return nums.every((n) => n > 0) ? nums : null;
+      }
       case "tel": return en($(".inp", el).value).replace(/[\s-]/g, "");
       default: return $(".inp", el).value.trim();
     }
@@ -157,6 +176,7 @@
   function fieldError(f, v) {
     if (f.type === "number" && Number.isNaN(v)) return "فقط عدد وارد کنید.";
     if (f.type === "date" && v === null) return "روز، ماه و سال را کامل انتخاب کنید.";
+    if (isSize(f.type) && v === null) return "همه بُعدها را با عدد بزرگ‌تر از صفر وارد کنید.";
     const empty = v === "" || v === false || v == null || (Array.isArray(v) && !v.length);
     if (f.required && empty) return f.type === "check" ? "تأیید این گزینه الزامی است." : "پر کردن این مورد الزامی است.";
     if (f.type === "email" && v && !/^\S+@\S+\.\S+$/.test(v)) return "نشانی ایمیل درست نیست.";
@@ -186,6 +206,7 @@
   function answerText(a) {
     const v = a.value;
     if (a.type === "file") return (v || []).length ? `<ul class="files files--ro">${v.map((x) => `<li>${icon("file")}<span>${esc(x.name)}</span><small>${DB.size(x.size)}</small></li>`).join("")}</ul>` : "—";
+    if (isSize(a.type)) { const d = dimsOf(a); return Array.isArray(v) && v.length ? v.map((n, i) => `${esc(d[i] || "")} ${dec(n)}`).join(" × ") + (a.unit ? " " + esc(a.unit) : "") : "—"; }
     if (Array.isArray(v)) return v.length ? esc(v.join("، ")) : "—";
     if (typeof v === "boolean") return v ? "بله" : "خیر";
     if (v === "" || v == null) return "—";
@@ -399,7 +420,7 @@
   const A = window.A = {
     S, DB, icon, fa, en, $, $$, esc, nl, on, clamp, reduced, pad,
     toast, modal, ask, shrink, pickImage,
-    fieldHtml, fieldsHtml, readField, readForm, setError, answerText,
+    fieldHtml, fieldsHtml, readField, readForm, setError, answerText, isSize, dimsOf, SIZE,
     statHtml, faqHtml, badge, head, pimg, priceText, productCard, expertCard, empty,
     page, go, render, shell, live, start,
     cur: { name: "home", param: "" }, query: "", returnTo: "", onQuery: null, onLeave: null,

@@ -5,25 +5,33 @@
   const home = ["خانه", "home"];
   const gone = (title, back, label) => A.head({ title, lead: "ممکن است حذف یا پنهان شده باشد.", crumbs: [home, [title]], side: `<a class="btn btn--sand" href="#${back}">${label}${icon("go", "ic--go")}</a>` });
 
-  /* ════════ فهرست محصولات با فیلترهای تعریف‌شده در پنل مدیریت ════════ */
+  /* ════════ فهرست محصولات ════════
+     گروه اول فیلترها (دسته‌بندی) با کاشی‌های بزرگ و بقیه گروه‌ها با برچسب نمایش داده می‌شوند؛
+     با هر کلیک فیلتر همان لحظه اعمال می‌شود. پایین صفحه توضیح هر فیلتر آمده است.
+     نشانی #products-<شناسه گزینه> صفحه را با همان فیلتر باز می‌کند. */
   A.page("products", {
-    nav: "products", title: "محصولات",
-    render() {
+    nav: "products", title: "محصولات", param: true,
+    render(pre) {
       const d = DB.db, all = d.products.filter((p) => p.active), sel = {};
-      const html = A.head({ crumbs: [home, ["محصولات"]], title: "محصولات چاپی", lead: `${fa(all.length)} محصول چاپی. با فیلترها محصول مناسب را پیدا کنید و درخواست خود را ثبت کنید.` }) + `
-        <div class="plist">
-          <aside class="flt tile" id="flt" aria-label="فیلتر محصولات">
-            <div class="flt-hd"><h2>${icon("filter")}فیلترها</h2><button class="textlink" type="button" id="flt-clear" hidden>حذف همه</button></div>
-            ${d.filters.map((g) => `<fieldset><legend>${esc(g.name)}</legend>${g.options.map((o) => {
-              const n = all.filter((p) => (p.filters[g.id] || []).includes(o.id)).length;
-              return `<label class="chk"><input type="checkbox" data-g="${esc(g.id)}" value="${esc(o.id)}"><span>${esc(o.label)}<small>${fa(n)}</small></span></label>`;
-            }).join("")}</fieldset>`).join("") || `<p class="help">هنوز فیلتری تعریف نشده است.</p>`}
-          </aside>
-          <div>
-            <div class="plist-bar"><button class="btn btn--line flt-toggle" type="button" aria-expanded="false" aria-controls="flt">${icon("filter")}فیلترها</button><b id="p-count"></b><div class="chips" id="p-on"></div></div>
-            <div class="grid" id="pgrid"></div>
-          </div>
-        </div>`;
+      const [cat, ...rest] = d.filters;
+      const inOpt = (g, o) => all.filter((p) => (p.filters[g.id] || []).includes(o.id));
+      d.filters.forEach((g) => { sel[g.id] = g.options.some((o) => o.id === pre) ? [pre] : []; });
+      const thumb = (g, o) => { const p = inOpt(g, o).find((x) => x.images[0]); return p ? `<img src="${esc(p.images[0])}" alt="" loading="lazy">` : icon("grid"); };
+      const guide = d.filters.map((g) => ({ g, list: g.options.filter((o) => (o.desc || "").trim()) })).filter((x) => x.list.length);
+
+      const html = A.head({ crumbs: [home, ["محصولات"]], title: "محصولات چاپی", lead: `${fa(all.length)} محصول چاپی. دسته دلخواه را انتخاب کنید تا محصولات همان دسته نمایش داده شود.` }) + `
+        ${cat ? `<section class="cats" id="cats" role="group" aria-label="${esc(cat.name)}">
+          <button class="cat cat--all" type="button" data-g="${esc(cat.id)}" data-o="" aria-pressed="true"><span class="cat-img">${icon("grid")}</span><span class="cat-tx"><b>همه محصولات</b><small>${fa(all.length)} محصول</small></span></button>
+          ${cat.options.map((o) => `<button class="cat" type="button" data-g="${esc(cat.id)}" data-o="${esc(o.id)}" aria-pressed="false"><span class="cat-img">${thumb(cat, o)}</span><span class="cat-tx"><b>${esc(o.label)}</b><small>${fa(inOpt(cat, o).length)} محصول</small></span></button>`).join("")}
+        </section>` : ""}
+        ${rest.length ? `<section class="fbar tile" id="fbar" aria-label="فیلترهای بیشتر">${rest.map((g) => `<div class="frow" role="group" aria-label="${esc(g.name)}"><b>${esc(g.name)}</b>
+          <div class="chips">${g.options.map((o) => `<button class="chipbtn" type="button" data-g="${esc(g.id)}" data-o="${esc(o.id)}" aria-pressed="false">${esc(o.label)}<small>${fa(inOpt(g, o).length)}</small></button>`).join("")}</div></div>`).join("")}</section>` : ""}
+        <div class="plist-bar" id="plist"><b id="p-count" aria-live="polite"></b><div class="chips" id="p-on"></div><button class="textlink" type="button" id="flt-clear" hidden>${icon("x")}حذف همه فیلترها</button></div>
+        <div class="grid" id="pgrid"></div>
+        ${guide.length ? `<section class="sec fguide" id="fguide">
+          <div class="sec-hd" data-reveal><div><h2>راهنمای دسته‌ها و فیلترها</h2><p>هر فیلتر چه محصولاتی را نشان می‌دهد؟ روی هر مورد بزنید تا همان فیلتر اعمال شود.</p></div></div>
+          ${guide.map(({ g, list }) => `<div class="fg" data-reveal><h3>${esc(g.name)}</h3><div class="fg-list">${list.map((o) => `<button class="fg-it" type="button" data-g="${esc(g.id)}" data-o="${esc(o.id)}" data-up aria-pressed="false"><b>${esc(o.label)}</b><span>${esc(o.desc)}</span><small>${fa(inOpt(g, o).length)} محصول${icon("go")}</small></button>`).join("")}</div></div>`).join("")}
+        </section>` : ""}`;
       return {
         html,
         ready(view) {
@@ -34,24 +42,21 @@
               && (!q || (p.name + " " + p.summary).includes(q)));
             grid.innerHTML = list.map(A.productCard).join("") || A.empty("محصولی با این مشخصات پیدا نشد", "فیلترها را کمتر کنید یا نام دیگری را جستجو کنید.");
             $("#p-count", view).textContent = `${fa(list.length)} محصول`;
-            const chips = [];
-            d.filters.forEach((g) => g.options.forEach((o) => { if ((sel[g.id] || []).includes(o.id)) chips.push(`<button class="chipbtn chip-x" type="button" data-g="${esc(g.id)}" data-o="${esc(o.id)}">${esc(o.label)}${icon("x")}</button>`); }));
-            if (q) chips.push(`<button class="chipbtn chip-x" type="button" data-q>جستجو: ${esc(q)}${icon("x")}</button>`);
-            $("#p-on", view).innerHTML = chips.join("");
-            $("#flt-clear", view).hidden = !groups.length;
+            $("#p-on", view).innerHTML = q ? `<button class="chipbtn chip-x" type="button" data-q>جستجو: ${esc(q)}${icon("x")}</button>` : "";
+            $("#flt-clear", view).hidden = !groups.length && !q;
+            $$("[data-g][data-o]", view).forEach((b) => b.setAttribute("aria-pressed", b.dataset.o ? sel[b.dataset.g].includes(b.dataset.o) : !sel[b.dataset.g].length));
           }
-          const sync = () => { $$("#flt input", view).forEach((i) => { i.checked = (sel[i.dataset.g] || []).includes(i.value); }); apply(); };
-          on(view, "change", "#flt input", (e, i) => {
-            const a = sel[i.dataset.g] = sel[i.dataset.g] || [];
-            if (i.checked) a.push(i.value); else a.splice(a.indexOf(i.value), 1);
+          /* دسته‌بندی تک‌انتخابی است؛ بقیه گروه‌ها چندانتخابی */
+          on(view, "click", "[data-g][data-o]", (e, b) => {
+            const g = b.dataset.g, o = b.dataset.o, a = sel[g];
+            if (!o) sel[g] = [];
+            else if (cat && g === cat.id) sel[g] = a.includes(o) ? [] : [o];
+            else if (a.includes(o)) a.splice(a.indexOf(o), 1); else a.push(o);
             apply();
+            if ("up" in b.dataset) $("#plist", view).scrollIntoView({ behavior: A.reduced ? "auto" : "smooth" });
           });
-          on(view, "click", ".chip-x", (e, b) => {
-            if ("q" in b.dataset) { A.query = ""; $("#q").value = ""; } else sel[b.dataset.g].splice(sel[b.dataset.g].indexOf(b.dataset.o), 1);
-            sync();
-          });
-          $("#flt-clear", view).addEventListener("click", () => { Object.keys(sel).forEach((g) => { sel[g] = []; }); sync(); });
-          on(view, "click", ".flt-toggle", (e, b) => { const open = $("#flt", view).classList.toggle("open"); b.setAttribute("aria-expanded", open); });
+          on(view, "click", "[data-q]", () => { A.query = ""; $("#q").value = ""; apply(); });
+          $("#flt-clear", view).addEventListener("click", () => { Object.keys(sel).forEach((g) => { sel[g] = []; }); A.query = ""; $("#q").value = ""; apply(); });
           A.onQuery = apply;
           apply();
         },
@@ -152,7 +157,7 @@
             const n = d.seq++, at = DB.now();
             const r = {
               id: "r" + n, code: "AT-" + n, userId: u.id, productId: p.id, productName: p.name, status: "pending",
-              answers: p.form.map((f) => ({ id: f.id, label: f.label, type: f.type, value: vals[f.id] })),
+              answers: p.form.map((f) => Object.assign({ id: f.id, label: f.label, type: f.type, value: vals[f.id] }, A.isSize(f.type) ? { dims: A.dimsOf(f), unit: f.unit || "" } : {})),
               design, quote: null, createdAt: at, updatedAt: at, timeline: [{ at, type: "created", by: u.id }],
             };
             d.requests.unshift(r); delete d.draft; DB.save();

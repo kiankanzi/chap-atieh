@@ -1,10 +1,11 @@
 /* چاپ آتیه — انبار داده نمایشی. همه چیز در حافظه مرورگر (localStorage) نگه داشته می‌شود
    تا بعداً با یک سرور واقعی و پنل پیامک جایگزین شود. */
 (function () {
-  const KEY = "atieh.v1", S = window.ATIEH_STATIC;
+  /* با تغییر ساختار داده‌ها شماره نسخه بالا می‌رود و داده‌های نمایشی از نو ساخته می‌شود */
+  const KEY = "atieh.v2", S = window.ATIEH_STATIC;
 
   function read() {
-    try { const d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && d.v === 1 ? d : null; } catch (e) { return null; }
+    try { localStorage.removeItem("atieh.v1"); const d = JSON.parse(localStorage.getItem(KEY) || "null"); return d && d.v === 2 ? d : null; } catch (e) { return null; }
   }
   let db = read() || window.ATIEH_SEED();
 

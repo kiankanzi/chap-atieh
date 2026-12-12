@@ -9,7 +9,7 @@
     hero: {
       chip: "چاپ افست اختصاصی با دستگاه‌های هایدلبرگ",
       lines: [[["از"], ["ایده"], ["تا"], ["چاپ،"]], [["رنگ", true], ["دقیق", true], ["و"], ["تحویل"], ["به‌موقع"]]],
-      text: "کاتالوگ، بروشور، ست اداری، جعبه، شاپینگ بگ و لیبل را با مشاوره رایگان کارشناس، ماکت اولیه و نظارت مستقیم بر رنگ سفارش دهید. ارسال به سراسر ایران.",
+      text: "از کاتالوگ و ست اداری تا جعبه و لیبل؛ با مشاوره رایگان، ماکت اولیه و ارسال به سراسر ایران.",
       photo: IMG + "hero-press.webp",
       fan: ["packaging", "catalog", "brochure", "shopping-bag", "labels"],
     },
@@ -47,6 +47,7 @@
       { id: "text", label: "متن کوتاه" }, { id: "textarea", label: "متن بلند" }, { id: "number", label: "عدد" },
       { id: "select", label: "فهرست کشویی" }, { id: "radio", label: "تک‌انتخابی" }, { id: "checks", label: "چندانتخابی" },
       { id: "check", label: "تیک تأیید" }, { id: "date", label: "تاریخ" }, { id: "file", label: "بارگذاری فایل" },
+      { id: "size2", label: "سایز دو بعدی" }, { id: "size3", label: "سایز سه بعدی" },
     ],
   };
 
@@ -63,6 +64,9 @@
     F("desc", "textarea", "توضیحات", { half: false, placeholder: "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند" }),
   ];
   const FIN = ["سلفون مات", "سلفون براق", "یووی موضعی", "طلاکوب"];
+  /* فیلد سایز: نام هر بُعد و واحد را مدیر در فرم‌ساز تعیین می‌کند */
+  const SZ = (id, label, dims, x = {}) => F(id, dims.length === 3 ? "size3" : "size2", label, Object.assign({ dims, unit: "سانتی‌متر", half: dims.length < 3 }, x));
+  const after = (form, id, f) => { form.splice(form.findIndex((x) => x.id === id) + 1, 0, f); return form; };
 
   const P = (id, name, summary, about, o) => Object.assign({
     id, name, summary, about, images: [], min: 500, specs: [], filters: {},
@@ -93,13 +97,14 @@
         "بسته‌بندی بخشی از تجربه محصول شماست. جعبه مقوایی، کشویی و هارد باکس را بر اساس ابعاد محصول شما طراحی و قالب‌سازی می‌کنیم.\nبرای این محصول معمولاً ساخت نمونه اولیه پیش از تولید انجام می‌شود.",
         { images: [IMG + "packaging.png"], specs: spec("ایندربرد و پشت طوسی", "۱۰ تا ۱۵ روز کاری"), filters: fl("c2", "t3", ["n1", "n2", "n3"]),
           form: [F("box", "select", "نوع جعبه", { required: true, options: ["مقوایی تاشو", "کشویی", "هارد باکس", "فست‌فود"] }),
-            F("dims", "text", "ابعاد داخلی (طول × عرض × ارتفاع)", { required: true, placeholder: "مثلاً ۲۰ × ۱۵ × ۸ سانتی‌متر" }),
+            SZ("dims", "ابعاد داخلی جعبه", ["طول", "عرض", "ارتفاع"], { required: true, help: "ابعاد داخلی را وارد کنید تا محصول شما در جعبه جا شود." }),
             ...baseForm(500, [], ["ایندربرد ۳۰۰ گرم", "ایندربرد ۳۵۰ گرم", "پشت طوسی ۴۰۰ گرم"], FIN, false).filter((f) => f.id !== "size")] }),
       P("shopping-bag", "شاپینگ بگ", "ساک دستی کرافت و گلاسه با دسته طنابی یا روبانی",
         "ساک دستی تبلیغاتی نام شما را از فروشگاه تا خانه مشتری می‌برد. ساک کرافت و گلاسه را با دسته طنابی، روبانی یا کاغذی تولید می‌کنیم.",
         { images: [IMG + "shopping-bag.png"], specs: spec("کرافت و گلاسه ۲۰۰ گرم", "۱۰ تا ۱۴ روز کاری"), filters: fl("c2", "t3", ["n1", "n3"]),
           form: [F("handle", "radio", "نوع دسته", { required: true, options: ["طنابی", "روبانی", "کاغذی"] }),
-            ...baseForm(500, ["کوچک ۲۰×۲۵", "متوسط ۳۰×۴۰", "بزرگ ۴۰×۵۰", "ابعاد دلخواه"], ["کرافت ۱۲۰ گرم", "گلاسه ۲۰۰ گرم"], FIN, false)] }),
+            ...after(baseForm(500, ["کوچک ۲۰×۲۵", "متوسط ۳۰×۴۰", "بزرگ ۴۰×۵۰", "ابعاد دلخواه"], ["کرافت ۱۲۰ گرم", "گلاسه ۲۰۰ گرم"], FIN, false), "size",
+              SZ("custom", "ابعاد دلخواه ساک", ["عرض", "ارتفاع", "عمق کف"], { help: "فقط اگر «ابعاد دلخواه» را انتخاب کرده‌اید." }))] }),
       P("office-set", "ست اداری", "سربرگ، پاکت، کارت ویزیت و فولدر با هویت یکپارچه",
         "ست اداری هماهنگ، هویت سازمان شما را در هر نامه و ملاقات یکسان نشان می‌دهد. سربرگ، پاکت، کارت ویزیت و فولدر را با یک رنگ و یک کیفیت چاپ می‌کنیم.",
         { images: [IMG + "office-set.jpg"], min: 1000, specs: spec("تحریر و کتان ۱۰۰ گرم", "۵ تا ۷ روز کاری"), filters: fl("c1", "t2", ["n3"]),
@@ -108,12 +113,14 @@
       P("labels", "لیبل و برچسب", "لیبل کاغذی و PVC مقاوم در برابر رطوبت و حرارت",
         "لیبل محصول باید در برابر رطوبت، سرما و جابه‌جایی دوام بیاورد. لیبل کاغذی پشت‌چسب‌دار و PVC شفاف یا سفید را با برش دلخواه تولید می‌کنیم.",
         { images: [IMG + "labels.jpg"], min: 1000, specs: spec("کاغذ پشت‌چسب‌دار و PVC", "۵ تا ۱۰ روز کاری"), filters: fl("c3", "t2", ["n2", "n3"]),
-          form: baseForm(1000, ["گرد", "مربع", "مستطیل", "برش اختصاصی"], ["کاغذ پشت‌چسب‌دار", "PVC سفید", "PVC شفاف", "متالایز"], ["سلفون مات", "سلفون براق", "طلاکوب"], false) }),
+          form: after(baseForm(1000, ["گرد", "مربع", "مستطیل", "برش اختصاصی"], ["کاغذ پشت‌چسب‌دار", "PVC سفید", "PVC شفاف", "متالایز"], ["سلفون مات", "سلفون براق", "طلاکوب"], false), "size",
+            SZ("label-size", "ابعاد لیبل", ["عرض", "ارتفاع"], { required: true, unit: "میلی‌متر" })) }),
       P("poster", "پوستر", "چاپ پوستر تبلیغاتی در ابعاد متنوع با کاغذ گلاسه",
         "پوستر تبلیغاتی را در ابعاد A3 تا A1 و با رنگ‌های دقیق چاپ می‌کنیم؛ مناسب نمایشگاه، فروشگاه و رویداد.",
         { images: [IMG + "poster.webp"], specs: spec("گلاسه ۱۳۵ گرم", "۲ تا ۴ روز کاری"), filters: fl("c0", "t1", ["n1"]),
           price: { mode: "range", from: 2400000, to: 5200000, note: "برای ۵۰۰ عدد، بسته به ابعاد" },
-          form: baseForm(500, ["A3", "A2", "A1", "ابعاد دلخواه"], ["گلاسه ۱۳۵ گرم", "گلاسه ۱۷۰ گرم"], ["سلفون مات", "سلفون براق"], false) }),
+          form: after(baseForm(500, ["A3", "A2", "A1", "ابعاد دلخواه"], ["گلاسه ۱۳۵ گرم", "گلاسه ۱۷۰ گرم"], ["سلفون مات", "سلفون براق"], false), "size",
+            SZ("custom", "ابعاد دلخواه پوستر", ["عرض", "ارتفاع"], { help: "فقط اگر «ابعاد دلخواه» را انتخاب کرده‌اید." })) }),
       P("desk-calendar", "تقویم رومیزی", "تقویم رومیزی اختصاصی با پایه مقوایی و صفحات رنگی",
         "تقویم رومیزی یک سال تمام روی میز مشتری شما می‌ماند. تقویم را با پایه مقوایی محکم، صحافی سیمی و طرح اختصاصی هر ماه تولید می‌کنیم.",
         { images: [IMG + "calendar.jpg", IMG + "calendar.webp"], specs: spec("گلاسه ۲۵۰ گرم + مقوا", "۱۰ تا ۱۴ روز کاری"), filters: fl("c0", "t3", ["n1", "n4"]),
@@ -172,11 +179,11 @@
       { id: "u-demo", phone: "09120000005", first: "نگار", last: "صادقی", gender: "زن", role: "customer", company: "کافه نگار", city: "تهران", email: "negar@example.com", dob: "1370/05/14" },
     ].map((u, i) => Object.assign({ email: "", company: "", city: "", address: "", dob: "", profileDone: true, createdAt: iso(60 - i * 3), logins: [iso(1)] }, u));
 
-    const ans = (pid, vals) => products.find((p) => p.id === pid).form.filter((f) => vals[f.id] !== undefined).map((f) => ({ id: f.id, label: f.label, type: f.type, value: vals[f.id] }));
+    const ans = (pid, vals) => products.find((p) => p.id === pid).form.filter((f) => vals[f.id] !== undefined).map((f) => Object.assign({ id: f.id, label: f.label, type: f.type, value: vals[f.id] }, f.dims ? { dims: f.dims, unit: f.unit } : {}));
     const ev = (d, type, by, x = {}) => Object.assign({ at: iso(d), type, by }, x);
     const requests = [
       { id: "r1003", code: "AT-1003", userId: "u-demo", productId: "shopping-bag", productName: "شاپینگ بگ", status: "pending",
-        answers: ans("shopping-bag", { handle: "طنابی", qty: 1000, size: "متوسط ۳۰×۴۰", paper: "کرافت ۱۲۰ گرم", finish: [], desc: "لوگو تک‌رنگ قهوه‌ای روی کرافت." }),
+        answers: ans("shopping-bag", { handle: "طنابی", qty: 1000, size: "ابعاد دلخواه", paper: "کرافت ۱۲۰ گرم", finish: [], custom: [28, 36, 10], desc: "لوگو تک‌رنگ قهوه‌ای روی کرافت." }),
         design: { wanted: true, note: "لوگو داریم ولی فایل لایه‌باز نداریم.", files: [{ name: "logo-cafe.png", size: 184320 }] },
         quote: null, createdAt: iso(0.4), timeline: [ev(0.4, "created", "u-demo")] },
       { id: "r1002", code: "AT-1002", userId: "u-demo", productId: "catalog", productName: "کاتالوگ", status: "revision",
@@ -196,7 +203,7 @@
     requests.forEach((r) => { r.updatedAt = r.timeline[r.timeline.length - 1].at; });
 
     return {
-      v: 1, seq: 1004, session: null,
+      v: 2, seq: 1004, session: null,
       settings: {
         contact: {
           phone: "۰۲۱-۳۶۰۵۸۷۲۸", tel: "+982136058728", whatsapp: "989101876181", email: "printatieh@gmail.com",
@@ -212,9 +219,20 @@
         featuredProducts: ["catalog", "brochure", "packaging", "shopping-bag", "office-set", "labels", "poster", "desk-calendar", "notebook"],
       },
       filters: [
-        { id: "cat", name: "دسته‌بندی", options: [{ id: "c0", label: "تبلیغاتی و بازاریابی" }, { id: "c1", label: "اداری و مالی" }, { id: "c2", label: "بسته‌بندی" }, { id: "c3", label: "لیبل و اقلام ویژه" }] },
-        { id: "time", name: "زمان تحویل", options: [{ id: "t1", label: "تا ۵ روز کاری" }, { id: "t2", label: "۵ تا ۱۰ روز کاری" }, { id: "t3", label: "بیش از ۱۰ روز کاری" }] },
-        { id: "fin", name: "خدمات تکمیلی", options: [{ id: "n1", label: "سلفون" }, { id: "n2", label: "یووی موضعی" }, { id: "n3", label: "طلاکوب" }, { id: "n4", label: "صحافی" }] },
+        { id: "cat", name: "دسته‌بندی", options: [
+          { id: "c0", label: "تبلیغاتی و بازاریابی", desc: "کاتالوگ، بروشور، پوستر، تقویم و دفتر یادداشت؛ هر آنچه برای معرفی کسب‌وکار و محصول خود به مشتری نیاز دارید." },
+          { id: "c1", label: "اداری و مالی", desc: "سربرگ، پاکت، فاکتور، فولدر و ست اداری با هویت بصری یکپارچه سازمان شما." },
+          { id: "c2", label: "بسته‌بندی", desc: "جعبه، شاپینگ بگ، کاغذ بسته‌بندی و تگ؛ با قالب و ابعاد اختصاصی محصول شما." },
+          { id: "c3", label: "لیبل و اقلام ویژه", desc: "لیبل و برچسب، کارت اسکرچ و اقلام نمایشگاهی که به مواد یا برش خاص نیاز دارند." }] },
+        { id: "time", name: "زمان تحویل", options: [
+          { id: "t1", label: "تا ۵ روز کاری", desc: "محصولاتی که چاپ و خدمات تکمیلی ساده‌تری دارند و زودتر آماده می‌شوند." },
+          { id: "t2", label: "۵ تا ۱۰ روز کاری", desc: "زمان معمول بیشتر سفارش‌های افست؛ شامل لیتوگرافی، چاپ و صحافی." },
+          { id: "t3", label: "بیش از ۱۰ روز کاری", desc: "محصولاتی که قالب‌سازی، ساخت نمونه یا مونتاژ دستی دارند." }] },
+        { id: "fin", name: "خدمات تکمیلی", options: [
+          { id: "n1", label: "سلفون", desc: "روکش محافظ مات یا براق که کار را در برابر خط و رطوبت مقاوم می‌کند." },
+          { id: "n2", label: "یووی موضعی", desc: "براق‌کردن بخشی از طرح، مثل لوگو، روی زمینه مات." },
+          { id: "n3", label: "طلاکوب", desc: "انتقال فویل طلایی، نقره‌ای یا رنگی با حرارت روی بخشی از طرح." },
+          { id: "n4", label: "صحافی", desc: "سیمی، منگنه یا چسب گرم برای کارهای چندبرگی مثل کاتالوگ و دفتر." }] },
       ],
       products,
       samples: [

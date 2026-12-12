@@ -3,20 +3,33 @@
    فونت، رنگ، دکمه، کاشی، قاب سایت (نوار کناری، نوار بالا، نوار پایین)
    ════════════════════════════════════════════════════════════════════ */
 
+/* مُدام برای تیترها و متن‌های درشت، یکان‌بخ برای متن. وزیرمتن فقط پشتیبان است. */
+@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-Black.woff2") format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Bold.woff2") format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Heavy.woff2") format("woff2");font-weight:800 900;font-display:swap}
 @font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Lalezar";src:url("../assets/fonts/lalezar-arabic-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+200C-200E,U+2010-2011,U+FB50-FDFF,U+FE70-FEFC}
-@font-face{font-family:"Lalezar";src:url("../assets/fonts/lalezar-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-200B,U+2012-206F}
 
 :root{
-  /* فقط رنگ‌های سایت اصلی */
-  --teal:#007974; --teal-deep:#00423f; --teal-soft:#d2f3f0;
-  --copper:#af6a37; --sand:#f8d193;
+  /* رنگ‌ها از خود لوگو: فیروزه‌ای، برنز و مشکی */
+  --teal:#00adb5;        /* فیروزه‌ای لوگو: دکمه و حالت انتخاب‌شده (متن روی آن مشکی است) */
+  --teal-deep:#00666c;   /* فیروزه‌ای تیره: متن و پیوند روی زمینه روشن */
+  --teal-soft:#d4f3f4;
+  --copper:#bd7443;      /* برنز لوگو */
+  --copper-deep:#99592d; /* برنز تیره: متن برنزی روی زمینه روشن */
+  --copper-soft:#f8e7db;
+  --sand:#e6b28e;        /* برنز روشن: برجسته‌ها روی زمینه مشکی */
   --ink:#221c18; --ink-2:#302a26; --muted:#635c57;
   --paper:#fdfcf9; --paper-2:#f5f1ec; --line:#e6e0d9; --line-2:#dad3ca;
   --white:#fff; --danger:#e40014;
 
-  --font:"Vazirmatn",system-ui,sans-serif;
-  --display:"Lalezar","Vazirmatn",sans-serif;
+  --font:"Yekan Bakh","Vazirmatn",system-ui,sans-serif;
+  --display:"Modam","Yekan Bakh","Vazirmatn",sans-serif;
+  --dw:800;              /* وزن تیترها */
   --ease:cubic-bezier(.2,.7,.2,1);
   --ease-out:cubic-bezier(.16,1,.3,1);
   --side:104px;          /* پهنای نوار کناری */
@@ -35,10 +48,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 h1,h2,h3,h4,p,ul,ol,figure,dl,dd{margin:0}
 ul,ol{padding:0;list-style:none}
 input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--teal);outline-offset:3px;border-radius:6px}
+:focus-visible{outline:2px solid var(--teal-deep);outline-offset:3px;border-radius:6px}
 [id]{scroll-margin-top:96px}
-h1,h2,.disp{font-family:var(--display);font-weight:400;line-height:1.3}
-h3{font-weight:800;line-height:1.5}
+h1,h2,.disp{font-family:var(--display);font-weight:var(--dw);line-height:1.4}
+h3{font-family:var(--display);font-weight:700;line-height:1.6}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ltr{direction:ltr;unicode-bidi:isolate}
 svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -46,12 +59,12 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 /* ── دکمه‌ها ── */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.6em;min-height:50px;padding:0 1.4em;border-radius:var(--r-sm);font-weight:700;font-size:.98rem;line-height:1;white-space:nowrap;transition:transform .25s var(--ease),background-color .25s,color .25s,border-color .25s}
 .btn:active{transform:scale(.97)}
-.btn--teal{background:var(--teal);color:var(--white)}
-.btn--teal:hover{background:var(--teal-deep)}
+.btn--teal{background:var(--teal);color:var(--ink)}
+.btn--teal:hover{background:var(--ink);color:var(--white)}
 .btn--ink{background:var(--ink);color:var(--paper)}
-.btn--ink:hover{background:var(--teal-deep)}
-.btn--sand{background:var(--sand);color:var(--ink)}
-.btn--sand:hover{background:var(--white)}
+.btn--ink:hover{background:var(--teal);color:var(--ink)}
+.btn--sand{background:var(--copper);color:var(--ink)}
+.btn--sand:hover{background:var(--sand)}
 .btn--white{background:var(--white);color:var(--ink)}
 .btn--white:hover{background:var(--ink);color:var(--white)}
 .btn--line{border:1.5px solid var(--line-2);color:var(--ink);background:var(--white)}
@@ -72,8 +85,8 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .chipbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .sec{margin-top:clamp(56px,7vw,104px)}
 .sec-hd{display:flex;align-items:end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:24px}
-.sec-hd h2{font-size:clamp(2rem,3.6vw,3.2rem)}
-.sec-hd p{color:var(--muted);max-width:50ch}
+.sec-hd h2{font-size:clamp(1.6rem,2.9vw,2.5rem)}
+.sec-hd p{color:var(--muted);max-width:66ch}
 
 /* ── قاب سایت: نوار کناری (دسکتاپ) ── */
 .side{position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);background:var(--white);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-block:18px;overflow-y:auto;scrollbar-width:none;z-index:60;translate:100% 0;transition:translate .8s var(--ease-out)}
@@ -88,9 +101,9 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .sn.on span{background:var(--teal-soft);color:var(--teal-deep)}
 .side-user{display:grid;justify-items:center;gap:4px;font-size:.72rem;font-weight:700}
 .side-user span{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);display:grid;place-items:center;transition:background-color .25s}
-.side-user:hover span,.side-user.on span{background:var(--teal)}
-.side-user b{font-family:var(--display);font-weight:400;font-size:1.4rem;line-height:1}
-.sn--adm{color:var(--copper)}
+.side-user:hover span,.side-user.on span{background:var(--teal);color:var(--ink)}
+.side-user b{font-family:var(--display);font-weight:var(--dw);font-size:1.3rem;line-height:1}
+.sn--adm{color:var(--copper-deep)}
 
 .main{margin-inline-start:var(--side);padding:0 clamp(14px,2.4vw,32px) 32px}
 .inner{max-width:1320px;margin-inline:auto}
@@ -101,7 +114,7 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .top-logo img{height:40px}
 .search{flex:1;max-width:460px;position:relative}
 .search input{width:100%;height:50px;border-radius:var(--r-sm);border:1px solid var(--line-2);background:var(--white);padding-inline:46px 16px;transition:border-color .25s,box-shadow .25s}
-.search input:focus{border-color:var(--teal);box-shadow:0 0 0 4px var(--teal-soft);outline:0}
+.search input:focus{border-color:var(--teal-deep);box-shadow:0 0 0 4px var(--teal-soft);outline:0}
 .search .ic{position:absolute;inset-inline-start:16px;top:50%;translate:0 -50%;color:var(--muted)}
 .top-sp{flex:1}
 .top-tel{font-weight:700;display:flex;align-items:center;gap:8px;height:50px;padding-inline:16px;border-radius:var(--r-sm);background:var(--white);border:1px solid var(--line-2);transition:border-color .25s}
@@ -121,7 +134,7 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .ft-c a{font-weight:800;color:var(--ink);font-size:1.1rem}
 .ft-bot{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:.8rem}
 .ft a{transition:color .2s}
-.ft a:hover{color:var(--teal)}
+.ft a:hover{color:var(--teal-deep)}
 
 /* ── ظاهرشدن هنگام اسکرول ── */
 .js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:var(--d,0ms)}
@@ -132,7 +145,7 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .faq-q{display:flex;align-items:center;justify-content:space-between;gap:1rem;width:100%;text-align:start;font-weight:700;font-size:1rem;padding:1rem 0;line-height:1.7}
 .faq-ic{flex:none;width:32px;height:32px;border-radius:50%;border:1.5px solid var(--line-2);display:grid;place-items:center;transition:transform .4s var(--ease),background-color .3s,border-color .3s,color .3s}
 .faq-ic .ic{width:16px;height:16px}
-.faq-item.open .faq-ic{transform:rotate(45deg);background:var(--teal);border-color:var(--teal);color:var(--white)}
+.faq-item.open .faq-ic{transform:rotate(45deg);background:var(--teal);border-color:var(--teal);color:var(--ink)}
 .faq-a{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s var(--ease)}
 .faq-a>div{overflow:hidden}
 .faq-a p{padding-bottom:1.1rem;color:var(--muted);max-width:60ch;font-size:.94rem}
@@ -160,7 +173,7 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
   .ready .tabbar{translate:0 0}
   .tb{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:16px;font-size:.68rem;font-weight:600;color:color-mix(in srgb,var(--white) 70%,transparent);transition:background-color .3s,color .3s}
   .tb .ic{width:22px;height:22px}
-  .tb.on{background:var(--sand);color:var(--ink)}
+  .tb.on{background:var(--teal);color:var(--ink)}
 }
 
 @media (prefers-reduced-motion:reduce){

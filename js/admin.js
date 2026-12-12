@@ -243,9 +243,18 @@
 
   const TYPE = {}; S.fieldTypes.forEach((t) => { TYPE[t.id] = t.label; });
   const hasOpts = (t) => ["select", "radio", "checks"].includes(t), hasPh = (t) => ["text", "textarea", "number"].includes(t);
-  const newField = (type) => ({ id: DB.uid("f"), type, label: "", required: false, half: !["textarea", "checks", "file", "check"].includes(type), help: "", placeholder: "", options: hasOpts(type) ? ["گزینه ۱", "گزینه ۲"] : [] });
+  const ORD = ["اول", "دوم", "سوم"];
+  /* فیلد سایز همیشه به تعداد درست نام بُعد و یک واحد دارد */
+  function fixSize(f) {
+    if (!A.isSize(f.type)) return f;
+    f.dims = A.SIZE[f.type].map((n, i) => (f.dims && f.dims[i] != null ? f.dims[i] : n));
+    if (f.unit == null) f.unit = "سانتی‌متر";
+    return f;
+  }
+  const newField = (type) => fixSize({ id: DB.uid("f"), type, label: "", required: false, half: !["textarea", "checks", "file", "check", "size3"].includes(type), help: "", placeholder: "", options: hasOpts(type) ? ["گزینه ۱", "گزینه ۲"] : [] });
   function productTpl(st) {
     const p = st.p, d = DB.db, mode = p.price.mode;
+    p.form.forEach(fixSize);
     return `
       <section class="tile box"><h3>اطلاعات پایه</h3><div class="fields">
         ${inp("p.name", "نام محصول", p.name)}${inp("p.min", "حداقل سفارش (عدد)", p.min, { num: true })}
@@ -271,6 +280,8 @@
             ${inp(`p.form.${i}.label`, "عنوان فیلد", f.label, { echo: `#fb-t-${i}` })}
             <label class="field"><span class="lbl">نوع فیلد</span><select class="inp" data-k="p.form.${i}.type" data-redraw>${S.fieldTypes.map((t) => `<option value="${t.id}"${t.id === f.type ? " selected" : ""}>${t.label}</option>`).join("")}</select></label>
             ${hasOpts(f.type) ? inp(`p.form.${i}.options`, "گزینه‌ها", f.options, { area: true, lines: true, full: true, rows: 4, help: "هر گزینه در یک خط" }) : ""}
+            ${A.isSize(f.type) ? `<div class="field full fb-dims"><span class="lbl">نام بُعدها و واحد</span><p class="help">مشتری برای هر بُعد یک عدد وارد می‌کند. نام هر بُعد را به دلخواه تغییر دهید؛ مثلاً «عرض»، «ارتفاع» یا «عمق کف».</p>
+              <div class="fields fields--dims">${f.dims.map((n, j) => inp(`p.form.${i}.dims.${j}`, `نام بُعد ${ORD[j]}`, n, { ph: A.SIZE[f.type][j] })).join("")}${inp(`p.form.${i}.unit`, "واحد اندازه", f.unit, { ph: "مثلاً سانتی‌متر" })}</div></div>` : ""}
             ${hasPh(f.type) ? inp(`p.form.${i}.placeholder`, "متن نمونه داخل فیلد", f.placeholder) : ""}
             ${inp(`p.form.${i}.help`, "راهنمای زیر فیلد", f.help)}
             <div class="field field--sw full">${sw(`p.form.${i}.required`, "الزامی", f.required)}${sw(`p.form.${i}.half`, "نیم‌عرض (دو فیلد کنار هم)", f.half)}</div>
@@ -319,7 +330,10 @@
             if (p.price.mode === "range" && p.price.to && p.price.to < p.price.from) return A.toast("در بازه قیمت، «تا» باید بیشتر از «از» باشد.", "err");
             p.min = +p.min > 0 ? +p.min : 1;
             p.specs = p.specs.filter((s) => s.k.trim() && s.v.trim());
-            p.form.forEach((f) => { if (!hasOpts(f.type)) f.options = []; });
+            p.form.forEach((f) => {
+              if (!hasOpts(f.type)) f.options = [];
+              if (A.isSize(f.type)) { f.dims = A.dimsOf(f); f.unit = (f.unit || "").trim(); } else { delete f.dims; delete f.unit; }
+            });
             if (isNew) { p.id = "p" + d.seq++; d.products.push(p); } else d.products[d.products.indexOf(src)] = p;
             const fl = d.settings.featuredProducts.filter((x) => x !== p.id); if (st.featured) fl.push(p.id); d.settings.featuredProducts = fl;
             saved("محصول ذخیره شد.", "admin-products");
@@ -334,17 +348,17 @@
     title: "فیلترها", cap: ["filters"],
     render() {
       const d = DB.db, st = { filters: clone(d.filters) };
-      const tpl = (s) => `<p class="help">گروه‌ها و گزینه‌هایی که مشتری در صفحه محصولات با آن‌ها فیلتر می‌کند. گروه اول به‌عنوان دسته‌بندی در صفحه اصلی هم استفاده می‌شود.</p>
+      const tpl = (s) => `<p class="help">گروه‌ها و گزینه‌هایی که مشتری در صفحه محصولات با آن‌ها فیلتر می‌کند. گروه اول «دسته‌بندی» است: بالای صفحه محصولات با کاشی‌های بزرگ و در صفحه اصلی هم نمایش داده می‌شود. توضیح هر گزینه در پایین صفحه محصولات می‌آید.</p>
         ${s.filters.map((g, i) => `<section class="tile box"><div class="fb-hd"><span class="fb-n">${fa(i + 1)}</span><b id="fg-t-${i}">${esc(g.name || "بدون عنوان")}</b>${tools("filters", i, s.filters.length)}</div>
           <div class="fields">${inp(`filters.${i}.name`, "نام گروه فیلتر", g.name, { echo: `#fg-t-${i}`, full: true })}</div>
-          <span class="lbl" style="display:block;margin:14px 0 8px">گزینه‌ها</span>${rows(`filters.${i}.options`, g.options, [{ k: "label", label: "عنوان گزینه", full: true }], "افزودن گزینه")}</section>`).join("")}
+          <span class="lbl" style="display:block;margin:14px 0 8px">گزینه‌ها</span>${rows(`filters.${i}.options`, g.options, [{ k: "label", label: "عنوان گزینه", full: true }, { k: "desc", label: "توضیح (پایین صفحه محصولات)", area: true, full: true, rows: 2 }], "افزودن گزینه")}</section>`).join("")}
         <button type="button" class="btn btn--line" data-act="add" data-path="filters">${icon("plus")}افزودن گروه فیلتر</button>`;
       return {
         html: frame("admin-filters", "فیلترهای محصولات", `<div class="ed" id="ed"></div>${savebar("admin", "", "ذخیره فیلترها")}`),
         ready(view) {
-          editor($("#ed", view), st, tpl, { filters: () => ({ id: DB.uid("g"), name: "", options: [] }), "filters.*.options": () => ({ id: DB.uid("o"), label: "" }) });
+          editor($("#ed", view), st, tpl, { filters: () => ({ id: DB.uid("g"), name: "", options: [] }), "filters.*.options": () => ({ id: DB.uid("o"), label: "", desc: "" }) });
           on(view, "click", '[data-do="save"]', () => {
-            st.filters.forEach((g) => { g.name = g.name.trim(); g.options = g.options.filter((o) => (o.label = o.label.trim())); });
+            st.filters.forEach((g) => { g.name = g.name.trim(); g.options = g.options.filter((o) => (o.label = o.label.trim())); g.options.forEach((o) => { o.desc = (o.desc || "").trim(); }); });
             if (st.filters.some((g) => !g.name)) return A.toast("برای همه گروه‌ها نام بنویسید یا گروه خالی را حذف کنید.", "err");
             d.filters = clone(st.filters);
             d.products.forEach((p) => Object.keys(p.filters).forEach((gid) => {
