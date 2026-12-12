@@ -1,6 +1,6 @@
 # Chap Atieh — API reference
 
-Everything the website needs from the server. The reference client is [`js/server.js`](../js/server.js) (about 200 lines); when this document and that file disagree, the file is right.
+Everything the website needs from the PHP server. The frontend's own client is [`lib/api.ts`](../lib/api.ts) (calls and uploads) with [`lib/site.tsx`](../lib/site.tsx) (site data in the browser); when this document and the server code in `api/` disagree, the code is right.
 
 - [Basics](#basics)
 - [Errors](#errors)
@@ -14,18 +14,19 @@ Everything the website needs from the server. The reference client is [`js/serve
 - [Staff: products, filters, articles, samples, content](#staff-site-content)
 - [Roles and permissions](#roles-and-permissions)
 - [What the API does not do](#what-the-api-does-not-do)
+- [Pages and addresses](#pages-and-addresses)
 
 ## Basics
 
-**One entry point.** Every call goes to `api/index.php?r=<route>`, on the same domain as the site. Extra query parameters are added with `&`, for example `api/index.php?r=request&id=1001`.
+**One entry point.** Every call goes to `/api/index.php?r=<route>`, on the same domain as the site. Extra query parameters are added with `&`, for example `/api/index.php?r=request&id=1001`.
 
-**Where the address comes from.** The page loads `js/config.js` before anything else. It sets:
+**Data that arrives with the page.** Pages are served by `api/page.php` (see [Pages](#pages-and-addresses)). It puts the same data that `GET site` returns into each page, so the first screen needs no request:
 
-```js
-window.ATIEH_CONFIG = { api: "api/index.php", digits: 5 }
+```html
+<script id="atieh-data" type="application/json">{ "site": { … }, "meta": { … }, "me": { … } | null }</script>
 ```
 
-On a real host the server generates this file (a rewrite rule in `.htaccess`). In the repository the file has `api: ""`, which means *demo mode*: no server at all. Read the address from `ATIEH_CONFIG.api`; do not hard-code it.
+`lib/site.tsx` reads it once; if it is missing (for example under `npm run dev`), it calls `GET site` instead.
 
 **Reading (GET).** No special headers. Send cookies (`credentials: "same-origin"`).
 
@@ -85,7 +86,7 @@ The HTTP status matches the kind of error; `error` is a short code you can branc
 | 503 / 507 | `setup`, `busy` | Server not configured, or temporarily unable. |
 | 500 | `server` | Unexpected error. |
 
-Also handle the two cases that never reach the server: no network, and a reply that is not JSON (a host error page). The reference client turns them into `{ ok: false, error: "network" | "server", message }`.
+Also handle the two cases that never reach the server: no network, and a reply that is not JSON (a host error page). `lib/api.ts` turns them into `{ ok: false, error: "network" | "server", message }`.
 
 ## Data shapes
 
@@ -395,7 +396,7 @@ A complete version, with retry:
 
 ```js
 async function uploadFile(file, onProgress) {
-  const api = window.ATIEH_CONFIG.api, head = { "X-Requested-With": "atieh" };
+  const api = "/api/index.php", head = { "X-Requested-With": "atieh" };
   const post = (route, body) => fetch(api + "?r=" + route, {
     method: "POST", credentials: "same-origin",
     headers: body instanceof FormData ? head : { ...head, "Content-Type": "application/json" },
@@ -532,9 +533,25 @@ So nobody designs for it by accident:
 - No deleting requests or users.
 - No passwords, no email login. Login is by SMS code only.
 - No live updates. Pages show what the server said when they were opened; reload or revisit to refresh.
-- No search engine pages rendered by the server. See the note on addresses in [HANDOFF.md](HANDOFF.md).
+- No server-side rendering of page content. Pages are drawn in the browser; `api/page.php` supplies each product's and article's title, description and structured data for search engines.
 
 If the new design needs something that is not here, say so early; adding a route is usually small.
+
+## Pages and addresses
+
+The frontend is a static Next.js export. `npm run package` puts the built pages in `_pages/`; the host never serves that folder directly. `.htaccess` sends every address that is not a real file to `api/page.php`, which:
+
+| Address | What it serves |
+|---|---|
+| `/`, `/products`, `/faq`, `/panel/notices` … | The matching built page (`_pages/products.html` …) |
+| `/product/<id>`, `/articles/<id>`, `/panel/requests/<id>`, `/admin/requests/<id>`, `/admin/products/<id>`, `/admin/users/<id>`, `/admin/articles/<id>` | The page's single template (`_pages/product/_.html` …). The page reads the real id from the address. |
+| `….txt` and `…/__next.*.txt` | Next.js navigation data, mapped the same way |
+| `/sitemap.xml`, `/robots.txt` | Generated from the database |
+| anything else | `_pages/404.html` with status 404 |
+
+For a product or article it also sets `<title>`, the description, `canonical`, Open Graph tags and JSON-LD, and answers 404 when the item does not exist or is hidden. Every page response is `Cache-Control: no-store`, because it carries the signed-in user. Files under `_next/static/` have unique names and are cached for a year.
+
+To add a page with an id in its address, add the folder to `DYNAMIC_PAGES` in `api/page.php` and to `DYNAMIC` in `next.config.ts`.
 
 ## Checking an installation
 

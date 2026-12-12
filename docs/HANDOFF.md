@@ -8,10 +8,10 @@ Read this page first. The second document, [API.md](API.md), lists every server 
 
 1. [What exists today](#1-what-exists-today)
 2. [See it running](#2-see-it-running)
-3. [Two ways to deliver](#3-two-ways-to-deliver)
+3. [How the project is built](#3-how-the-project-is-built)
 4. [What must not change](#4-what-must-not-change)
 5. [Run it on your computer](#5-run-it-on-your-computer)
-6. [How the pages talk to the server](#6-how-the-pages-talk-to-the-server)
+6. [Where things are](#6-where-things-are)
 7. [Screens and features](#7-screens-and-features)
 8. [States every screen needs](#8-states-every-screen-needs)
 9. [Business rules that are fixed](#9-business-rules-that-are-fixed)
@@ -38,134 +38,118 @@ A Persian-only, right-to-left website with four parts:
 
 It is not a shop. There is no basket and no online payment. A customer fills in a product's form and sends a **request**; staff answer with a quote and move the request through fixed stages.
 
-**Technology.** The pages are plain HTML, CSS and JavaScript with no framework and no build step. The server is PHP with a MySQL database, made for ordinary Iranian shared hosting (cPanel or DirectAdmin). Login codes go out through SMS.ir.
-
-**Two modes.** The same pages run in two ways, and you will use both:
-
-- **Demo mode** — no server at all. Sample data lives in the browser, the login code is shown on screen, and five sample accounts let you try every role. This is what runs on the public preview link.
-- **Live mode** — connected to the PHP server. Real SMS login, real data, real file uploads. This is what the business will use.
-
-The mode is decided by one small file, `js/config.js` (see [section 6](#6-how-the-pages-talk-to-the-server)).
+**Technology.**
+- **Frontend:** Next.js 16 with React 19 and TypeScript, built as static files (`output: "export"`).
+- **Backend:** PHP with a MySQL database, in the `api/` folder.
+- **Hosting:** an ordinary Iranian cPanel host that runs PHP but not Node.js. Node.js is needed only on the computer that builds the site.
+- **Login codes:** sent through SMS.ir.
 
 ## 2. See it running
 
-Preview (demo mode): **https://kiankanzi.github.io/chap-atieh/**
+- **Live site:** https://atiehprint.com once this version is uploaded. Until then the live site runs the previous version, which looks the same.
+- **On your computer:** see [section 5](#5-run-it-on-your-computer). With your own mobile number set as admin, you can try every screen. To see another role, put a second number in the settings file with that role.
 
-On the login page, tap a role to fill in its number. The code appears on the same page.
+| Role | What it can do |
+|---|---|
+| مدیر کل (admin) | Everything in the staff panel |
+| کارشناس فروش (sales) | Requests and users, without changing roles |
+| طراح (designer) | Only requests that need design or redesign |
+| مدیر محتوا (content) | Products, filters, articles, samples, site texts |
+| مشتری (customer) | Customer panel only; any number not listed as staff |
 
-| Number | Role | What it can do |
-|---|---|---|
-| `09120000001` | مدیر کل (admin) | Everything in the staff panel |
-| `09120000002` | کارشناس فروش (sales) | Requests and users, without changing roles |
-| `09120000003` | طراح (designer) | Only requests that need design or redesign |
-| `09120000004` | مدیر محتوا (content) | Products, filters, articles, samples, site texts |
-| `09120000005` | مشتری (customer) | Customer panel with three sample requests |
+## 3. How the project is built
 
-Any other number creates a new customer and shows the "complete your details" form.
+- `npm run build` turns the React pages into plain files in `out/`.
+- `npm run package` puts those files together with `api/` and `.htaccess` into `dist/chap-atieh-site.zip`. That zip is what goes into `public_html`.
+- On the host, `.htaccess` sends every page address to `api/page.php`. It serves the right built page and puts the site content and the signed-in user into it, so the first screen needs no extra request. For products and articles it also writes the page title and description for Google. Details: [API.md → Pages and addresses](API.md#pages-and-addresses).
+- In the browser the pages are ordinary React client components. They read data from the `useSite()` context and change it through the PHP API.
 
-Please go through every role before you start. Changes you make in demo mode stay in your own browser; "بازنشانی" in the staff panel's site content page restores the sample data.
+**The look is plain CSS.** The current design is three global stylesheets:
+- `styles/site.css` — the shared system: colours, fonts, radii and spacing as variables at the top; buttons, tiles, side bar, top bar, mobile bottom bar, footer.
+- `styles/home.css` — the home page.
+- `styles/app.css` — everything else.
 
-## 3. Two ways to deliver
-
-Pick one and tell the owner which.
-
-### Option A — restyle what is here
-
-Keep the JavaScript, change the CSS and the HTML that the page files produce. This is the quick route and nothing can break on the server side.
-
-- Colours, fonts, radii and spacing are variables at the top of `css/site.css`.
-- `css/site.css` is the shared system (buttons, tiles, side bar, top bar, mobile bottom bar, footer). `css/home.css` is the home page. `css/app.css` is everything else.
-- Each page's markup is a template string in `js/home.js`, `js/public.js`, `js/auth.js`, `js/panel.js` or `js/admin.js`. You can rewrite the markup freely as long as the `id`s and `data-…` attributes the scripts look for are still there.
-
-### Option B — rebuild the frontend
-
-Build a new frontend with the tools you prefer (React, Vue, Svelte, Astro…). You are free to, on three conditions:
-
-1. **The result is static files.** The build must produce plain HTML, CSS and JavaScript that are uploaded to the host. The host runs PHP only; there is no Node.js on it, so no server-side rendering and no Next.js or Nuxt server.
-2. **It uses the existing API, unchanged**, as described in [API.md](API.md).
-3. **It covers every screen and state in sections 7 and 8.**
-
-In this case treat the current site as a working specification: when you are unsure how something should behave, do what it does.
+You may keep them, rewrite them, or move to CSS Modules or Tailwind. Whatever you choose must build into the static export and load no files from other domains.
 
 ## 4. What must not change
 
 | Item | Why |
 |---|---|
 | The `api/` folder | The server. If you need a change, ask ([section 16](#16-if-you-need-something-from-the-server)). |
-| `.htaccess` in the site root and in `api/` | Turns live mode on and keeps private files private. If your build needs its own rules, add them; do not remove these. |
-| The address `js/config.js` and what it sets | On the real host the server generates this file. Your pages must load it before your own scripts and read the server address from it. |
+| `.htaccess` | Sends page addresses to `api/page.php` and keeps private files private. |
+| `output: "export"` in `next.config.ts` | The host cannot run Node.js. The build must stay plain files. |
+| The `<script id="atieh-data">` contract | `api/page.php` writes the site content there; `lib/site.tsx` reads it. |
 | Same domain | The pages and `api/` must be served from the same domain. The server refuses calls from other domains, and the login cookie would not be sent anyway. |
-| No secrets in the frontend | No API keys, tokens or passwords in JavaScript. The SMS key lives only in a server file that is not in the repository. |
+| No secrets in the frontend | No API keys, tokens or passwords in JavaScript or `NEXT_PUBLIC_` variables. The SMS key lives only in a server file that is not in the repository. |
 | No `api/config.php` in git | It holds the database password and the SMS key. It is ignored by git; keep it that way. |
 
 ## 5. Run it on your computer
 
-### Demo mode (no server)
-
-Any static file server works, for example:
-
-```bash
-python3 -m http.server 8000
-```
-
-Open `http://localhost:8000`.
-
-### Live mode (with the server)
-
-You need PHP 7.4 or newer with the `pdo_mysql`, `curl` and `mbstring` extensions, and MySQL or MariaDB.
+You need:
+- **Node.js 20.9 or newer**, for the frontend;
+- **PHP 7.4 or newer** with the `pdo_mysql`, `curl` and `mbstring` extensions;
+- **MySQL or MariaDB**.
 
 1. Create an empty database and a user for it.
 2. Copy `api/config.sample.php` to `api/config.php` and fill in:
    - `db` — database name, user and password;
-   - `sms.driver` — set it to `'log'`. No SMS is sent; the login code is printed in the terminal instead;
+   - `sms.driver` — set it to `'log'`. No SMS is sent; the login code is printed in the PHP terminal instead;
    - `staff` — your own mobile number with the role `'admin'`, so you can open the staff panel;
    - `setup_key` — any word.
-3. Start the built-in PHP server from the project folder:
+3. Install the frontend packages once:
+
+```bash
+npm install
+```
+
+4. Start the PHP server (first terminal, project folder):
 
 ```bash
 php -S localhost:8000 tools/dev-router.php
 ```
 
-4. Open `http://localhost:8000/api/index.php?r=check&key=YOUR_WORD`. It lists what is right and what is missing. (With `driver = log` the SMS line is marked as a problem; on your own computer that is expected.)
-5. Open `http://localhost:8000`. The login page no longer shows the sample accounts. Enter your number, then read the code from the terminal: a line that starts with `[atieh]`.
+5. Start Next.js (second terminal):
+
+```bash
+npm run dev
+```
+
+6. Open **http://localhost:3000**. Next.js forwards `/api` and `/uploads` to the PHP server. Use `localhost`, not `127.0.0.1`: the server checks that a form was sent from the same host name.
+7. Sign in with your number. Read the code from the PHP terminal, on a line that starts with `[atieh]`.
 
 Tables are created on first use, and the site content (products, forms, filters, articles, samples, texts) is filled in from `api/seed.json` the first time. There are no requests or customers until you create some; sign in with a second number to act as a customer.
 
-`tools/dev-router.php` does for PHP's built-in server what `.htaccess` does on the host. If you use Apache locally, you do not need it.
+**To see the built site the way the host serves it:**
 
-### If you use a framework dev server (Option B)
+```bash
+npm run build
+```
 
-Your dev server runs on one port and PHP on another, so forward two paths from the dev server to PHP:
+Then open http://localhost:8000 while the PHP server is running; it serves the built pages from `out/`.
 
-- `/api` → the PHP server
-- `/js/config.js` → the PHP server
+**The install check:** http://localhost:8000/api/index.php?r=check&key=YOUR_WORD lists what is right and what is missing. With `driver = log`, the SMS line is marked as a problem; on your own computer that is expected.
 
-Keep the original `Host` header when forwarding (in Vite: `changeOrigin: false`). The server compares the page's origin with the host it was called on, and refuses POSTs when they differ.
+## 6. Where things are
 
-## 6. How the pages talk to the server
-
-The whole contract is in [API.md](API.md). The short version:
-
-- The page loads `js/config.js` first. It sets `window.ATIEH_CONFIG = { api: "api/index.php", digits: 5 }` in live mode, and `api: ""` in demo mode.
-- Every call goes to `api/index.php?r=<route>` and answers JSON with `ok: true` or `ok: false` plus a Persian `message` you can show as it is.
-- Login sets a cookie the browser handles by itself. JavaScript never sees a token and stores nothing about the user.
-- Every POST carries the header `X-Requested-With: atieh`.
-- Large files are uploaded in pieces, with progress and resume. API.md has a ready-made function.
-
-**Where to look in the current code**
-
-| File | What it is |
+| Path | What it is |
 |---|---|
-| `js/server.js` | The live-mode client: every server call in about 200 lines. Copy from it. |
-| `js/store.js` | The data the pages read, Jalali dates, Persian digits, permissions, and the demo-mode versions of every action. |
-| `js/seed.js` | Demo data, and the fixed texts that are not editable from the panel (hero lines, the seven steps, the numbers strip). |
-| `js/site.js` | Page frame, router, the form engine that draws a product's form from its field list, dialogs, toasts, file picking and upload progress. |
-| `js/home.js`, `js/public.js`, `js/auth.js`, `js/panel.js`, `js/admin.js` | The pages. |
-| `api/seed.json` | The content a fresh server starts with (built from `js/seed.js` by `tools/build-seed.js`). |
+| `app/` | One folder per address. Each `page.tsx` only sets the title and renders a component from `components/pages/`. `layout.tsx` loads the styles and the frame. |
+| `components/pages/` | The pages: `home`, `products`, `product` (with the request form), `info` (samples, articles, FAQ, about, contact), `login`, `panel`, `admin-requests`, `admin-content`, `admin-users`. |
+| `components/Shell.tsx` | Side bar, top bar with product search, mobile bottom bar, footer. |
+| `components/fields.tsx` | The form engine: draws any product form from its field list, reads and checks values, picks files and uploads them with progress. |
+| `components/request.tsx` | A request's card, steps, quote, answers and history (customer and staff panels). |
+| `components/admin/common.tsx` | Staff panel frame, role check, list editors, image library. |
+| `components/ui.tsx`, `Icon.tsx`, `Overlays.tsx`, `Live.tsx` | Shared pieces, icons, toasts and dialogs, scroll reveals and counters. |
+| `lib/site.tsx` | `useSite()`: site content, signed-in user, their requests; `reload()`, `loadMy()`, `can(cap)`. |
+| `lib/api.ts` | Every call to the PHP server, chunked file upload, image upload. |
+| `lib/format.ts` | Persian digits, money, file size, Jalali dates. |
+| `lib/constants.ts`, `lib/types.ts`, `lib/static.ts` | Statuses and roles, data shapes, fixed texts (hero lines, the seven steps, the numbers strip). |
+| `styles/` | The CSS. |
+| `public/assets/` | Logo, photos, client logos, fonts. |
+| `api/` | The PHP server (do not change); `api/page.php` serves pages; `api/seed.json` is the content a fresh server starts with. |
+| `scripts/package.mjs`, `tools/dev-router.php` | Packaging for the host; PHP's built-in server for development. |
 
-How the current pages are organised, in case you keep or imitate it: pages read from one in-memory object (`DB.db`) and never call the server directly. Every change goes through a function in `DB.act` (for example `DB.act.createRequest`), which has a browser-only version for demo mode and a server version for live mode. That is why one set of pages serves both modes.
-
-**Do you need to keep demo mode?** With Option A you get it for free. With Option B it is optional, but the owner uses the public preview to show the site, so ask before dropping it.
+How the pages are organised: a page reads what it shows from `useSite()`. A change goes through `api()`. Then the page uses the server's reply to update what it shows: content saves return the fresh content, and request actions return the updated request.
 
 ## 7. Screens and features
 
@@ -183,13 +167,13 @@ Everything below works today. A redesign must keep all of it. Open the preview n
 
 | Screen | Address today | Contents |
 |---|---|---|
-| Home | `#home` | Hero with the logo, headline, two buttons and a fan of product cards over a faint photo; numbers strip; best-selling products with category chips and a "see all" tile; sample work mosaic; the seven steps from consultation to delivery; client logos; latest articles and four FAQs side by side; contact band |
-| Products | `#products`, `#products-<option id>` | Category tiles (first filter group, one choice), further filters as chips (several choices), the chosen filters with "clear all", result count, product cards, and below them a guide that explains each filter option. The second address opens with that option already chosen. |
-| Product | `#product-<id>` | Gallery, summary, minimum order, specifications, price (none, fixed or a range), optional notice board, description, and the request form |
-| Samples | `#samples` | Gallery with tags as filters and a larger view |
-| Articles | `#articles`, `#article-<id>` | List, and the article with headings, lists and paragraphs |
-| FAQ, About, Contact | `#faq`, `#about`, `#contact` | Contact shows phone, WhatsApp, email, both addresses, hours, social links, and the experts with what each one handles |
-| Not found | any unknown address | A friendly page with a way home |
+| Home | `/` | Hero with the logo, headline, two buttons and a fan of product cards over a faint photo; numbers strip; best-selling products with category chips and a "see all" tile; sample work mosaic; the seven steps from consultation to delivery; client logos; latest articles and four FAQs side by side; contact band |
+| Products | `/products`, `/products?f=<option id>` | Category tiles (first filter group, one choice), further filters as chips (several choices), the chosen filters with "clear all", result count, product cards, and below them a guide that explains each filter option. The second address opens with that option already chosen; the top search box adds `?q=`. |
+| Product | `/product/<id>` | Gallery, summary, minimum order, specifications, price (none, fixed or a range), optional notice board, description, and the request form |
+| Samples | `/samples` | Gallery with tags as filters and a larger view |
+| Articles | `/articles`, `/articles/<id>` | List, and the article with headings, lists and paragraphs |
+| FAQ, About, Contact | `/faq`, `/about`, `/contact` | Contact shows phone, WhatsApp, email, both addresses, hours, social links, and the experts with what each one handles |
+| Not found | any unknown address | A friendly page with a way home (status 404) |
 
 **The request form** is the heart of the site.
 
@@ -211,12 +195,12 @@ Afterwards the user returns to where they were going.
 
 | Screen | Address today | Contents |
 |---|---|---|
-| Overview | `#panel` | Four counts (open, waiting for the customer, delivered, all), a banner for requests waiting for a corrected file, the latest requests, the latest notices |
-| Requests | `#panel-requests` | All requests with status, filter by status |
-| One request | `#panel-request-<id>` | Status, the answers as sent, files (downloadable), the quote if there is one, the full history with staff notes; **cancel** while it is waiting for review; **upload corrected files** when a redesign is asked for; **order again** (opens the product form filled in with the same answers) |
-| Notices | `#panel-notices` | Each change staff make; mark one or all as read; link to the request |
-| Files | `#panel-files` | Every file the customer has sent, with its request |
-| Account | `#panel-account` | Edit details (the phone number cannot be changed), recent sign-ins, sign out |
+| Overview | `/panel` | Four counts (open, waiting for the customer, delivered, all), a banner for requests waiting for a corrected file, the latest requests, the latest notices |
+| Requests | `/panel/requests` | All requests with status, filter by status |
+| One request | `/panel/requests/<id>` | Status, the answers as sent, files (downloadable), the quote if there is one, the full history with staff notes; **cancel** while it is waiting for review; **upload corrected files** when a redesign is asked for; **order again** (opens the product form filled in with the same answers) |
+| Notices | `/panel/notices` | Each change staff make; mark one or all as read; link to the request |
+| Files | `/panel/files` | Every file the customer has sent, with its request |
+| Account | `/panel/account` | Edit details (the phone number cannot be changed), recent sign-ins, sign out |
 
 ### Staff panel
 
@@ -224,16 +208,16 @@ What a staff member sees depends on their permissions (`caps`), which come from 
 
 | Screen | Address today | Needs | Contents |
 |---|---|---|---|
-| Dashboard | `#admin` | any staff role | Counts by status, latest requests, number of customers — each only if allowed |
-| Requests | `#admin-requests` | `requests` or `requests.design` | Search (code, product, customer, phone, company), filter chips with counts, "show more" paging |
-| One request | `#admin-request-<id>` | same | Customer details, answers, files, history; **change status** with an optional message, **enter a quote** (amount in tomans, working days, note), **ask for redesign**, **write a note**. The designer can only ask for redesign and write notes. |
-| Products | `#admin-products` | `products` | Table with "shown on site" and "on home page" switches, edit, delete, new |
-| Product editor | `#admin-product-<id>` | `products` | Name, summary, description, images (upload, order), minimum order, specifications, filters, price mode, notice board, design option, and the **form builder**: add, remove, reorder fields; set type, label, required, width, help, options, size labels and unit; with a live preview |
-| Filters | `#admin-filters` | `filters` | Groups and options, each option with an explanation |
-| Users | `#admin-users`, `#admin-user-<id>` | `users` | Search, filter by role, add a user by phone number, a user's details and requests. Changing a role needs `users.edit` (admin only). You cannot change your own role, nor one that is fixed in the server settings (shown as locked). |
-| Articles | `#admin-articles`, `#admin-article-<id>` | `articles` | List with publish switch; editor with title, tag, picture, reading time, summary, body |
-| Samples | `#admin-samples` | `samples` | Add, remove, reorder; title, tag, picture, "on home page" |
-| Site content | `#admin-content` | `content` | Home page products and their order, FAQs, About text, contact details and social links, experts, client logos |
+| Dashboard | `/admin` | any staff role | Counts by status, latest requests, number of customers — each only if allowed |
+| Requests | `/admin/requests` | `requests` or `requests.design` | Search (code, product, customer, phone, company), filter chips with counts, "show more" paging |
+| One request | `/admin/requests/<id>` | same | Customer details, answers, files, history; **change status** with an optional message, **enter a quote** (amount in tomans, working days, note), **ask for redesign**, **write a note**. The designer can only ask for redesign and write notes. |
+| Products | `/admin/products` | `products` | Table with "shown on site" and "on home page" switches, edit, delete, new |
+| Product editor | `/admin/products/<id>` (`new` for a new one) | `products` | Name, summary, description, images (upload, order), minimum order, specifications, filters, price mode, notice board, design option, and the **form builder**: add, remove, reorder fields; set type, label, required, width, help, options, size labels and unit; with a live preview |
+| Filters | `/admin/filters` | `filters` | Groups and options, each option with an explanation |
+| Users | `/admin/users`, `/admin/users/<id>` | `users` | Search, filter by role, add a user by phone number, a user's details and requests. Changing a role needs `users.edit` (admin only). You cannot change your own role, nor one that is fixed in the server settings (shown as locked). |
+| Articles | `/admin/articles`, `/admin/articles/<id>` (`new` for a new one) | `articles` | List with publish switch; editor with title, tag, picture, reading time, summary, body |
+| Samples | `/admin/samples` | `samples` | Add, remove, reorder; title, tag, picture, "on home page" |
+| Site content | `/admin/content` | `content` | Home page products and their order, FAQs, About text, contact details and social links, experts, client logos |
 
 Deleting anything asks for confirmation first, in a dialog that matches the site (no browser `confirm`).
 
@@ -274,7 +258,7 @@ These were decided with the owner. Please do not design around them.
 - **Persian only, right to left.** `<html lang="fa" dir="rtl">`. Use logical CSS properties (`margin-inline-start`, `inset-inline-end`…) so nothing is mirrored by hand.
 - **Digits are shown in Persian** (۰۱۲۳۴۵۶۷۸۹), including prices, counts, dates, phone numbers and request codes. The server sends and accepts Latin digits; convert for display, and accept either when the user types.
 - **Numbers that are typed left to right stay left to right** inside right-to-left text: phone numbers, email addresses, request codes, sizes such as ۲۱ × ۲۹٫۷. Wrap them with `dir="ltr"` or `unicode-bidi: isolate`.
-- **Dates are Jalali** (۱۴۰۵/۰۹/۲۱). The server sends UTC timestamps; convert them for display. `js/store.js` has small functions for this (`DB.jdate`, `DB.jtime`, `DB.ago`) built on the browser's own `Intl` calendar support, so no library is needed. Date fields let the user pick year, month and day in the Jalali calendar and send text like `1405/11/20`.
+- **Dates are Jalali** (۱۴۰۵/۰۹/۲۱). The server sends UTC timestamps; convert them for display. `lib/format.ts` has small functions for this (`jdate`, `jtime`, `ago`) built on the browser's own `Intl` calendar support, so no library is needed. Date fields let the user pick year, month and day in the Jalali calendar and send text like `1405/11/20`.
 - **Money is in tomans** with a thousands separator: ۱۸٬۵۰۰٬۰۰۰ تومان.
 - **Mobile numbers** are Iranian: eleven digits starting with ۰۹. Phone inputs should open the number keypad (`inputmode="numeric"`), and the code field should offer the code from the SMS (`autocomplete="one-time-code"`).
 - **Wording.** Plain, polite, short Persian. The existing texts were reviewed by the owner; reuse them. Use the half-space (‌) where Persian needs it (می‌شود، نمونه‌ها).
@@ -295,11 +279,11 @@ These were decided with the owner. Please do not design around them.
 | Ink | `#221c18` | Text, dark surfaces |
 | Paper | `#fdfcf9`, `#f5f1ec` | Backgrounds |
 
-  Tints of these (as in `css/site.css`) are fine. Keep text contrast at 4.5:1 or better; that is why text on teal and copper is black, not white.
+  Tints of these (as in `styles/site.css`) are fine. Keep text contrast at 4.5:1 or better; that is why text on teal and copper is black, not white.
 
-- **Fonts:** headings in **Modam**, text in **Yekan Bakh**, both in `assets/fonts/`. They are commercial fonts licensed to the business for this website. Do not copy them into other projects, and do not replace them without asking. Vazirmatn (free) is the fallback.
+- **Fonts:** headings in **Modam**, text in **Yekan Bakh**, both in `public/assets/fonts/`. They are commercial fonts licensed to the business for this website. Do not copy them into other projects, and do not replace them without asking. Vazirmatn (free) is the fallback.
 - **Character:** modern, confident, generous spacing, rounded tiles, with motion that has a purpose (reveals on scroll, the hero entrance, hover and press feedback). The owner likes animation, so keep it, but honour `prefers-reduced-motion`.
-- **Photos:** the product photos and client logos in `assets/` are the business's own. The hero background is `assets/img/hero-press.webp`.
+- **Photos:** the product photos and client logos in `public/assets/` are the business's own. The hero background is `public/assets/img/hero-press.webp`.
 
 ## 12. Technical rules
 
@@ -312,32 +296,35 @@ These were decided with the owner. Please do not design around them.
 - **Browser storage.** At most a draft of an unfinished form. Never the user, their role, their requests, or anything that decides what they may see.
 - **Hiding is not protecting.** The server checks every call. Hide what a role may not use so the screen is tidy, and still handle a `forbidden` answer politely.
 - **Images staff upload** are sent to the server and come back as a path like `uploads/3f9c….webp`; shrink large photos in the browser first (the current site limits them to 1600 px).
-- **No build output in git** unless agreed. If you use a build step, commit the source and say how to build.
+- **No build output in git.** `out/`, `dist/`, `.next/` and `node_modules/` are ignored; commit the source only.
+- **Static export only.** The project is built with `output: "export"`. These Next.js features need a Node.js server and are not available: Server Actions, Route Handlers that read the request, `cookies()` / `headers()`, middleware / `proxy`, rewrites and redirects in `next.config.ts` (except the dev-only ones already there), incremental regeneration, and `next/image` with its default loader. Use client components and the PHP API instead.
+- **Pages with an id in the address** (`/product/<id>` …) are built once as a template with the id `_`; the page reads the real id with `useRouteId()`. Adding one means adding the folder to `DYNAMIC` in `next.config.ts` and to `DYNAMIC_PAGES` in `api/page.php`.
 
 ## 13. Addresses and search engines
 
-Pages are addressed with a hash today (`/#product-catalog`). It needs nothing from the host, but search engines see one page.
+Pages have real addresses (`/products`, `/product/catalog`, `/articles/offset-vs-digital`). `api/page.php` gives every product and article page its own title, description, preview image and structured data. It answers 404 for items that do not exist. It also serves `/sitemap.xml` and `/robots.txt`.
 
-For a printing business, being found for product names matters. If you rebuild (Option B), plan for real addresses — for example `/products`, `/product/catalog`, `/articles/offset-vs-digital` — and give each page its own title and description. The host then needs one rewrite rule to send those addresses to your page, plus a sitemap and page titles filled in by the server; **the backend developer adds these**, so say early which addresses you want.
+The panels (`/panel…`, `/admin…`) and `/login` are marked `noindex` and are excluded in `robots.txt`.
 
-Keep the panels (`/panel…`, `/admin…`) out of search results.
+If you change or add addresses, keep the old ones working (or tell the owner), and update `api/page.php` and `next.config.ts` as described in [section 12](#12-technical-rules).
 
 ## 14. What to hand back
 
-1. **The source**, as a branch or pull request on this repository, or a zip of the whole project.
-2. **How to build it**, if there is a build step: the exact commands, the Node.js version, and the folder that holds the files to upload.
-3. **The list of anything you changed outside the look**: new addresses, renamed files, removed features, new browser storage.
+1. **The source**, as a branch or pull request on this repository.
+2. **Confirmation that it builds:** `npm run typecheck`, `npm run build` and `npm run package` succeed.
+3. **The list of anything you changed outside the look**: new addresses, renamed files, removed features, new browser storage, new packages.
 4. **Anything you need from the server** that does not exist yet.
 5. **New assets and their licences**: fonts, icons, illustrations, photos. Only assets the business may use commercially.
 6. Design files (Figma or similar) if you made them. Welcome, not required.
 
 ## 15. Checklist before you hand back
 
-Try each of these in **live mode** on your computer, on a phone-sized screen and on a desktop screen.
+Try each of these on your computer with the PHP server running, on a phone-sized screen and on a desktop screen. Then run `npm run build` and check the same pages through `php -S localhost:8000 tools/dev-router.php`, which serves the built files the way the host does.
 
 **Visitor**
 - [ ] Home, products, a product, samples, articles, an article, FAQ, about and contact all show the server's content.
-- [ ] Filters and search on the products page work, and `…products-<option id>` opens pre-filtered.
+- [ ] Filters and search on the products page work, and `/products?f=<option id>` opens pre-filtered.
+- [ ] Moving between pages with links does not reload the whole page, and every product, article, request and user address also works when opened directly or refreshed.
 - [ ] A hidden product and an unpublished article do not appear.
 
 **Customer**
@@ -369,7 +356,7 @@ Try each of these in **live mode** on your computer, on a phone-sized screen and
 - [ ] Nothing in the browser's network panel is loaded from another domain.
 - [ ] Nothing about the user is in `localStorage` after signing in.
 - [ ] No errors in the browser console.
-- [ ] Demo mode still works (if you kept it).
+- [ ] `npm run typecheck` and `npm run build` finish without errors.
 
 ## 16. If you need something from the server
 

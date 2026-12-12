@@ -5,10 +5,13 @@ import { useEffect } from "react";
 import { useSite } from "./site";
 import type { Me } from "./types";
 
+/* هنگام خروج، صفحه پنل نباید کاربر را به صفحه ورود بفرستد؛ مقصد صفحه اصلی است */
+let leaving = false;
+
 export function useSignedIn(): Me | null {
   const { ready, me } = useSite(), router = useRouter(), path = usePathname();
   useEffect(() => {
-    if (ready && !me) router.replace("/login?next=" + encodeURIComponent(path + (typeof location !== "undefined" ? location.search : "")));
+    if (ready && !me && !leaving) router.replace("/login?next=" + encodeURIComponent(path + (typeof location !== "undefined" ? location.search : "")));
   }, [ready, me, router, path]);
   return ready ? me : null;
 }
@@ -20,10 +23,12 @@ export function useLogout() {
     const { api } = await import("./api");
     const { toast } = await import("./stores");
     const staff = !!me && me.role !== "customer";
+    leaving = true;
     await api("auth/logout", {});
+    router.push("/");
     setMe(null);
     if (staff) await reload();
     toast("از حساب خود خارج شدید.");
-    router.push("/");
+    setTimeout(() => { leaving = false; }, 1500);
   };
 }

@@ -31,26 +31,30 @@ function useSaveSite() {
 /* ════════ فهرست محصولات ════════ */
 export function AdminProducts() {
   const x = useAdmin(["products"]), { site, fresh } = useSite(), saveSite = useSaveSite(), [busy, setBusy] = useState("");
+  /* کلید همان لحظه تغییر می‌کند؛ اگر ذخیره نشد برمی‌گردد */
+  const [over, setOver] = useState<Record<string, { active?: boolean; featured?: boolean }>>({});
   useEffect(() => { fresh(0); }, [fresh]);
   if (!isMe(x)) return <>{x}</>;
-  const d = site!, feat = d.settings.featuredProducts, g0 = d.filters[0];
-  const flag = async (id: string, body: Record<string, unknown>) => {
+  const d = site!, g0 = d.filters[0];
+  const isFeat = (id: string) => over[id]?.featured ?? d.settings.featuredProducts.includes(id);
+  const isOn = (p: Product) => over[p.id]?.active ?? p.active;
+  const flag = async (id: string, body: { active?: boolean; featured?: boolean }) => {
     if (busy) return;
-    setBusy(id);
+    setBusy(id); setOver((o) => ({ ...o, [id]: { ...o[id], ...body } }));
     const r = saveSite(await api("admin/products/flags", { id, ...body }));
-    setBusy("");
+    setBusy(""); setOver((o) => { const n = { ...o }; delete n[id]; return n; });
     if (!r.ok) toast(r.message, "err"); else toast("ذخیره شد.");
   };
   return (
     <Frame cur="/admin/products" title="محصولات" side={<Link className="btn btn--sand" href="/admin/products/new"><Icon n="plus" />محصول جدید</Link>}>
       <div className="tbl-wrap tile"><table className="tbl"><thead><tr><th>محصول</th><th>{g0 ? g0.name : "دسته"}</th><th>قیمت</th><th>فرم</th><th>صفحه اصلی</th><th>نمایش</th><th /></tr></thead><tbody>
         {d.products.map((p) => (
-          <tr key={p.id} className={p.active ? undefined : "off"}>
+          <tr key={p.id} className={isOn(p) ? undefined : "off"}>
             <td data-l="محصول"><Link className="pcell" href={`/admin/products/${encodeURIComponent(p.id)}`}><span className="thumb"><Pimg p={p} /></span><b>{p.name}</b></Link></td>
             <td data-l={g0 ? g0.name : "دسته"}>{g0 ? g0.options.filter((o) => (p.filters[g0.id] || []).includes(o.id)).map((o) => o.label).join("، ") || "—" : "—"}</td>
             <td data-l="قیمت">{priceText(p) || PRICE.none}</td><td data-l="فرم">{fa(p.form.length)} فیلد</td>
-            <td data-l="صفحه اصلی"><label className="sw sw--bare"><input type="checkbox" checked={feat.includes(p.id)} disabled={busy === p.id} aria-label={`نمایش ${p.name} در صفحه اصلی`} onChange={(e) => flag(p.id, { featured: e.target.checked })} /><i /></label></td>
-            <td data-l="نمایش"><label className="sw sw--bare"><input type="checkbox" checked={p.active} disabled={busy === p.id} aria-label={`نمایش ${p.name} در سایت`} onChange={(e) => flag(p.id, { active: e.target.checked })} /><i /></label></td>
+            <td data-l="صفحه اصلی"><label className="sw sw--bare"><input type="checkbox" checked={isFeat(p.id)} disabled={!!busy && busy !== p.id} aria-label={`نمایش ${p.name} در صفحه اصلی`} onChange={(e) => flag(p.id, { featured: e.target.checked })} /><i /></label></td>
+            <td data-l="نمایش"><label className="sw sw--bare"><input type="checkbox" checked={isOn(p)} disabled={!!busy && busy !== p.id} aria-label={`نمایش ${p.name} در سایت`} onChange={(e) => flag(p.id, { active: e.target.checked })} /><i /></label></td>
             <td className="tbl-act"><Link className="iconbtn" href={`/product/${encodeURIComponent(p.id)}`} aria-label="دیدن در سایت"><Icon n="eye" /></Link><Link className="iconbtn" href={`/admin/products/${encodeURIComponent(p.id)}`} aria-label="ویرایش"><Icon n="edit" /></Link></td>
           </tr>
         ))}
@@ -232,23 +236,25 @@ function FiltersEditor() {
 /* ════════ مقاله‌ها ════════ */
 export function AdminArticles() {
   const x = useAdmin(["articles"]), { site, fresh } = useSite(), saveSite = useSaveSite(), [busy, setBusy] = useState("");
+  const [over, setOver] = useState<Record<string, boolean>>({});
   useEffect(() => { fresh(0); }, [fresh]);
   if (!isMe(x)) return <>{x}</>;
   const list = site!.articles.slice().sort((a, b) => b.date.localeCompare(a.date));
+  const isPub = (a: Article) => over[a.id] ?? a.published;
   const pub = async (a: Article, on: boolean) => {
     if (busy) return;
-    setBusy(a.id);
+    setBusy(a.id); setOver((o) => ({ ...o, [a.id]: on }));
     const r = saveSite(await api("admin/articles/flags", { id: a.id, published: on }));
-    setBusy("");
+    setBusy(""); setOver((o) => { const n = { ...o }; delete n[a.id]; return n; });
     if (!r.ok) toast(r.message, "err"); else toast(on ? "مقاله منتشر شد." : "مقاله از سایت برداشته شد.");
   };
   return (
     <Frame cur="/admin/articles" title="مقاله‌ها" side={<Link className="btn btn--sand" href="/admin/articles/new"><Icon n="plus" />مقاله جدید</Link>}>
       {list.length ? <div className="tbl-wrap tile"><table className="tbl"><thead><tr><th>عنوان</th><th>دسته</th><th>تاریخ</th><th>انتشار</th><th /></tr></thead><tbody>
-        {list.map((a) => <tr key={a.id} className={a.published ? undefined : "off"}>
+        {list.map((a) => <tr key={a.id} className={isPub(a) ? undefined : "off"}>
           <td data-l="عنوان"><Link className="pcell" href={`/admin/articles/${encodeURIComponent(a.id)}`}><span className="thumb">{a.img && <img src={src(a.img)} alt="" />}</span><b>{a.title}</b></Link></td>
           <td data-l="دسته">{a.tag}</td><td data-l="تاریخ">{jdate(a.date)}</td>
-          <td data-l="انتشار"><label className="sw sw--bare"><input type="checkbox" checked={a.published} disabled={busy === a.id} aria-label={`انتشار ${a.title}`} onChange={(e) => pub(a, e.target.checked)} /><i /></label></td>
+          <td data-l="انتشار"><label className="sw sw--bare"><input type="checkbox" checked={isPub(a)} disabled={!!busy && busy !== a.id} aria-label={`انتشار ${a.title}`} onChange={(e) => pub(a, e.target.checked)} /><i /></label></td>
           <td className="tbl-act"><Link className="iconbtn" href={`/articles/${encodeURIComponent(a.id)}`} aria-label="دیدن در سایت"><Icon n="eye" /></Link><Link className="iconbtn" href={`/admin/articles/${encodeURIComponent(a.id)}`} aria-label="ویرایش"><Icon n="edit" /></Link></td></tr>)}
       </tbody></table></div> : <Empty title="هنوز مقاله‌ای ندارید" />}
     </Frame>
