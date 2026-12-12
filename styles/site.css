@@ -4,15 +4,15 @@
    ════════════════════════════════════════════════════════════════════ */
 
 /* مُدام برای تیترها و متن‌های درشت، یکان‌بخ برای متن. وزیرمتن فقط پشتیبان است. */
-@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
-@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
-@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
-@font-face{font-family:"Modam";src:url("../assets/fonts/modam/ModamWeb-Black.woff2") format("woff2");font-weight:900;font-display:swap}
-@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
-@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Bold.woff2") format("woff2");font-weight:600 700;font-display:swap}
-@font-face{font-family:"Yekan Bakh";src:url("../assets/fonts/yekan-bakh/YekanBakh-Heavy.woff2") format("woff2");font-weight:800 900;font-display:swap}
-@font-face{font-family:"Vazirmatn";src:url("../assets/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Modam";src:url("/assets/fonts/modam/ModamWeb-SemiBold.woff2") format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Modam";src:url("/assets/fonts/modam/ModamWeb-Bold.woff2") format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Modam";src:url("/assets/fonts/modam/ModamWeb-ExtraBold.woff2") format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Modam";src:url("/assets/fonts/modam/ModamWeb-Black.woff2") format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("/assets/fonts/yekan-bakh/YekanBakh-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("/assets/fonts/yekan-bakh/YekanBakh-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("/assets/fonts/yekan-bakh/YekanBakh-Bold.woff2") format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Yekan Bakh";src:url("/assets/fonts/yekan-bakh/YekanBakh-Heavy.woff2") format("woff2");font-weight:800 900;font-display:swap}
+@font-face{font-family:"Vazirmatn";src:url("/assets/fonts/Vazirmatn.woff2") format("woff2");font-weight:100 900;font-display:swap}
 
 :root{
   /* رنگ‌ها از خود لوگو: فیروزه‌ای، برنز و مشکی */

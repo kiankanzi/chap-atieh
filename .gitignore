@@ -1,3 +1,16 @@
-api/config.php
-api/storage/
+# dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# server settings with passwords and keys: never commit
+atieh.config.json
+.env
+.env.*
+
+# files written by the running site
+storage/
 uploads/
