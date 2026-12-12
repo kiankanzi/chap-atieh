@@ -1,0 +1,26 @@
+# چاپ آتیه — تنظیم وب‌سرور هاست (Apache یا LiteSpeed)
+# صفحه‌ها فایل‌های ساخته‌شده Next.js هستند؛ سرور PHP در پوشه api.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # نشانه‌ای برای صفحه بررسی نصب، تا معلوم شود هاست این فایل را می‌خواند
+  RewriteRule ^ - [E=ATIEH_HTACCESS:1]
+  # ابزارهای توسعه و مستندات از بیرون باز نشوند؛ صفحه‌های _pages را فقط api/page.php می‌دهد
+  RewriteRule ^(tools|docs|_pages)(/|$) - [F]
+  # فایل‌ها و پوشه‌های پنهان (مثل ‎.git‎) از بیرون دیده نشوند؛ ‎.well-known‎ برای گواهی SSL باز می‌ماند
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+  # فایل‌های موجود (تصویرها، _next، api/index.php) همان‌طور که هستند داده می‌شوند
+  RewriteCond %{REQUEST_FILENAME} -f
+  RewriteRule ^ - [L]
+  # هر نشانی دیگر، پوشه‌ها هم (/، /products، /product/catalog، /panel …)، به صفحه درستش می‌رسد
+  RewriteRule ^ api/page.php [L]
+</IfModule>
+
+# صفحه‌ها همیشه تازه؛ فایل‌های _next/static نام یکتا دارند و یک سال نگه داشته می‌شوند
+<IfModule mod_headers.c>
+  <FilesMatch "\.(html|txt)$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "strict-origin-when-cross-origin"
+  Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

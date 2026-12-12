@@ -1,0 +1,37 @@
+/* چاپ آتیه — ارقام فارسی، پول، حجم فایل و تاریخ شمسی (با Intl خود مرورگر، بدون کتابخانه) */
+export const fa = (v: unknown) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
+export const en = (v: unknown) => String(v).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+export const num = (n: unknown) => fa(Number(n).toLocaleString("en-US")).replace(/,/g, "٬");
+export const money = (n: unknown) => num(n) + " تومان";
+export const size = (b: number) => (b >= 1048576 ? fa((b / 1048576).toFixed(1)).replace(".", "٫") + " مگابایت" : fa(Math.max(1, Math.round(b / 1024))) + " کیلوبایت");
+export const dec = (n: unknown) => fa(String(n)).replace(".", "٫");
+export const pad = (n: unknown) => String(n).padStart(2, "0");
+
+const fmtD = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", month: "long", year: "numeric" });
+const fmtT = new Intl.DateTimeFormat("fa-IR-u-ca-persian", { day: "numeric", month: "long", year: "numeric", hour: "2-digit", minute: "2-digit" });
+const fmtP = new Intl.DateTimeFormat("en-US-u-ca-persian", { day: "numeric", month: "numeric", year: "numeric" });
+const when = (iso: string | null | undefined) => new Date(iso || 0);
+export const jdate = (iso: string | null | undefined) => (iso ? fmtD.format(when(iso)) : "—");
+export const jtime = (iso: string | null | undefined) => (iso ? fmtT.format(when(iso)) : "—");
+export function jparts(d = new Date()) {
+  const o: Record<string, number> = {};
+  fmtP.formatToParts(d).forEach((p) => { if (p.type !== "literal") o[p.type] = parseInt(p.value, 10); });
+  return o as { year: number; month: number; day: number };
+}
+export function ago(iso: string) {
+  const s = (Date.now() - new Date(iso).getTime()) / 1000;
+  if (s < 90) return "لحظاتی پیش";
+  if (s < 3600) return fa(Math.floor(s / 60)) + " دقیقه پیش";
+  if (s < 86400) return fa(Math.floor(s / 3600)) + " ساعت پیش";
+  if (s < 86400 * 30) return fa(Math.floor(s / 86400)) + " روز پیش";
+  return jdate(iso);
+}
+export const months = ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
+
+/** نشانی فایل‌های سایت (assets/… یا uploads/…) همیشه از ریشه سایت */
+export const src = (p: string | undefined | null) => (!p ? "" : /^(https?:|\/|data:|blob:)/.test(p) ? p : "/" + p);
+/** نام کامل کاربر؛ اگر نام نداشته باشد شماره او */
+export const fullName = (u: { first?: string; last?: string; phone?: string } | null | undefined) =>
+  u ? `${u.first || ""} ${u.last || ""}`.trim() || "کاربر " + fa(u.phone || "") : "کاربر حذف‌شده";
+export const uid = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+export const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
