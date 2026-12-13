@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
 import { Empty, Failed, PageHead, ProductCard } from "@/components/ui";
 import { useSite } from "@/lib/site";
-import { fa, src } from "@/lib/format";
+import { fa, src, srcSet } from "@/lib/format";
 import type { FilterGroup, Product } from "@/lib/types";
 
 type Sel = Record<string, string[]>;
@@ -18,6 +18,7 @@ type Sel = Record<string, string[]>;
 const PRODUCTS_SKELETON_CARDS = Array.from({ length: 8 });
 const PRODUCT_CATEGORY_SKELETONS = Array.from({ length: 5 });
 
+/** پیش از رسیدن محتوا. سرور (api/page.php) عکس چهار محصول اول را در img[data-lcp] می‌گذارد تا زودتر دیده شوند */
 export function ProductsSkeleton() {
   return (
     <>
@@ -35,7 +36,7 @@ export function ProductsSkeleton() {
       </div>
       <div className="grid products-skeleton__grid" aria-hidden="true">
         {PRODUCTS_SKELETON_CARDS.map((_, i) => <article className="pc products-skeleton__card" key={i}>
-          <figure><span className="products-skeleton__image" /></figure>
+          <figure>{i < 4 ? <img data-lcp={i} alt="" /> : <span className="products-skeleton__image" />}</figure>
           <div className="pc-hd"><i className="products-skeleton__line products-skeleton__line--title" /><i className="products-skeleton__line products-skeleton__line--badge" /></div>
           <p><i className="products-skeleton__line" /><i className="products-skeleton__line products-skeleton__line--short" /></p>
         </article>)}
@@ -63,7 +64,7 @@ export function ProductsPage() {
 
   const cat = filters[0];
   const inOpt = (g: FilterGroup, o: { id: string }) => all.filter((p) => (p.filters[g.id] || []).includes(o.id));
-  const thumb = (g: FilterGroup, o: { id: string }) => { const p = inOpt(g, o).find((x) => x.images[0]); return p ? <img src={src(p.images[0])} alt="" loading="lazy" /> : <Icon n="grid" />; };
+  const thumb = (g: FilterGroup, o: { id: string }) => { const p = inOpt(g, o).find((x) => x.images[0]); return p ? <img src={src(p.images[0])} srcSet={srcSet(p.images[0])} sizes="(max-width: 760px) 132px, 240px" alt="" loading="lazy" /> : <Icon n="grid" />; };
   const groups = Object.keys(sel).filter((g) => sel[g].length);
   const matches = (s: Sel) => all.filter((p: Product) => Object.keys(s).filter((g) => s[g].length).every((g) => (p.filters[g] || []).some((o) => s[g].includes(o)))
     && (!q || (p.name + " " + p.summary).includes(q)));
@@ -84,7 +85,7 @@ export function ProductsPage() {
 
   return (
     <>
-      <PageHead crumbs={[["خانه", "/"], ["محصولات"]]} title="محصولات چاپی" lead={`${fa(all.length)} محصول چاپی. دسته دلخواه را انتخاب کنید یا از «فیلترها» دقیق‌تر جستجو کنید.`} />
+      <PageHead crumbs={[["خانه", "/"], ["محصولات"]]} title="محصولات چاپی" lead="دسته دلخواه را انتخاب کنید یا از «فیلترها» دقیق‌تر جستجو کنید." />
       {cat && <section className="cats" id="cats" role="group" aria-label={cat.name}>
         <button className="cat cat--all" type="button" aria-pressed={pressed(cat.id, "")} onClick={() => toggle(cat.id, "")}><span className="cat-img"><Icon n="grid" /></span><span className="cat-tx"><b>همه محصولات</b><small>{fa(all.length)} محصول</small></span></button>
         {cat.options.map((o) => <button key={o.id} className="cat" type="button" aria-pressed={pressed(cat.id, o.id)} onClick={() => toggle(cat.id, o.id)}><span className="cat-img">{thumb(cat, o)}</span><span className="cat-tx"><b>{o.label}</b><small>{fa(inOpt(cat, o).length)} محصول</small></span></button>)}

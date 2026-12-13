@@ -1,4 +1,5 @@
 /* چاپ آتیه — ارقام فارسی، پول، حجم فایل و تاریخ شمسی (با Intl خود مرورگر، بدون کتابخانه) */
+import { VARIANTS } from "./variants";
 export const fa = (v: unknown) => String(v).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[+d]);
 export const en = (v: unknown) => String(v).replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d))).replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 export const num = (n: unknown) => fa(Number(n).toLocaleString("en-US")).replace(/,/g, "٬");
@@ -30,6 +31,18 @@ export const months = ["فروردین", "اردیبهشت", "خرداد", "تی
 
 /** نشانی فایل‌های سایت (assets/… یا uploads/…) همیشه از ریشه سایت */
 export const src = (p: string | undefined | null) => (!p ? "" : /^(https?:|\/|data:|blob:)/.test(p) ? p : "/" + p);
+/** srcset برای تصویرهایی که نسخه کوچک‌تر دارند (scripts/images.mjs، فهرست در lib/variants.ts)؛ وگرنه undefined */
+export const srcSet = (p: string | undefined | null) => {
+  const v = p ? VARIANTS[p.replace(/^\//, "")] : undefined;
+  if (!v || !v[2].length) return undefined;
+  const full = src(p), base = full.replace(/\.[^.]+$/, "");
+  return [...v[2].map((w) => `${base}-${w}.webp ${w}w`), `${full} ${v[0]}w`].join(", ");
+};
+/** پهنا و ارتفاع تصویرهای شناخته‌شده، تا جایشان پیش از دریافت نگه داشته شود و صفحه جابه‌جا نشود */
+export const dims = (p: string | undefined | null): { width?: number; height?: number } => {
+  const v = p ? VARIANTS[p.replace(/^\//, "")] : undefined;
+  return v ? { width: v[0], height: v[1] } : {};
+};
 /** نام کامل کاربر؛ اگر نام نداشته باشد شماره او */
 export const fullName = (u: { first?: string; last?: string; phone?: string } | null | undefined) =>
   u ? `${u.first || ""} ${u.last || ""}`.trim() || "کاربر " + fa(u.phone || "") : "کاربر حذف‌شده";

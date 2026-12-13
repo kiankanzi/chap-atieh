@@ -7,6 +7,7 @@
     "dev": "next dev",
     "build": "next build",
     "typecheck": "tsc --noEmit",
+    "images": "node scripts/images.mjs",
     "package": "node scripts/package.mjs",
     "php": "php -S localhost:8000 tools/dev-router.php"
   },
@@ -22,6 +23,7 @@
     "@types/node": "^22",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "sharp": "^0.35.6",
     "typescript": "^5.6"
   }
 }

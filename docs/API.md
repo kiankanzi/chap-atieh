@@ -552,7 +552,9 @@ The frontend is a static Next.js export. `npm run package` puts the built pages 
 | `/sitemap.xml`, `/robots.txt` | Generated from the database |
 | anything else | `_pages/404.html` with status 404 |
 
-For a product or article it also sets `<title>`, the description, `canonical`, Open Graph tags and JSON-LD, and answers 404 when the item does not exist or is hidden. Every page response is `Cache-Control: no-store`, because it carries the signed-in user. Files under `_next/static/` have unique names and are cached for a year.
+For a product or article it also sets `<title>`, the description, `canonical`, Open Graph tags and JSON-LD, and answers 404 when the item does not exist or is hidden.
+
+**Photo slots.** While their content is loading, the product page and the products list show a placeholder with empty photo slots (`<img data-lcp="0">`, `"1"` …). For `/product/<id>` page.php puts the product's first photo in slot 0; for `/products` without `?f=` or `?q=`, the first photo of each of the first four visible products in slots 0 to 3. It adds `srcset` and `sizes` when the smaller versions exist (`name-400.webp`, `name-800.webp`, made by `npm run images`), and a `<link rel="preload" as="image">` for the first one. The real page then replaces the placeholder with the same images, so phones see the photos before the scripts finish. The `sizes` values in page.php must match the ones in `components/ui.tsx` (`CARD_SIZES`) and `components/pages/product.tsx`. Every page response is `Cache-Control: no-store`, because it carries the signed-in user. Files under `_next/static/` have unique names and are cached for a year.
 
 To add a page with an id in its address, add the folder to `DYNAMIC_PAGES` in `api/page.php` and to `DYNAMIC` in `next.config.ts`.
 

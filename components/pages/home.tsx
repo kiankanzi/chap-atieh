@@ -1,11 +1,11 @@
 /* چاپ آتیه — صفحه اصلی */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Loading, ProductCard, StatValue, Failed } from "@/components/ui";
 import { useSite } from "@/lib/site";
-import { fa, src, tg } from "@/lib/format";
+import { fa, src, srcSet, tg } from "@/lib/format";
 import { BRAND, HERO, STATS, STEPS, VIRTUAL_CONTACT_NUMBER } from "@/lib/static";
 import type { CSSProperties } from "react";
 
@@ -15,22 +15,26 @@ const v = (o: Record<string, string | number>) => o as CSSProperties;
 
 function HomeHero() {
   const hero = useRef<HTMLElement>(null);
+  /* عکس کم‌رنگ پس‌زمینه تزئینی است: پس از آماده شدن صفحه دریافت می‌شود و با رسیدنش آرام ظاهر می‌شود،
+     تا در بار اول با نوشته‌ها و فونت‌ها برای اینترنت رقابت نکند */
+  const [photo, setPhoto] = useState(false);
   useEffect(() => {
     const h = hero.current;
     if (!h) return;
     requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add("go")));
+    setPhoto(true);
     return () => h.classList.remove("go");
   }, []);
   let wi = 0;
   return (
     <section className="hero hero--ready" id="hero" ref={hero}>
-      <div className="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcSet="/assets/img/hero-press-640.webp 640w, /assets/img/hero-press-960.webp 960w, /assets/img/hero-press-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 90vw" /><img className="hero-photo" src={HERO.photo} alt="" fetchPriority="high" decoding="async" width="1312" height="816" /></picture><span className="hero-shade" /><span className="blob blob--a" /><span className="blob blob--b" /></div>
-      <div className="hero-logo"><img src={BRAND.logo} alt={`${BRAND.name}، ${BRAND.tag}`} width="474" height="356" /></div>
+      <div className="hero-bg" aria-hidden="true">{photo && <picture><source type="image/webp" srcSet={HERO.photoSet} sizes="(max-width: 760px) 100vw, 90vw" /><img className="hero-photo" src={HERO.photo} alt="" decoding="async" width="1312" height="816" onLoad={(e) => e.currentTarget.classList.add("on")} /></picture>}<span className="hero-shade" /><span className="blob blob--a" /><span className="blob blob--b" /></div>
+      <div className="hero-logo"><img src={BRAND.logo} srcSet={srcSet(BRAND.logo)} sizes="120px" alt={`${BRAND.name}، ${BRAND.tag}`} width="474" height="356" /></div>
       <h1>{HERO.lines.map((line, li) => (
         <Fragment key={li}>{li > 0 && <br />}{line.map(([w, hi], i) => <Fragment key={i}>{i > 0 && " "}<span className={"w" + (hi ? " w--hi" : "")}><span style={v({ "--i": wi++ })}>{w}</span></span></Fragment>)}</Fragment>
       ))}</h1>
-      <p className="hero-lead hero-fade" style={v({ "--d": "550ms" })}>{HERO.text}</p>
-      <div className="cta-row hero-fade" style={v({ "--d": "650ms" })}>
+      <p className="hero-lead">{HERO.text}</p>
+      <div className="cta-row">
         <Link className="btn btn--sand" href="/contact"><Icon n="chat" />مشاوره با کارشناس</Link>
         <Link className="btn btn--ghost-light" href="/products">مشاهده محصولات<Icon n="go" cls="ic--go" /></Link>
       </div>
@@ -82,7 +86,7 @@ export function HomePage() {
           <Link className="btn btn--ink" href="/samples">مشاهده همه نمونه کارها<Icon n="go" cls="ic--go" /></Link>
         </div>
         <div className="mosaic">
-          {samples.map((s, i) => <Link key={s.id} className={"mz " + (SPANS[i] || "")} href="/samples" data-reveal="scale" style={v({ "--d": (i % 4) * 70 + "ms" })}><img src={src(s.img)} alt={s.title} loading="lazy" /><span className="cap">{s.title}</span></Link>)}
+          {samples.map((s, i) => <Link key={s.id} className={"mz " + (SPANS[i] || "")} href="/samples" data-reveal="scale" style={v({ "--d": (i % 4) * 70 + "ms" })}><img src={src(s.img)} srcSet={srcSet(s.img)} sizes={(SPANS[i] || "").includes("w2") ? "(max-width: 760px) 100vw, 50vw" : "(max-width: 760px) 50vw, 25vw"} alt={s.title} loading="lazy" /><span className="cap">{s.title}</span></Link>)}
           <Link className="mz-more" href="/samples" data-reveal="scale" style={v({ "--d": "140ms" })}><span className="disp">نمونه‌های بیشتر</span><b>همه نمونه کارها<Icon n="go" /></b></Link>
         </div>
       </section>

@@ -1,6 +1,6 @@
 /* چاپ آتیه — پنل مدیریت: داشبورد، فهرست درخواست‌ها و جزئیات یک درخواست */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Icon } from "@/components/Icon";

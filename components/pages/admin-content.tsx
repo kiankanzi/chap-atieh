@@ -1,7 +1,7 @@
 /* چاپ آتیه — پنل مدیریت: محصولات و فرم‌ساز، فیلترها، مقاله‌ها، نمونه کارها و محتوای سایت.
    پاسخ هر ذخیره، محتوای تازه سایت است که همان لحظه جای محتوای قبلی می‌نشیند. */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";

@@ -1,6 +1,6 @@
 /* چاپ آتیه — پنل مدیریت: کاربران، ثبت کاربر تازه و تعیین نقش */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";

@@ -90,8 +90,8 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .sec-hd p{color:var(--muted);max-width:66ch}
 
 /* ── قاب سایت: نوار کناری (دسکتاپ) ── */
-.side{position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);background:var(--white);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-block:18px;overflow-y:auto;scrollbar-width:none;z-index:60;translate:100% 0;transition:translate .8s var(--ease-out)}
-.ready .side{translate:0 0}
+.side{position:fixed;inset-block:0;inset-inline-start:0;width:var(--side);background:var(--white);border-inline-end:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding-block:18px;overflow-y:auto;scrollbar-width:none;z-index:60;animation:sideIn .8s var(--ease-out) backwards}
+@keyframes sideIn{from{translate:100% 0}}
 .side-logo img{width:62px;height:auto;object-fit:contain}
 .side nav{display:grid;gap:2px;margin-block:auto;padding-block:10px}
 .sn{display:grid;justify-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--muted);padding:6px 4px;width:84px;transition:color .25s}
@@ -141,6 +141,7 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .ft a:hover{color:var(--teal-deep)}
 
 /* ── ظاهرشدن هنگام اسکرول ── */
+/* ظاهرشدن هنگام اسکرول: کلاس js را Live پس از بارگذاری می‌گذارد؛ آنچه همان لحظه در دید است بی‌درنگ دیده می‌شود */
 .js [data-reveal]{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);transition-delay:var(--d,0ms)}
 .js [data-reveal="scale"]{transform:scale(.97)}
 .js [data-reveal].is-in{opacity:1;transform:none}
@@ -179,8 +180,8 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
   .ft nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px}
   .search{order:1;flex:0 0 100%;max-width:none;min-width:0}
   .ft{font-size:.84rem;padding-block:20px 16px}
-  .tabbar{position:fixed;inset-inline:10px;bottom:10px;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--ink) 92%,transparent);backdrop-filter:blur(14px);border-radius:22px;padding:6px;translate:0 140%;transition:translate .8s var(--ease-out) .3s}
-  .ready .tabbar{translate:0 0}
+  .tabbar{position:fixed;inset-inline:10px;bottom:10px;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--ink) 92%,transparent);backdrop-filter:blur(14px);border-radius:22px;padding:6px;animation:tabIn .8s var(--ease-out) .3s backwards}
+  @keyframes tabIn{from{translate:0 140%}}
   .tb{display:grid;justify-items:center;gap:2px;padding:8px 2px;border-radius:16px;font-size:.68rem;font-weight:600;color:color-mix(in srgb,var(--white) 70%,transparent);transition:background-color .3s,color .3s}
   .tb .ic{width:22px;height:22px}
   .tb.on{background:var(--teal);color:var(--ink)}

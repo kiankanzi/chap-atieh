@@ -1,7 +1,7 @@
 /* چاپ آتیه — ابزارهای مشترک پنل مدیریت: قاب و زبانه‌ها، بررسی دسترسی، ویرایشگر فهرست‌ها،
    کتابخانه تصاویر و ذخیره با پیام */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useCallback, useState, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import { modal } from "@/components/Overlays";

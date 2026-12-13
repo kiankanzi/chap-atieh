@@ -1,9 +1,9 @@
 /* چاپ آتیه — تکه‌های مشترک صفحه‌ها: سرصفحه، حالت خالی، برچسب وضعیت، کارت محصول، پرسش و پاسخ … */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Fragment, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
-import { fa, money, num, src, tg } from "@/lib/format";
+import { fa, money, num, src, srcSet, tg } from "@/lib/format";
 import { statusLabel } from "@/lib/constants";
 import type { Expert, Faq, Product } from "@/lib/types";
 import type { Stat } from "@/lib/static";
@@ -43,9 +43,12 @@ export function Failed({ message, retry }: { message?: string; retry: () => void
 export const Badge = ({ st }: { st: string }) => <span className={`badge badge--${st}`}>{statusLabel(st)}</span>;
 
 /** تصویر محصول؛ اگر عکسی نداشته باشد کاشی رنگی با نام محصول */
-export function Pimg({ p, i = 0, lazy = true, priority = false }: { p: Product; i?: number; lazy?: boolean; priority?: boolean }) {
-  return p.images[i]
-    ? <img src={src(p.images[i])} alt={"نمونه چاپ " + p.name} loading={lazy ? "lazy" : undefined} decoding="async" fetchPriority={priority ? "high" : undefined} />
+/** پهنای نمایش کارت محصول: دو ستون روی گوشی، حدود ۳۲۰ پیکسل روی رایانه */
+export const CARD_SIZES = "(max-width: 760px) 50vw, 320px";
+export function Pimg({ p, i = 0, lazy = true, priority = false, sizes = CARD_SIZES }: { p: Product; i?: number; lazy?: boolean; priority?: boolean; sizes?: string }) {
+  const im = p.images[i], set = srcSet(im);
+  return im
+    ? <img src={src(im)} srcSet={set} sizes={set ? sizes : undefined} alt={"نمونه چاپ " + p.name} loading={lazy ? "lazy" : undefined} decoding="async" fetchPriority={priority ? "high" : undefined} />
     : <span className="noimg"><b className="disp">{p.name}</b></span>;
 }
 export function priceText(p: Product): string {

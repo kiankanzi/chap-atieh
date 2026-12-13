@@ -106,7 +106,7 @@ export function LoginPage() {
   if (!ready) return <Loading />;
   return (
     <section className="auth">
-      <div className="auth-art"><img src={HERO.photo} alt="" /><div>
+      <div className="auth-art"><img src={HERO.photo} srcSet={HERO.photoSet} sizes="(max-width: 760px) 100vw, 45vw" alt="" fetchPriority="low" /><div>
         <h2>پنل کاربری چاپ آتیه</h2>
         <ul><li><Icon n="check" />ثبت درخواست چاپ و بارگذاری فایل</li><li><Icon n="check" />دیدن پیش‌فاکتور و وضعیت هر سفارش</li><li><Icon n="check" />تاریخچه سفارش‌ها و سفارش دوباره با یک کلیک</li></ul></div></div>
       <div className="auth-card tile" id="auth">

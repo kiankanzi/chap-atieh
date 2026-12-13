@@ -15,6 +15,7 @@ html.loading .view:empty::after{content:"";width:34px;height:34px;border-radius:
 .wait{color:var(--muted);padding:26px 4px;text-align:center}
 .more{display:flex;justify-content:center;margin-top:16px}
 @media (prefers-reduced-motion:reduce){html.loading::before{animation:none;background-size:100% 100%}html.loading .view:empty::after{animation-duration:2.4s}}
+/* جابه‌جایی میان صفحه‌ها؛ در بار اول صفحه نیست تا محتوا بی‌درنگ دیده شود */
 .view.in{animation:viewIn .3s var(--ease-out) backwards}
 @keyframes viewIn{from{opacity:0;transform:translateY(8px)}}
 .lead{color:var(--muted)}
@@ -222,6 +223,14 @@ p.ltr{text-align:right}
 .products-skeleton__line--badge{width:30%;height:18px}
 .products-skeleton__card p{display:grid;gap:8px}
 .products-skeleton__line--short{width:68%}
+/* جای عکس که سرور پر می‌کند؛ اگر پر نشد مثل بقیه اسکلت است */
+img[data-lcp]{width:100%;height:100%;object-fit:cover}
+img[data-lcp]:not([src]){visibility:hidden}
+.products-skeleton__card img[data-lcp]{border-radius:20px}
+.pd--wait .pd-info{display:grid;gap:12px}
+.pd-wait-title{width:70%;height:40px}
+.pd-wait-box{height:84px;border-radius:18px}
+.pd-wait-btn{width:46%;height:48px}
 /* ── پنل فیلترها (از کنار صفحه) ── */
 .drawer{position:fixed;inset:0;z-index:120;display:flex;justify-content:flex-start;visibility:hidden;transition:visibility 0s .3s}
 .drawer.open{visibility:visible;transition:none}
@@ -314,7 +323,7 @@ p.ltr{text-align:right}
 .sgrid{columns:3 260px;column-gap:var(--gap)}
 .sg{display:block;width:100%;break-inside:avoid;margin-bottom:var(--gap);border-radius:var(--r);overflow:hidden;position:relative;background:var(--white);text-align:start}
 .sg[hidden]{display:none}
-.sg img{width:100%;transition:scale 1s var(--ease-out)}
+.sg img{width:100%;height:auto;transition:scale 1s var(--ease-out)}
 .sg:hover img{scale:1.05}
 .sg span{position:absolute;inset-inline:10px;bottom:10px;background:color-mix(in srgb,var(--ink) 86%,transparent);backdrop-filter:blur(8px);color:var(--white);border-radius:16px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:.9rem;translate:0 8px;opacity:0;transition:opacity .3s,translate .3s var(--ease)}
 .sg:hover span,.sg:focus-visible span{opacity:1;translate:0 0}

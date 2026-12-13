@@ -1,10 +1,24 @@
-﻿"use client";
+"use client";
 import { useEffect } from "react";
 import { fa } from "@/lib/format";
 
+/* چاپ آتیه — رفتارهای زنده: ظاهرشدن هنگام اسکرول (data-reveal) و شمارنده‌ها (data-count).
+   آنچه در نخستین نمای صفحه است (پیش از هر اسکرول یا رفتن به صفحه دیگر) همان لحظه دیده می‌شود، حتی اگر کمی بعد از سرور برسد؛
+   فقط بخش‌های پایین‌تر هنگام اسکرول ظاهر می‌شوند.
+   عنصرهایی که بعداً به صفحه اضافه شوند هم دیده می‌شوند. */
 export function Live() {
   useEffect(() => {
-    document.documentElement.classList.add("js");
+    const html = document.documentElement;
+    /* نخستین نما تا اولین اسکرول یا رفتن به صفحه دیگر */
+    let first = scrollY < 8;
+    const path = location.pathname;
+    const leave = () => { if (scrollY > 8 || location.pathname !== path) { first = false; removeEventListener("scroll", leave); } };
+    if (first) addEventListener("scroll", leave, { passive: true });
+    const onScreen = (el: Element) => { const r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0; };
+    if (!html.classList.contains("js")) {
+      document.querySelectorAll("[data-reveal]").forEach((el) => { if (onScreen(el)) el.removeAttribute("data-reveal"); });
+      html.classList.add("js");
+    }
 
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -50,7 +64,8 @@ export function Live() {
       nodes.forEach((el) => {
         if (el.hasAttribute("data-reveal") && !revealSeen.has(el)) {
           revealSeen.add(el);
-          io.observe(el);
+          if (first && location.pathname === path && onScreen(el)) el.removeAttribute("data-reveal");
+          else io.observe(el);
         }
         if (el.hasAttribute("data-count") && !countSeen.has(el)) {
           countSeen.add(el);

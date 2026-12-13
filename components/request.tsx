@@ -1,6 +1,6 @@
 /* چاپ آتیه — نمایش یک درخواست: کارت فهرست، مراحل، پیش‌فاکتور، پاسخ‌ها و تاریخچه (پنل کاربر و پنل مدیریت) */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { Icon } from "./Icon";
 import { Badge, Lines } from "./ui";
 import { AnswerText, FileList } from "./fields";

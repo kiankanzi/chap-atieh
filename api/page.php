@@ -77,6 +77,63 @@ function short_text(string $s, int $n): string
 }
 function abs_url(string $p): string { return preg_match('~^https?://~', $p) ? $p : base_url() . '/' . ltrim($p, '/'); }
 
+/* ── عکس‌های اول صفحه ──
+   صفحه محصول و فهرست محصولات تا آماده شدن کامل، اسکلتی با جای خالی عکس (img[data-lcp]) دارند.
+   این‌جا عکس‌ها در همان جاها گذاشته می‌شوند تا روی گوشی‌های کند زودتر دیده شوند.
+   srcset و sizes همان است که صفحه می‌سازد (lib/variants.ts و components/ui.tsx): نسخه‌های «نام-400.webp» و «نام-800.webp» کنار اصل. */
+/** [src، srcset یا ''] برای یک تصویر سایت؛ برای نشانی بیرونی null */
+function image_set(string $img): ?array
+{
+    if ($img === '' || preg_match('~^(https?:|//|data:)~', $img)) return null;
+    $rel = ltrim($img, '/');
+    $root = dirname(__DIR__);
+    $base = preg_replace('~\.[^./]+$~', '', $rel);
+    $set = [];
+    foreach ([400, 800] as $w) if (is_file("$root/$base-$w.webp")) $set[] = "/$base-$w.webp {$w}w";
+    if ($set && ($size = @getimagesize("$root/$rel"))) $set[] = "/$rel {$size[0]}w";
+    else $set = [];
+    return ['/' . $rel, implode(', ', $set)];
+}
+
+/** عکس‌های جاهای خالی اسکلت این صفحه: [شماره جا => [تصویر، sizes]] */
+function lcp_images(string $path, array $site, ?array $me): array
+{
+    $main = '(max-width: 760px) 100vw, 45vw'; // عکس اصلی صفحه محصول
+    $card = '(max-width: 760px) 50vw, 320px'; // کارت محصول (CARD_SIZES)
+    if (preg_match('~^/product/([^/]+)$~', $path, $m)) {
+        foreach ($site['products'] as $p) {
+            if ($p['id'] === $m[1] && ($p['active'] || can($me, 'products')) && !empty($p['images'][0])) return [0 => [$p['images'][0], $main]];
+        }
+        return [];
+    }
+    /* فهرست بدون فیلتر و جستجو: چهار محصول اول به همان ترتیب صفحه */
+    if ($path === '/products' && !isset($_GET['f']) && !isset($_GET['q'])) {
+        $out = [];
+        $active = array_values(array_filter($site['products'], fn($p) => $p['active']));
+        foreach (array_slice($active, 0, 4) as $i => $p) if (!empty($p['images'][0])) $out[$i] = [$p['images'][0], $card];
+        return $out;
+    }
+    return [];
+}
+
+/** گذاشتن عکس‌ها در img[data-lcp] و پیش‌بارگذاری عکس اول */
+function fill_lcp(string $html, array $imgs): string
+{
+    $preload = '';
+    foreach ($imgs as $i => [$img, $sizes]) {
+        if (!($s = image_set($img))) continue;
+        [$src, $set] = $s;
+        $at = ' src="' . attr($src) . '"' . ($set ? ' srcset="' . attr($set) . '" sizes="' . attr($sizes) . '"' : '');
+        $html = preg_replace_callback('~<img data-lcp="' . (int) $i . '"~', fn($m) => $m[0] . $at, $html, 1);
+        if ($preload === '') {
+            $preload = '<link rel="preload" as="image" fetchpriority="high" href="' . attr($src) . '"'
+                . ($set ? ' imagesrcset="' . attr($set) . '" imagesizes="' . attr($sizes) . '"' : '') . '/>';
+        }
+    }
+    if ($preload !== '') $html = preg_replace_callback('~<meta charSet="utf-8"\s*/?>~i', fn($m) => $m[0] . $preload, $html, 1);
+    return $html;
+}
+
 /** صفحه با داده‌های همین بازدیدکننده و برچسب‌های جستجو */
 function serve(string $file, string $path): void
 {
@@ -90,6 +147,7 @@ function serve(string $file, string $path): void
             $site = site_data($me);
             $data = ['site' => $site, 'meta' => site_meta(), 'me' => $me ? me_public($me) : null];
             [$seo, $status] = seo_for($path, $site, $me);
+            $html = fill_lcp($html, lcp_images($path, $site, $me));
         }
     } catch (Throwable $e) {
         /* بدون داده هم صفحه باز می‌شود و خودش از سرور می‌خواند */

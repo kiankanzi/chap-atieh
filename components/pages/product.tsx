@@ -1,6 +1,6 @@
 /* چاپ آتیه — صفحه محصول و فرم درخواست */
 "use client";
-import Link from "next/link";
+import Link from "@/components/Link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
@@ -8,7 +8,7 @@ import { Crumbs, Failed, Lines, Loading, PageHead, Paras, Pimg, ProductCard, pri
 import { Fields, GroupedFields, scrollToField, sendFiles, useForm, type FieldDef } from "@/components/fields";
 import { api } from "@/lib/api";
 import { clearDraft, getDraft, saveDraft, type Draft } from "@/lib/draft";
-import { num, fa, src, tg } from "@/lib/format";
+import { num, fa, src, srcSet, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
 import { VIRTUAL_CONTACT_NUMBER } from "@/lib/static";
@@ -26,12 +26,33 @@ export function ProductPage() {
   useEffect(() => { fresh(60000); }, [fresh]);
   const p = site?.products.find((x) => x.id === id);
   useTitle(p?.name);
-  if (!site) return error ? <Failed message={error} retry={reload} /> : <Loading />;
+  if (!site) return error ? <Failed message={error} retry={reload} /> : <ProductSkeleton />;
   if (!p || (!p.active && !can("products"))) {
     return <PageHead title="این محصول پیدا نشد" lead="ممکن است حذف یا پنهان شده باشد." crumbs={[["خانه", "/"], ["این محصول پیدا نشد"]]}
       side={<Link className="btn btn--sand" href="/products">همه محصولات<Icon n="go" cls="ic--go" /></Link>} />;
   }
   return <ProductView key={p.id} p={p} />;
+}
+
+/** پیش از رسیدن محتوا: همان چیدمان صفحه محصول. سرور (api/page.php) عکس اصلی محصول را در img[data-lcp] می‌گذارد
+   تا روی گوشی‌های کند پیش از آماده شدن کامل صفحه دیده شود. */
+function ProductSkeleton() {
+  return (
+    <>
+      <span className="sr-only" role="status">در حال دریافت محصول…</span>
+      <Crumbs page items={[["خانه", "/"], ["محصولات", "/products"], ["…"]]} />
+      <section className="pd pd--wait" aria-hidden="true">
+        <div className="pd-gal tile"><figure id="pd-main"><img data-lcp="0" alt="" /></figure></div>
+        <div className="pd-info">
+          <i className="products-skeleton__line products-skeleton__line--badge" />
+          <i className="products-skeleton__line pd-wait-title" />
+          <i className="products-skeleton__line" /><i className="products-skeleton__line products-skeleton__line--short" />
+          <i className="products-skeleton__line pd-wait-box" />
+          <i className="products-skeleton__line pd-wait-btn" />
+        </div>
+      </section>
+    </>
+  );
 }
 
 function ProductView({ p }: { p: Product }) {
@@ -50,9 +71,9 @@ function ProductView({ p }: { p: Product }) {
       {!p.active && <p className="notice notice--warn"><Icon n="alert" /><span><b>این محصول پنهان است</b>فقط شما به‌عنوان مدیر آن را می‌بینید.</span></p>}
       <section className="pd">
         <div className="pd-gal tile">
-          <figure id="pd-main" key={swap} className={swap ? "swap" : ""}><Pimg p={p} i={img} lazy={false} /></figure>
+          <figure id="pd-main" key={swap} className={swap ? "swap" : ""}><Pimg p={p} i={img} lazy={false} priority={img === 0} sizes="(max-width: 760px) 100vw, 45vw" /></figure>
           {p.images.length > 1 && <div className="pd-thumbs">{p.images.map((im, i) => (
-            <button key={i} type="button" aria-label={`تصویر ${fa(i + 1)}`} className={i === img ? "on" : undefined} onClick={() => { setImg(i); setSwap((n) => n + 1); }}><img src={src(im)} alt="" /></button>
+            <button key={i} type="button" aria-label={`تصویر ${fa(i + 1)}`} className={i === img ? "on" : undefined} onClick={() => { setImg(i); setSwap((n) => n + 1); }}><img src={src(im)} srcSet={srcSet(im)} sizes="80px" alt="" loading="lazy" /></button>
           ))}</div>}
         </div>
         <div className="pd-info">
