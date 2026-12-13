@@ -6,7 +6,7 @@ import { Icon } from "@/components/Icon";
 import { Fields, useForm, type FieldDef } from "@/components/fields";
 import { Loading } from "@/components/ui";
 import { api } from "@/lib/api";
-import { en, fa } from "@/lib/format";
+import { en, fa, srcSet } from "@/lib/format";
 import { useSite } from "@/lib/site";
 import { toast } from "@/lib/stores";
 import { HERO } from "@/lib/static";
@@ -106,7 +106,7 @@ export function LoginPage() {
   if (!ready) return <Loading />;
   return (
     <section className="auth">
-      <div className="auth-art"><img src={HERO.photo} srcSet={HERO.photoSet} sizes="(max-width: 760px) 100vw, 45vw" alt="" fetchPriority="low" /><div>
+      <div className="auth-art"><img src={HERO.photo} srcSet={srcSet(HERO.photo)} sizes="(max-width: 760px) 100vw, 45vw" alt="" fetchPriority="low" /><div>
         <h2>پنل کاربری چاپ آتیه</h2>
         <ul><li><Icon n="check" />ثبت درخواست چاپ و بارگذاری فایل</li><li><Icon n="check" />دیدن پیش‌فاکتور و وضعیت هر سفارش</li><li><Icon n="check" />تاریخچه سفارش‌ها و سفارش دوباره با یک کلیک</li></ul></div></div>
       <div className="auth-card tile" id="auth">

@@ -28,7 +28,7 @@ function HomeHero() {
   let wi = 0;
   return (
     <section className="hero hero--ready" id="hero" ref={hero}>
-      <div className="hero-bg" aria-hidden="true">{photo && <picture><source type="image/webp" srcSet={HERO.photoSet} sizes="(max-width: 760px) 100vw, 90vw" /><img className="hero-photo" src={HERO.photo} alt="" decoding="async" width="1312" height="816" onLoad={(e) => e.currentTarget.classList.add("on")} /></picture>}<span className="hero-shade" /><span className="blob blob--a" /><span className="blob blob--b" /></div>
+      <div className="hero-bg" aria-hidden="true">{photo && <picture><source type="image/webp" srcSet={srcSet(HERO.photo)} sizes="(max-width: 760px) 100vw, 90vw" /><img className="hero-photo" src={HERO.photo} alt="" decoding="async" width="1312" height="816" onLoad={(e) => e.currentTarget.classList.add("on")} /></picture>}<span className="hero-shade" /><span className="blob blob--a" /><span className="blob blob--b" /></div>
       <div className="hero-logo"><img src={BRAND.logo} srcSet={srcSet(BRAND.logo)} sizes="120px" alt={`${BRAND.name}، ${BRAND.tag}`} width="474" height="356" /></div>
       <h1>{HERO.lines.map((line, li) => (
         <Fragment key={li}>{li > 0 && <br />}{line.map(([w, hi], i) => <Fragment key={i}>{i > 0 && " "}<span className={"w" + (hi ? " w--hi" : "")}><span style={v({ "--i": wi++ })}>{w}</span></span></Fragment>)}</Fragment>

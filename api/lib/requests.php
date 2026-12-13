@@ -292,11 +292,12 @@ function notices_read(array $in): void
 }
 
 /* ── کارشناس ── */
-function staff_done(array $r, array $u, string $notice, string $smsStatus): void
+/** پس از هر کار کارشناس: اعلان در پنل مشتری و پیامک (اگر برای این نوع کار روشن باشد). $kind: status، revision، quote یا note */
+function staff_done(array $r, array $u, string $notice, string $smsStatus, string $kind): void
 {
     add_notice((int) $r['user_id'], (int) $r['id'], $notice);
     $c = users_by_id([$r['user_id']])[(int) $r['user_id']] ?? null;
-    if ($c) sms_notify_customer($c['phone'], 'AT-' . $r['id'], $smsStatus);
+    if ($c) sms_notify_customer($c['phone'], 'AT-' . $r['id'], $smsStatus, $kind);
     out(['ok' => true, 'request' => requests_out([request_row((int) $r['id'])], true, true)[0]]);
 }
 
@@ -313,7 +314,12 @@ function requests_status(array $in): void
         q('UPDATE requests SET status = ?, for_designer = GREATEST(for_designer, ?) WHERE id = ?', [$st, $st === 'revision' ? 1 : 0, $r['id']]);
         add_event((int) $r['id'], $st === 'revision' ? 'revision' : 'status', (int) $u['id'], ['status' => $st, 'text' => $text]);
     });
-    staff_done($r, $u, 'وضعیت درخواست AT-' . $r['id'] . ' به «' . STATUSES[$st] . '» تغییر کرد.', STATUSES[$st]);
+    if ($st === $r['status']) {
+        /* وضعیت همان ماند و فقط پیامی نوشته شد: برای مشتری مثل یادداشت است */
+        staff_done($r, $u, 'یادداشت تازه‌ای برای درخواست AT-' . $r['id'] . ' ثبت شد.', 'یادداشت تازه کارشناس', 'note');
+    } else {
+        staff_done($r, $u, 'وضعیت درخواست AT-' . $r['id'] . ' به «' . STATUSES[$st] . '» تغییر کرد.', STATUSES[$st], $st === 'revision' ? 'revision' : 'status');
+    }
 }
 
 function requests_quote(array $in): void
@@ -330,7 +336,7 @@ function requests_quote(array $in): void
         q('UPDATE requests SET quote = ? WHERE id = ?', [jenc($quote), $r['id']]);
         add_event((int) $r['id'], 'quote', (int) $u['id'], ['text' => $text]);
     });
-    staff_done($r, $u, 'پیش‌فاکتور درخواست AT-' . $r['id'] . ' ثبت شد.', 'پیش‌فاکتور ثبت شد');
+    staff_done($r, $u, 'پیش‌فاکتور درخواست AT-' . $r['id'] . ' ثبت شد.', 'پیش‌فاکتور ثبت شد', 'quote');
 }
 
 function requests_revision(array $in): void
@@ -344,7 +350,7 @@ function requests_revision(array $in): void
         q("UPDATE requests SET status = 'revision', for_designer = 1 WHERE id = ?", [$r['id']]);
         add_event((int) $r['id'], 'revision', (int) $u['id'], ['status' => 'revision', 'text' => $text]);
     });
-    staff_done($r, $u, 'برای درخواست AT-' . $r['id'] . ' بازطراحی خواسته شده است.', STATUSES['revision']);
+    staff_done($r, $u, 'برای درخواست AT-' . $r['id'] . ' بازطراحی خواسته شده است.', STATUSES['revision'], 'revision');
 }
 
 function requests_note(array $in): void
@@ -354,7 +360,7 @@ function requests_note(array $in): void
     $text = clean_text($in['text'] ?? '', 2000);
     if ($text === '') invalid('متن یادداشت را بنویسید.', 'text');
     add_event((int) $r['id'], 'note', (int) $u['id'], ['text' => $text]);
-    staff_done($r, $u, 'یادداشت تازه‌ای برای درخواست AT-' . $r['id'] . ' ثبت شد.', 'یادداشت تازه کارشناس');
+    staff_done($r, $u, 'یادداشت تازه‌ای برای درخواست AT-' . $r['id'] . ' ثبت شد.', 'یادداشت تازه کارشناس', 'note');
 }
 
 /** شرط دیده‌شدن درخواست‌ها برای این کارمند */

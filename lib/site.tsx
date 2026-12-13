@@ -7,6 +7,7 @@ import { createContext, startTransition, useCallback, useContext, useEffect, use
 import { usePathname, useRouter } from "next/navigation";
 import { api, setAuthLost, setSignedIn, type Res } from "./api";
 import { toast } from "./stores";
+import { setUploadedImages } from "./format";
 import type { Me, Notice, RequestFull, Site, UploadLimits } from "./types";
 import type { Cap } from "./constants";
 
@@ -59,6 +60,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 
   const setMe = useCallback((m: Me | null) => { setMeRaw(m); setSignedIn(!!m); if (!m) setMy(null); }, []);
   const apply = useCallback((j: { site: Site; meta: Meta; me: Me | null }) => {
+    setUploadedImages(j.site.imgs);
     setSite(j.site); setMeta(j.meta); setMe(j.me); setReady(true); setError(""); loadedAt.current = Date.now();
   }, [setMe]);
   const reload = useCallback(async () => {
@@ -93,7 +95,7 @@ export function SiteProvider({ children }: { children: ReactNode }) {
 
   const fresh = useCallback((maxAge: number) => { if (loadedAt.current && Date.now() - loadedAt.current > maxAge) reload(); }, [reload]);
   /* محتوایی که مدیر ذخیره کرده: پاسخ سرور همان محتوای تازه است */
-  const setSiteFresh = useCallback((s: Site) => { setSite(s); loadedAt.current = Date.now(); }, []);
+  const setSiteFresh = useCallback((s: Site) => { setUploadedImages(s.imgs); setSite(s); loadedAt.current = Date.now(); }, []);
   const can = useCallback((...caps: Cap[]) => !!me && me.caps.some((c) => caps.includes(c)), [me]);
   const value = useMemo(() => ({ ready, error, site, meta, me, my, setSite: setSiteFresh, setMe, setMy, reload, loadMy, can, fresh }),
     [ready, error, site, meta, me, my, setSiteFresh, setMe, reload, loadMy, can, fresh]);

@@ -7,9 +7,8 @@ export const HERO = {
   chip: "چاپ افست اختصاصی با دستگاه‌های هایدلبرگ",
   lines: [[["از"], ["ایده"], ["تا"], ["چاپ،"]], [["رنگ", true], ["دقیق", true], ["و"], ["تحویل"], ["به‌موقع"]]] as [string, boolean?][][],
   text: "از کاتالوگ و ست اداری تا جعبه و لیبل؛ با مشاوره رایگان، ماکت اولیه و ارسال به سراسر ایران.",
+  /* نسخه‌های کوچک‌تر (۶۴۰ و ۹۶۰ پیکسل) را scripts/images.mjs می‌سازد؛ srcSet(HERO.photo) */
   photo: IMG + "hero-press.webp",
-  /** نسخه‌های کوچک‌تر همان عکس برای srcset */
-  photoSet: `${IMG}hero-press-640.webp 640w, ${IMG}hero-press-960.webp 960w, ${IMG}hero-press-1440.webp 1312w`,
   fan: ["packaging", "catalog", "brochure", "shopping-bag", "labels"],
 };
 export type Stat = { n?: number; pre?: string; suf?: string; text?: string; label: string };

@@ -88,8 +88,17 @@ function sms_notify_staff(string $code, string $product): void
     }
 }
 
-/** خبر تغییر درخواست برای مشتری. قالب با دو متغیر #CODE# و #STATUS# */
-function sms_notify_customer(string $phone, string $code, string $status): void
+/** کارهایی که برای مشتری پیامک دارند (notify.customer_events)؛ پیش‌فرض همه */
+const CUSTOMER_SMS_EVENTS = ['status', 'revision', 'quote', 'note'];
+function customer_sms_events(): array
 {
+    $list = cfg('notify.customer_events', CUSTOMER_SMS_EVENTS);
+    return array_values(array_intersect(CUSTOMER_SMS_EVENTS, is_array($list) ? $list : CUSTOMER_SMS_EVENTS));
+}
+
+/** خبر تغییر درخواست برای مشتری. قالب با دو متغیر #CODE# و #STATUS#؛ $kind: status، revision، quote یا note */
+function sms_notify_customer(string $phone, string $code, string $status, string $kind = 'status'): void
+{
+    if (!in_array($kind, customer_sms_events(), true)) return;
     sms_later($phone, (int) cfg('notify.customer_template', 0), ['CODE' => $code, 'STATUS' => mb_substr($status, 0, 25)]);
 }

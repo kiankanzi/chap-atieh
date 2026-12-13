@@ -149,7 +149,7 @@ export function AboutPage() {
       <section className="about">
         <div className="tile about-text" data-reveal=""><h2>{ab.title}</h2><div className="prose"><Paras text={ab.body} /></div>
           <div className="cta-row"><Link className="btn btn--teal" href="/products">مشاهده محصولات<Icon n="go" cls="ic--go" /></Link><Link className="btn btn--line" href="/contact">تماس با ما</Link></div></div>
-        <figure className="about-img" data-reveal="" style={v({ "--d": "100ms" })}><img src={HERO.photo} srcSet={HERO.photoSet} sizes="(max-width: 760px) 100vw, 50vw" alt="دستگاه چاپ افست" loading="lazy" fetchPriority="low" /><figcaption>{HERO.chip}</figcaption></figure>
+        <figure className="about-img" data-reveal="" style={v({ "--d": "100ms" })}><img src={HERO.photo} srcSet={srcSet(HERO.photo)} sizes="(max-width: 760px) 100vw, 50vw" alt="دستگاه چاپ افست" loading="lazy" fetchPriority="low" /><figcaption>{HERO.chip}</figcaption></figure>
       </section>
       <section className="strip strip--flat" aria-label="چاپ آتیه در یک نگاه"><dl>{STATS.map((s, i) => <div key={i} data-reveal="" style={v({ "--d": i * 90 + "ms" })}><dd><StatValue s={s} /></dd><dt>{s.label}</dt></div>)}</dl></section>
       <section className="sec"><div className="sec-hd" data-reveal=""><div><h2>روند کار ما</h2><p>از مشاوره تا تحویل، هفت گام روشن.</p></div></div>

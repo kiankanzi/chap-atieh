@@ -80,18 +80,20 @@ function abs_url(string $p): string { return preg_match('~^https?://~', $p) ? $p
 /* ── عکس‌های اول صفحه ──
    صفحه محصول و فهرست محصولات تا آماده شدن کامل، اسکلتی با جای خالی عکس (img[data-lcp]) دارند.
    این‌جا عکس‌ها در همان جاها گذاشته می‌شوند تا روی گوشی‌های کند زودتر دیده شوند.
-   srcset و sizes همان است که صفحه می‌سازد (lib/variants.ts و components/ui.tsx): نسخه‌های «نام-400.webp» و «نام-800.webp» کنار اصل. */
+   srcset و sizes همان است که صفحه می‌سازد (lib/format.ts و components/ui.tsx): نسخه‌های «نام-400.webp» و «نام-800.webp» کنار اصل
+   (برای assets هنگام ساخت سایت و برای uploads هنگام بارگذاری ساخته می‌شوند؛ image_info در api/lib/files.php). */
 /** [src، srcset یا ''] برای یک تصویر سایت؛ برای نشانی بیرونی null */
 function image_set(string $img): ?array
 {
     if ($img === '' || preg_match('~^(https?:|//|data:)~', $img)) return null;
     $rel = ltrim($img, '/');
-    $root = dirname(__DIR__);
-    $base = preg_replace('~\.[^./]+$~', '', $rel);
+    $info = image_info($rel);
     $set = [];
-    foreach ([400, 800] as $w) if (is_file("$root/$base-$w.webp")) $set[] = "/$base-$w.webp {$w}w";
-    if ($set && ($size = @getimagesize("$root/$rel"))) $set[] = "/$rel {$size[0]}w";
-    else $set = [];
+    if ($info && $info[2]) {
+        $base = preg_replace('~\.[^./]+$~', '', $rel);
+        foreach ($info[2] as $w) $set[] = "/$base-$w.webp {$w}w";
+        $set[] = "/$rel {$info[0]}w";
+    }
     return ['/' . $rel, implode(', ', $set)];
 }
 

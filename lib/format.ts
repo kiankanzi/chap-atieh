@@ -31,16 +31,20 @@ export const months = ["فروردین", "اردیبهشت", "خرداد", "تی
 
 /** نشانی فایل‌های سایت (assets/… یا uploads/…) همیشه از ریشه سایت */
 export const src = (p: string | undefined | null) => (!p ? "" : /^(https?:|\/|data:|blob:)/.test(p) ? p : "/" + p);
-/** srcset برای تصویرهایی که نسخه کوچک‌تر دارند (scripts/images.mjs، فهرست در lib/variants.ts)؛ وگرنه undefined */
+/* تصویرهای بارگذاری‌شده از پنل مدیریت: سرور نسخه‌های کوچک‌ترشان را می‌سازد و فهرستشان را با داده سایت می‌فرستد (site.imgs) */
+let uploaded: Record<string, [number, number, number[]]> = {};
+export const setUploadedImages = (m: Record<string, [number, number, number[]]> | undefined) => { if (m) uploaded = m; };
+const imageInfo = (p: string | undefined | null) => (p ? VARIANTS[p.replace(/^\//, "")] || uploaded[p.replace(/^\//, "")] : undefined);
+/** srcset برای تصویرهایی که نسخه کوچک‌تر دارند (assets: scripts/images.mjs و lib/variants.ts؛ uploads: سرور)؛ وگرنه undefined */
 export const srcSet = (p: string | undefined | null) => {
-  const v = p ? VARIANTS[p.replace(/^\//, "")] : undefined;
+  const v = imageInfo(p);
   if (!v || !v[2].length) return undefined;
   const full = src(p), base = full.replace(/\.[^.]+$/, "");
   return [...v[2].map((w) => `${base}-${w}.webp ${w}w`), `${full} ${v[0]}w`].join(", ");
 };
 /** پهنا و ارتفاع تصویرهای شناخته‌شده، تا جایشان پیش از دریافت نگه داشته شود و صفحه جابه‌جا نشود */
 export const dims = (p: string | undefined | null): { width?: number; height?: number } => {
-  const v = p ? VARIANTS[p.replace(/^\//, "")] : undefined;
+  const v = imageInfo(p);
   return v ? { width: v[0], height: v[1] } : {};
 };
 /** نام کامل کاربر؛ اگر نام نداشته باشد شماره او */

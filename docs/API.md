@@ -283,7 +283,7 @@ Everyone. Call it once when the page opens.
 ```json
 {
   "ok": true,
-  "site": { "settings": {}, "filters": [], "products": [], "samples": [], "articles": [], "faqs": [], "experts": [], "clients": [] },
+  "site": { "settings": {}, "filters": [], "products": [], "samples": [], "articles": [], "faqs": [], "experts": [], "clients": [], "imgs": {} },
   "meta": {
     "statuses": [{ "id": "pending", "label": "در انتظار بررسی" }],
     "roles": [{ "id": "admin", "label": "مدیر کل", "caps": ["requests", "…"] }],
@@ -298,6 +298,7 @@ Everyone. Call it once when the page opens.
 - `me` is the signed-in user (Me shape) or `null`. This is how the page learns who is signed in after a reload.
 - Visitors and customers get only active products and published articles. Staff with the `products` permission also get hidden products (`active: false`); staff with `articles` also get drafts (`published: false`). So call `site` again after a staff member signs in or out.
 - `meta.upload` holds the limits to check in the browser before uploading. `chunkBytes` depends on the host; never assume a value.
+- `site.imgs` lists the images uploaded from the admin panel (`uploads/…`) that the content uses: `{ "uploads/3f9c….webp": [width, height, [400, 800]] }`. The last item lists the smaller WebP versions the server made next to the file (`uploads/3f9c…-400.webp` …); use them in `srcset`, and width and height to keep the image's space while it loads. Images in `assets/` carry the same information in `lib/variants.ts`.
 
 ## Login and account
 
@@ -432,7 +433,7 @@ Notes:
 
 ### Site images (staff)
 
-**`POST admin/images/upload`** — `multipart/form-data` with one part named `image` (JPG, PNG, WebP or GIF, at most `meta.upload.imageMaxBytes`). Needs one of the permissions `products`, `articles`, `samples`, `content`. Reply `{ "ok": true, "url": "uploads/3f9c2a….webp" }`. Store that path in a product's `images`, an article's `img`, a sample's `img` or a client's `logo`.
+**`POST admin/images/upload`** — `multipart/form-data` with one part named `image` (JPG, PNG, WebP or GIF, at most `meta.upload.imageMaxBytes`). Needs one of the permissions `products`, `articles`, `samples`, `content`. Reply `{ "ok": true, "url": "uploads/3f9c2a….webp" }`. Store that path in a product's `images`, an article's `img`, a sample's `img` or a client's `logo`. If PHP has GD with WebP (the setup check page says so), the server also saves 400 and 800 px WebP versions next to the file, for images wider than that. Saving content makes the versions for older uploads that do not have them yet.
 
 Image fields accept only paths that start with `assets/` or `uploads/`. Anything else (an outside URL, a `data:` URL) is dropped. The reference site shrinks pictures in the browser to 1600 px before uploading.
 
@@ -462,6 +463,8 @@ Each replies `{ "ok": true, "request": Request (full) }`, adds a line to the tim
 | `POST requests/note` | `{ "id", "text" }` | `requests` or `requests.design` | `invalid` (empty text) |
 
 The quote is information only: the customer sees it and cannot accept or reject it on the site. Notes go one way, from staff to customer. `text` on a status change is an optional explanation for the customer.
+
+**Text message to the customer.** When `notify.customer_template` in `config.php` holds an SMS.ir template id, each action also texts the customer, after the reply has been sent (a failed SMS never fails the action). The template has two variables: `#CODE#` (the request code, `AT-1001`) and `#STATUS#`, which is the new status label for `status` (`در حال چاپ` …), `نیاز به بازطراحی` for `revision`, `پیش‌فاکتور ثبت شد` for `quote` and `یادداشت تازه کارشناس` for `note`. A `status` call that keeps the same status and only adds `text` is sent as a note. `notify.customer_events` chooses which of `status`, `revision`, `quote` and `note` send a message (default: all four). The customer's own cancel sends nothing.
 
 ## Staff: users
 
@@ -554,7 +557,7 @@ The frontend is a static Next.js export. `npm run package` puts the built pages 
 
 For a product or article it also sets `<title>`, the description, `canonical`, Open Graph tags and JSON-LD, and answers 404 when the item does not exist or is hidden.
 
-**Photo slots.** While their content is loading, the product page and the products list show a placeholder with empty photo slots (`<img data-lcp="0">`, `"1"` …). For `/product/<id>` page.php puts the product's first photo in slot 0; for `/products` without `?f=` or `?q=`, the first photo of each of the first four visible products in slots 0 to 3. It adds `srcset` and `sizes` when the smaller versions exist (`name-400.webp`, `name-800.webp`, made by `npm run images`), and a `<link rel="preload" as="image">` for the first one. The real page then replaces the placeholder with the same images, so phones see the photos before the scripts finish. The `sizes` values in page.php must match the ones in `components/ui.tsx` (`CARD_SIZES`) and `components/pages/product.tsx`. Every page response is `Cache-Control: no-store`, because it carries the signed-in user. Files under `_next/static/` have unique names and are cached for a year.
+**Photo slots.** While their content is loading, the product page and the products list show a placeholder with empty photo slots (`<img data-lcp="0">`, `"1"` …). For `/product/<id>` page.php puts the product's first photo in slot 0; for `/products` without `?f=` or `?q=`, the first photo of each of the first four visible products in slots 0 to 3. It adds `srcset` and `sizes` when the smaller versions exist (`name-400.webp`, `name-800.webp`: made at build time for `assets/`, and by the server for uploads), and a `<link rel="preload" as="image">` for the first one. The real page then replaces the placeholder with the same images, so phones see the photos before the scripts finish. The `sizes` values in page.php must match the ones in `components/ui.tsx` (`CARD_SIZES`) and `components/pages/product.tsx`. Every page response is `Cache-Control: no-store`, because it carries the signed-in user. Files under `_next/static/` have unique names and are cached for a year.
 
 To add a page with an id in its address, add the folder to `DYNAMIC_PAGES` in `api/page.php` and to `DYNAMIC` in `next.config.ts`.
 

@@ -100,7 +100,7 @@ function site_data(?array $me): array
     $settings = (array) ($docs['settings'] ?? []) + ['contact' => [], 'about' => ['title' => '', 'body' => ''], 'featuredProducts' => []];
     $pw = can($me, 'products') ? '' : 'WHERE active = 1';
     $aw = can($me, 'articles') ? '' : 'WHERE published = 1';
-    return [
+    $site = [
         'settings' => $settings,
         'filters' => array_values((array) ($docs['filters'] ?? [])),
         'products' => array_map('product_out', q("SELECT * FROM products $pw ORDER BY pos, id")->fetchAll()),
@@ -110,6 +110,9 @@ function site_data(?array $me): array
         'experts' => array_values((array) ($docs['experts'] ?? [])),
         'clients' => array_values((array) ($docs['clients'] ?? [])),
     ];
+    /* اندازه و نسخه‌های کوچک‌تر تصویرهای بارگذاری‌شده (برای srcset)؛ تصویرهای assets فهرست خود را در lib/variants.ts دارند */
+    $site['imgs'] = (object) images_map($site);
+    return $site;
 }
 
 /** فهرست‌های ثابت و محدودیت‌هایی که سایت باید بداند */
@@ -137,6 +140,8 @@ function site_route(): void
 /** پاسخ مشترک همه تغییرهای محتوا: محتوای تازه سایت */
 function site_saved(array $me, array $extra = []): void
 {
+    /* تصویرهای بارگذاری‌شده‌ای که هنوز نسخه کوچک ندارند (مثلاً پیش از این امکان بارگذاری شده‌اند) همین حالا ساخته می‌شوند */
+    images_backfill(site_data($me));
     out(['ok' => true, 'site' => site_data($me)] + $extra);
 }
 

@@ -33,6 +33,8 @@ export interface Settings { contact: Contact; about: { title: string; body: stri
 export interface Site {
   settings: Settings; filters: FilterGroup[]; products: Product[]; samples: Sample[]; articles: Article[];
   faqs: Faq[]; experts: Expert[]; clients: Client[];
+  /** تصویرهای بارگذاری‌شده: مسیر => [پهنا، ارتفاع، پهنای نسخه‌های کوچک‌تر] (سرور هنگام بارگذاری می‌سازد) */
+  imgs?: Record<string, [number, number, number[]]>;
 }
 export interface UploadLimits { maxBytes: number; chunkBytes: number; types: string[]; maxFilesPerField: number; imageMaxBytes: number }
 

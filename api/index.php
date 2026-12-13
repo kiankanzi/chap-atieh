@@ -76,6 +76,8 @@ function check_page(): void
 
     $line(PHP_VERSION_ID >= 70400, 'نسخه PHP: ' . PHP_VERSION . ' (دست‌کم 7.4)');
     foreach (['pdo_mysql', 'curl', 'mbstring', 'json'] as $ext) $line(extension_loaded($ext), "افزونه $ext");
+    /* اختیاری: بدون آن سایت کار می‌کند، فقط تصویرهای بارگذاری‌شده نسخه کوچک برای گوشی نمی‌گیرند */
+    echo (image_gd_ready() ? '[ درست ] ' : '[ اختیاری ] ') . 'ساخت نسخه کوچک تصویرها با GD و WebP' . (image_gd_ready() ? '' : ' (روی هاست نیست؛ تصویرهای بارگذاری‌شده با اندازه اصل نمایش داده می‌شوند)') . "\n";
     $line(is_https(), 'اتصال امن HTTPS (برای ورود کاربران لازم است)');
     $line(!empty($_SERVER['ATIEH_HTACCESS']) || !empty($_SERVER['REDIRECT_ATIEH_HTACCESS']), 'فایل ‎.htaccess‎ ریشه سایت خوانده می‌شود (بدون آن نشانی صفحه‌ها مثل /products باز نمی‌شود)');
     $line(is_file(dirname(__DIR__) . '/_pages/index.html') && is_dir(dirname(__DIR__) . '/_next'), 'صفحه‌های ساخته‌شده سایت (پوشه‌های _pages و _next) کنار پوشه api هستند');
@@ -125,7 +127,7 @@ function check_page(): void
 
     $nt = (array) cfg('notify', []);
     echo '          پیامک خبری برای کارکنان: ' . ((int) ($nt['new_request_template'] ?? 0) > 0 && !empty($nt['staff_phones']) ? 'روشن' : 'خاموش')
-        . '، برای مشتری: ' . ((int) ($nt['customer_template'] ?? 0) > 0 ? 'روشن' : 'خاموش') . "\n";
+        . '، برای مشتری: ' . ((int) ($nt['customer_template'] ?? 0) > 0 ? 'روشن (' . implode('، ', array_map(fn($k) => ['status' => 'تغییر وضعیت', 'revision' => 'بازطراحی', 'quote' => 'پیش‌فاکتور', 'note' => 'یادداشت'][$k], customer_sms_events())) . ')' : 'خاموش') . "\n";
 
     $o = otp_cfg();
     echo "\nکد {$o['digits']} رقمی، اعتبار {$o['ttl']} ثانیه، فاصله ارسال دوباره {$o['wait']} ثانیه، {$o['max_attempts']} تلاش برای هر کد.\n";

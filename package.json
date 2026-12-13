@@ -5,6 +5,7 @@
   "description": "Chap Atieh printing website: Next.js frontend (static export) on a PHP and MySQL backend",
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/images.mjs",
     "build": "next build",
     "typecheck": "tsc --noEmit",
     "images": "node scripts/images.mjs",

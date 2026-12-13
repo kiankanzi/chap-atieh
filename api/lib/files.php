@@ -213,5 +213,106 @@ function images_upload(): void
     $name = bin2hex(random_bytes(8)) . '.' . $ext;
     if (!move_uploaded_file($up['tmp_name'], $dir . '/' . $name)) throw new RuntimeException('ذخیره تصویر ممکن نشد');
     @chmod($dir . '/' . $name, 0644);
+    image_make_variants($dir . '/' . $name);
     out(['ok' => true, 'url' => 'uploads/' . $name]);
+}
+
+/* ── نسخه‌های کوچک‌تر تصویرهای سایت (برای گوشی) ──
+   کنار هر تصویر، نسخه‌های «نام-400.webp» و «نام-800.webp» (فقط اگر تصویر پهن‌تر باشد).
+   برای تصویرهای public/assets هنگام ساخت سایت (scripts/images.mjs) ساخته می‌شوند؛ برای تصویرهایی که مدیر
+   بارگذاری می‌کند همین‌جا با GD خود PHP، هنگام بارگذاری و هنگام ذخیره محتوا (برای تصویرهای قدیمی‌تر).
+   صفحه‌ها فهرستشان را از داده سایت (site.imgs) می‌گیرند. اگر GD یا WebP روی هاست نباشد، همان تصویر اصل به کار می‌رود. */
+const IMAGE_WIDTHS = [400, 800];
+
+/** جای فایل روی دیسک برای مسیر تصویر سایت (assets/… یا uploads/…)؛ برای مسیر نادرست null */
+function image_file(string $rel): ?string
+{
+    $rel = ltrim($rel, '/');
+    if (image_path($rel) === '') return null;
+    if (strncmp($rel, 'uploads/', 8) === 0) return upload_cfg()['publicDir'] . '/' . substr($rel, 8);
+    return dirname(__DIR__, 2) . '/' . $rel;
+}
+
+/** [پهنا، ارتفاع، پهنای نسخه‌های کوچک‌ترِ موجود] یا null */
+function image_info(string $rel): ?array
+{
+    $f = image_file($rel);
+    if (!$f || !is_file($f) || !($s = @getimagesize($f)) || $s[0] < 1) return null;
+    $base = preg_replace('~\.[^./]+$~', '', $f);
+    $ws = [];
+    foreach (IMAGE_WIDTHS as $w) if ($w < $s[0] && is_file("$base-$w.webp")) $ws[] = $w;
+    return [(int) $s[0], (int) $s[1], $ws];
+}
+
+function image_gd_ready(): bool
+{
+    return function_exists('imagewebp') && function_exists('imagecreatetruecolor') && function_exists('imagecopyresampled');
+}
+
+/** ساخت نسخه‌های کوچک‌ترِ نبودنی یک تصویر (JPG، PNG یا WebP)؛ شمار نسخه‌های ساخته‌شده. خطا هیچ کاری را متوقف نمی‌کند. */
+function image_make_variants(string $file): int
+{
+    if (!image_gd_ready() || !is_file($file)) return 0;
+    $s = @getimagesize($file);
+    /* تصویرهای خیلی بزرگ حافظه هاست را پر می‌کنند؛ تصویرهای سایت پیش از بارگذاری در مرورگر کوچک شده‌اند */
+    if (!$s || $s[0] < 1 || $s[1] < 1 || $s[0] * $s[1] > 16000000) return 0;
+    $base = preg_replace('~\.[^./]+$~', '', $file);
+    $need = [];
+    foreach (IMAGE_WIDTHS as $w) if ($w < $s[0] && !is_file("$base-$w.webp")) $need[] = $w;
+    if (!$need) return 0;
+    try {
+        $src = null;
+        if ($s[2] === IMAGETYPE_JPEG && function_exists('imagecreatefromjpeg')) $src = @imagecreatefromjpeg($file);
+        elseif ($s[2] === IMAGETYPE_PNG && function_exists('imagecreatefrompng')) $src = @imagecreatefrompng($file);
+        elseif ($s[2] === IMAGETYPE_WEBP && function_exists('imagecreatefromwebp')) $src = @imagecreatefromwebp($file);
+        if (!$src) return 0;
+        $made = 0;
+        foreach ($need as $w) {
+            $h = max(1, (int) round($s[1] * $w / $s[0]));
+            $dst = imagecreatetruecolor($w, $h);
+            imagealphablending($dst, false);
+            imagesavealpha($dst, true);
+            imagefill($dst, 0, 0, imagecolorallocatealpha($dst, 0, 0, 0, 127));
+            imagecopyresampled($dst, $src, 0, 0, 0, 0, $w, $h, $s[0], $s[1]);
+            $out = "$base-$w.webp";
+            $tmp = $out . '.' . bin2hex(random_bytes(4)) . '.tmp';
+            if (@imagewebp($dst, $tmp, 74) && @rename($tmp, $out)) { @chmod($out, 0644); $made++; }
+            else @unlink($tmp);
+            unset($dst);
+        }
+        return $made;
+    } catch (Throwable $e) {
+        error_log('[atieh] نسخه کوچک تصویر ساخته نشد: ' . $e->getMessage());
+        return 0;
+    }
+}
+
+/** همه مسیرهای تصویرِ بارگذاری‌شده (uploads/…) که در محتوای سایت به کار رفته‌اند */
+function site_upload_images(array $site): array
+{
+    $all = [];
+    foreach ($site['products'] ?? [] as $p) foreach ((array) ($p['images'] ?? []) as $i) $all[] = $i;
+    foreach ($site['samples'] ?? [] as $x) $all[] = $x['img'] ?? '';
+    foreach ($site['articles'] ?? [] as $x) $all[] = $x['img'] ?? '';
+    foreach ($site['clients'] ?? [] as $x) $all[] = $x['logo'] ?? '';
+    return array_values(array_unique(array_filter($all, fn($i) => is_string($i) && strncmp($i, 'uploads/', 8) === 0)));
+}
+
+/** اندازه و نسخه‌های کوچک‌تر تصویرهای بارگذاری‌شده، برای srcset صفحه‌ها: مسیر => [پهنا، ارتفاع، [پهناها]] */
+function images_map(array $site): array
+{
+    $map = [];
+    foreach (site_upload_images($site) as $i) if ($info = image_info($i)) $map[$i] = $info;
+    return $map;
+}
+
+/** ساخت نسخه‌های کوچکِ تصویرهای قدیمی‌تری که هنوز ندارند (هنگام ذخیره محتوا، با سقف زمان) */
+function images_backfill(array $site): void
+{
+    if (!image_gd_ready()) return;
+    $t0 = microtime(true);
+    foreach (site_upload_images($site) as $i) {
+        if (microtime(true) - $t0 > 8) break;
+        if ($f = image_file($i)) image_make_variants($f);
+    }
 }
