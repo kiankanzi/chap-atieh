@@ -226,6 +226,7 @@ function requests_create(array $in): void
         return $rid;
     });
     sms_notify_staff('AT-' . $rid, $p['name']);
+    sms_notify_submitted($u['phone'], 'AT-' . $rid, $p['name']);
     out(['ok' => true, 'request' => requests_out([request_row($rid)], true, false)[0]]);
 }
 

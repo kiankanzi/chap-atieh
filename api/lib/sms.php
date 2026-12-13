@@ -88,6 +88,12 @@ function sms_notify_staff(string $code, string $product): void
     }
 }
 
+/** تأیید ثبت سفارش برای خود مشتری. قالب با دو متغیر #CODE# و #PRODUCT# */
+function sms_notify_submitted(string $phone, string $code, string $product): void
+{
+    sms_later($phone, (int) cfg('notify.submitted_template', 0), ['CODE' => $code, 'PRODUCT' => mb_substr($product, 0, 25)]);
+}
+
 /** کارهایی که برای مشتری پیامک دارند (notify.customer_events)؛ پیش‌فرض همه */
 const CUSTOMER_SMS_EVENTS = ['status', 'revision', 'quote', 'note'];
 function customer_sms_events(): array

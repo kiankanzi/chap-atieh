@@ -354,7 +354,7 @@ All need a signed-in user.
 - Upload the files first (next section) and send their ids.
 - `design` is ignored unless the product has `design.on`. When `wanted` is true, `note` is required.
 
-Reply `{ "ok": true, "request": Request (full) }`.
+Reply `{ "ok": true, "request": Request (full) }`. After the reply, staff in `notify.staff_phones` and the customer get their text messages if those templates are set (see [Actions on a request](#actions-on-a-request)).
 
 Errors: `auth`; `profile` (complete the account first); `notfound` (the product was removed or hidden); `invalid` with `field` set to the form field id (or `d-note` for the design note); `limit` (30 requests a day by default).
 
@@ -464,7 +464,7 @@ Each replies `{ "ok": true, "request": Request (full) }`, adds a line to the tim
 
 The quote is information only: the customer sees it and cannot accept or reject it on the site. Notes go one way, from staff to customer. `text` on a status change is an optional explanation for the customer.
 
-**Text message to the customer.** When `notify.customer_template` in `config.php` holds an SMS.ir template id, each action also texts the customer, after the reply has been sent (a failed SMS never fails the action). The template has two variables: `#CODE#` (the request code, `AT-1001`) and `#STATUS#`, which is the new status label for `status` (`در حال چاپ` …), `نیاز به بازطراحی` for `revision`, `پیش‌فاکتور ثبت شد` for `quote` and `یادداشت تازه کارشناس` for `note`. A `status` call that keeps the same status and only adds `text` is sent as a note. `notify.customer_events` chooses which of `status`, `revision`, `quote` and `note` send a message (default: all four). The customer's own cancel sends nothing.
+**Text messages to the customer.** When `notify.submitted_template` holds an SMS.ir template id, `requests/create` texts the customer a confirmation (variables `#CODE#`, the request code, and `#PRODUCT#`, the product name cut to 25 characters). When `notify.customer_template` in `config.php` holds an SMS.ir template id, each action also texts the customer, after the reply has been sent (a failed SMS never fails the action). The template has two variables: `#CODE#` (the request code, `AT-1001`) and `#STATUS#`, which is the new status label for `status` (`در حال چاپ` …), `نیاز به بازطراحی` for `revision`, `پیش‌فاکتور ثبت شد` for `quote` and `یادداشت تازه کارشناس` for `note`. A `status` call that keeps the same status and only adds `text` is sent as a note. `notify.customer_events` chooses which of `status`, `revision`, `quote` and `note` send a message (default: all four). The customer's own cancel sends nothing.
 
 ## Staff: users
 

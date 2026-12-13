@@ -126,8 +126,10 @@ function check_page(): void
     if ($bad) $line(false, 'این ردیف‌های staff شماره یا نقش نادرست دارند: ' . implode(', ', $bad));
 
     $nt = (array) cfg('notify', []);
-    echo '          پیامک خبری برای کارکنان: ' . ((int) ($nt['new_request_template'] ?? 0) > 0 && !empty($nt['staff_phones']) ? 'روشن' : 'خاموش')
-        . '، برای مشتری: ' . ((int) ($nt['customer_template'] ?? 0) > 0 ? 'روشن (' . implode('، ', array_map(fn($k) => ['status' => 'تغییر وضعیت', 'revision' => 'بازطراحی', 'quote' => 'پیش‌فاکتور', 'note' => 'یادداشت'][$k], customer_sms_events())) . ')' : 'خاموش') . "\n";
+    $on = fn($k) => (int) ($nt[$k] ?? 0) > 0;
+    echo '          پیامک سفارش تازه برای کارکنان: ' . ($on('new_request_template') && !empty($nt['staff_phones']) ? 'روشن' : 'خاموش') . "\n";
+    echo '          پیامک ثبت سفارش برای مشتری: ' . ($on('submitted_template') ? 'روشن' : 'خاموش') . "\n";
+    echo '          پیامک تغییر سفارش برای مشتری: ' . ($on('customer_template') ? 'روشن (' . implode('، ', array_map(fn($k) => ['status' => 'تغییر وضعیت', 'revision' => 'بازطراحی', 'quote' => 'پیش‌فاکتور', 'note' => 'یادداشت'][$k], customer_sms_events())) . ')' : 'خاموش') . "\n";
 
     $o = otp_cfg();
     echo "\nکد {$o['digits']} رقمی، اعتبار {$o['ttl']} ثانیه، فاصله ارسال دوباره {$o['wait']} ثانیه، {$o['max_attempts']} تلاش برای هر کد.\n";
