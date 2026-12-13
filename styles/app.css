@@ -664,3 +664,6 @@ a.rq:hover{translate:-4px 0;border-color:var(--ink)}
   .req-submit .btn,.stick .btn{width:100%}
   .dp{position:fixed;top:auto;bottom:96px;inset-inline:12px;width:auto;min-width:0}
 }
+/* پیامک سفارش تازه در صفحه کارمند */
+.alerts-box{margin-top:18px;padding-top:16px;border-top:1px solid var(--line);display:grid;gap:10px}
+.alerts-box h3{display:flex;align-items:center;gap:8px;margin:0}

@@ -113,6 +113,16 @@ function UserView({ u, reqs, onRole }: { u: AdminUser; reqs: RequestShort[]; onR
   const canRole = can("users.edit") && u.id !== me?.id && !u.roleLocked;
   const roleField: FieldDef = { id: "role", type: "select", label: "نقش کاربر", required: true, options: roleOpts };
   const form = useForm([roleField], { role: u.role }), [busy, setBusy] = useState(false);
+  /* پیامک سفارش تازه: فقط برای نقش‌هایی که سفارش‌ها را در پنل می‌بینند */
+  const caps = roleInfo(u.role).caps, alertable = caps.includes("requests") || caps.includes("requests.design");
+  const [sms, setSms] = useState(!!u.newOrderSms), [smsBusy, setSmsBusy] = useState(false);
+  async function toggleSms(on: boolean) {
+    setSms(on); setSmsBusy(true);
+    const r = await api("admin/users/alerts", { id: u.id, newOrder: on });
+    setSmsBusy(false);
+    if (!r.ok) { setSms(!on); return toast(r.message, "err"); }
+    toast(on ? `${fullName(u)} با هر سفارش تازه پیامک می‌گیرد.` : `پیامک سفارش تازه برای ${fullName(u)} خاموش شد.`);
+  }
   const info: [string, React.ReactNode][] = [["موبایل", <span key="p" className="ltr">{fa(u.phone)}</span>], ["جنسیت", u.gender || "—"], ["تاریخ تولد", u.dob ? fa(u.dob) : "—"],
     ["ایمیل", u.email ? <span key="e" className="ltr">{u.email}</span> : "—"], ["شرکت یا کسب‌وکار", u.company || "—"], ["شهر", u.city || "—"], ["نشانی", u.address || "—"],
     ["عضویت", jdate(u.createdAt)], ["آخرین ورود", u.lastLoginAt ? jtime(u.lastLoginAt) : "هنوز وارد نشده"], ["مشخصات", u.profileDone ? "کامل" : "ناقص"]];
@@ -137,7 +147,15 @@ function UserView({ u, reqs, onRole }: { u: AdminUser; reqs: RequestShort[]; onR
           {canRole ? <form id="role-form" noValidate onSubmit={save} ref={form.ref}><Fields fields={[roleField]} form={form} ns="rl" />
               <button className={"btn btn--teal" + (busy ? " is-busy" : "")} type="submit" disabled={busy} style={{ marginTop: 12 }}><Icon n="check" />ذخیره نقش</button></form>
             : <><p><b>{roleInfo(u.role).label}</b></p><p className="help">{u.roleLocked ? "نقش این کاربر در فایل تنظیمات سرور تعیین شده است و از این‌جا تغییر نمی‌کند." : u.id === me?.id ? "نقش خودتان را نمی‌توانید تغییر دهید." : "تغییر نقش فقط برای مدیر کل ممکن است."}</p></>}
-          <p className="help" style={{ marginTop: 12 }}>دسترسی این نقش: {roleInfo(u.role).caps.map((c) => CAP_LABELS[c]).join("، ") || "فقط پنل کاربری"}</p></section>
+          <p className="help" style={{ marginTop: 12 }}>دسترسی این نقش: {roleInfo(u.role).caps.map((c) => CAP_LABELS[c]).join("، ") || "فقط پنل کاربری"}</p>
+          {alertable && <div className="alerts-box" id="order-sms">
+            <h3><Icon n="bell" />پیامک سفارش تازه</h3>
+            {can("users.edit")
+              ? <label className="sw"><input type="checkbox" checked={sms} disabled={smsBusy} onChange={(e) => toggleSms(e.target.checked)} /><i />
+                  <span>{caps.includes("requests") ? "با هر سفارش تازه پیامک بگیرد" : "با هر سفارشی که طراحی می‌خواهد پیامک بگیرد"}</span></label>
+              : <p><b>{sms ? "روشن" : "خاموش"}</b></p>}
+            <p className="help">به شماره <span className="ltr">{fa(u.phone)}</span>. اگر هیچ کارمندی انتخاب نشده باشد، این پیامک به مدیران کل می‌رود. متن آن را قالب «سفارش تازه» در SMS.ir تعیین می‌کند.</p>
+          </div>}</section>
       </div>
     </Frame>
   );

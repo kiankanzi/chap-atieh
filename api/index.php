@@ -22,7 +22,7 @@ const POST_ROUTES = [
     'requests/status' => 'requests_status', 'requests/quote' => 'requests_quote', 'requests/revision' => 'requests_revision', 'requests/note' => 'requests_note',
     'notices/read' => 'notices_read',
     'files/start' => 'files_start', 'files/finish' => 'files_finish', 'files/delete' => 'files_delete',
-    'admin/users/create' => 'admin_users_create', 'admin/users/role' => 'admin_users_role',
+    'admin/users/create' => 'admin_users_create', 'admin/users/role' => 'admin_users_role', 'admin/users/alerts' => 'admin_users_alerts',
     'admin/products/save' => 'products_save', 'admin/products/flags' => 'products_flags', 'admin/products/delete' => 'products_delete',
     'admin/filters/save' => 'filters_save', 'admin/samples/save' => 'samples_save', 'admin/content/save' => 'content_save',
     'admin/articles/save' => 'articles_save', 'admin/articles/flags' => 'articles_flags', 'admin/articles/delete' => 'articles_delete',
@@ -125,11 +125,38 @@ function check_page(): void
     $line($admins > 0, "شماره مدیر کل در بخش staff ($admins شماره)");
     if ($bad) $line(false, 'این ردیف‌های staff شماره یا نقش نادرست دارند: ' . implode(', ', $bad));
 
-    $nt = (array) cfg('notify', []);
-    $on = fn($k) => (int) ($nt[$k] ?? 0) > 0;
-    echo '          پیامک سفارش تازه برای کارکنان: ' . ($on('new_request_template') && !empty($nt['staff_phones']) ? 'روشن' : 'خاموش') . "\n";
-    echo '          پیامک ثبت سفارش برای مشتری: ' . ($on('submitted_template') ? 'روشن' : 'خاموش') . "\n";
-    echo '          پیامک تغییر سفارش برای مشتری: ' . ($on('customer_template') ? 'روشن (' . implode('، ', array_map(fn($k) => ['status' => 'تغییر وضعیت', 'revision' => 'بازطراحی', 'quote' => 'پیش‌فاکتور', 'note' => 'یادداشت'][$k], customer_sms_events())) . ')' : 'خاموش') . "\n";
+    /* قالب‌های پیامک: هر کدام در SMS.ir چه وضعی دارد و چه متغیرهایی می‌خواهد */
+    echo "\nقالب‌های پیامک (از SMS.ir خوانده می‌شود):\n";
+    $live = $driver !== 'log' && (string) cfg('sms.api_key', '') !== '';
+    $tpl = function (string $label, int $id, ?string $only = null) use ($line, $live): void {
+        if ($id < 1) { echo "          $label: خاموش (شناسه قالب نوشته نشده)\n"; return; }
+        $i = $live ? sms_template_info($id, true) : null;
+        if (!$i) {
+            if ($live) $line(false, "$label: قالب $id از SMS.ir خوانده نشد؛ شناسه قالب و کلید API را بررسی کنید");
+            else echo "          $label: قالب $id\n";
+            return;
+        }
+        $state = [1 => 'در انتظار تأیید', 2 => 'تأیید شده', 3 => 'رد شده'][$i['status']] ?? ('وضعیت ' . $i['status']);
+        $bad = $only !== null ? array_values(array_diff($i['vars'], [$only])) : sms_unknown_vars($i['vars']);
+        $text = "{$label}: قالب {$id} «{$i['title']}»، {$state}، متغیرها: " . ($i['vars'] ? '#' . implode('#، #', $i['vars']) . '#' : 'ندارد')
+            . ($i['reason'] !== '' ? '، دلیل رد: ' . $i['reason'] : '')
+            . ($bad ? '؛ این متغیرها را سایت پر نمی‌کند: #' . implode('#، #', $bad) . '#' : '');
+        $line($i['status'] === 2 && !$bad && ($only === null || in_array($only, $i['vars'], true)), $text);
+    };
+    $tpl('کد ورود', (int) cfg('sms.template_id', 0), (string) cfg('sms.parameter', 'CODE'));
+    $tpl('ثبت سفارش برای مشتری', (int) cfg('notify.submitted_template', 0));
+    $tpl('تغییر سفارش برای مشتری', (int) cfg('notify.customer_template', 0));
+    if ((int) cfg('notify.customer_template', 0) > 0) {
+        echo '          کارهایی که پیامک تغییر سفارش دارند: ' . implode('، ', array_map(fn($k) => ['status' => 'تغییر وضعیت', 'revision' => 'بازطراحی', 'quote' => 'پیش‌فاکتور', 'note' => 'یادداشت'][$k], customer_sms_events())) . "\n";
+    }
+    $tpl('سفارش تازه برای کارکنان', (int) cfg('notify.new_request_template', 0));
+    if ((int) cfg('notify.new_request_template', 0) > 0) {
+        $rec = staff_alert_phones(true);
+        $chosen = alert_staff() || fixed_alert_phones();
+        echo '          گیرندگان سفارش تازه: ' . count($rec) . ' شماره (' . implode('، ', array_map(fn($p) => '…' . substr($p, -4), $rec)) . ')'
+            . ($chosen ? '' : '؛ کسی در پنل مدیریت انتخاب نشده، پس مدیران کل') . "\n";
+    }
+    echo "          متغیرهایی که سایت پر می‌کند: #CODE# یا #ORDERID# (شماره سفارش)، #NAME#، #PRODUCT#، #STATUS#، #PHONE#\n";
 
     $o = otp_cfg();
     echo "\nکد {$o['digits']} رقمی، اعتبار {$o['ttl']} ثانیه، فاصله ارسال دوباره {$o['wait']} ثانیه، {$o['max_attempts']} تلاش برای هر کد.\n";

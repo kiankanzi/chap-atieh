@@ -225,8 +225,8 @@ function requests_create(array $in): void
         add_event($rid, 'created', (int) $u['id']);
         return $rid;
     });
-    sms_notify_staff('AT-' . $rid, $p['name']);
-    sms_notify_submitted($u['phone'], 'AT-' . $rid, $p['name']);
+    sms_notify_staff(staff_alert_phones($design['wanted']), 'AT-' . $rid, $p['name'], $u);
+    sms_notify_submitted($u, 'AT-' . $rid, $p['name']);
     out(['ok' => true, 'request' => requests_out([request_row($rid)], true, false)[0]]);
 }
 
@@ -298,7 +298,7 @@ function staff_done(array $r, array $u, string $notice, string $smsStatus, strin
 {
     add_notice((int) $r['user_id'], (int) $r['id'], $notice);
     $c = users_by_id([$r['user_id']])[(int) $r['user_id']] ?? null;
-    if ($c) sms_notify_customer($c['phone'], 'AT-' . $r['id'], $smsStatus, $kind);
+    if ($c) sms_notify_customer($c, 'AT-' . $r['id'], (string) $r['product_name'], $smsStatus, $kind);
     out(['ok' => true, 'request' => requests_out([request_row((int) $r['id'])], true, true)[0]]);
 }
 

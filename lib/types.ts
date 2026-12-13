@@ -7,7 +7,11 @@ export interface UserPublic {
   createdAt: string | null; lastLoginAt: string | null;
 }
 export interface Me extends UserPublic { caps: Cap[]; logins: string[] }
-export interface AdminUser extends UserPublic { requests: number }
+export interface AdminUser extends UserPublic {
+  requests: number;
+  /** با هر سفارش تازه پیامک می‌گیرد (فقط برای کارکنانی که سفارش‌ها را می‌بینند) */
+  newOrderSms?: boolean;
+}
 
 export interface Field {
   id: string; type: string; label: string; required: boolean; half: boolean; help: string; placeholder: string;
