@@ -42,7 +42,7 @@ function Search() {
 }
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { site, me } = useSite(), path = usePathname(), cur = section(path);
+  const { site, me, ready, error } = useSite(), path = usePathname(), cur = section(path);
   const c = site?.settings.contact, acc = me ? "/panel" : "/login", staff = !!me && me.role !== "customer";
   const first = me ? me.first || "حساب من" : "";
   const on = (ids: string[]) => (ids.includes(cur) ? " on" : "");
@@ -50,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <>
       <aside className="side" id="side">
-        <Link className="side-logo" href="/" aria-label={BRAND.name}><img src={BRAND.logo} alt="" /></Link>
+        <Link className="side-logo" href="/" aria-label={BRAND.name}><img src={BRAND.logo} alt="" width={474} height={356} /></Link>
         <nav aria-label="منوی اصلی">
           {NAV.map((n) => <Link key={n.id} className={"sn" + on([n.id])} href={n.href}><span><Icon n={n.icon} /></span>{n.label}</Link>)}
           {staff && <Link className={"sn sn--adm" + on(["admin"])} href="/admin"><span><Icon n="cog" /></span>مدیریت</Link>}
@@ -59,7 +59,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </aside>
       <div className="main"><div className="inner">
         <header className="top" id="topbar">
-          <Link className="top-logo" href="/"><img src={BRAND.logo} alt="" /><span>{BRAND.name}</span></Link>
+          <Link className="top-logo" href="/"><img src={BRAND.logo} alt="" width={474} height={356} /><span>{BRAND.name}</span></Link>
           <Suspense><Search /></Suspense>
           <span className="top-sp" />
           {c && <a className="top-tel" href={`tel:${c.tel}`} aria-label="تماس تلفنی"><Icon n="phone" /><b className="ltr">{c.phone}</b></a>}
@@ -67,14 +67,14 @@ export function Shell({ children }: { children: ReactNode }) {
           <Link className={"btn " + (me ? "btn--ink" : "btn--teal")} href={acc}><Icon n="user" /><span>{me ? first : "ورود / ثبت‌نام"}</span></Link>
         </header>
         <main id="view" className="view in" key={path}>{children}</main>
-        <footer className="ft" id="footer">
+        <footer className="ft" id="footer" data-loading={!ready && !error ? "" : undefined} inert={!ready && !error}>
           <div className="ft-top">
-            <div className="ft-brand"><img src={BRAND.logo} alt="" /><p><b>{BRAND.name}</b>ارائه تمام خدمات طراحی و چاپ افست اختصاصی با قیمت مناسب، کیفیت تضمینی و تحویل سریع.</p></div>
+            <div className="ft-brand"><img src={BRAND.logo} alt="" width={474} height={356} /><p><b>{BRAND.name}</b>ارائه تمام خدمات طراحی و چاپ افست اختصاصی با قیمت مناسب، کیفیت تضمینی و تحویل سریع.</p></div>
             <nav aria-label="دسترسی سریع">
               {NAV.slice(1).map((n) => <Link key={n.id} href={n.href}>{n.label}</Link>)}
               <Link href="/faq">پرسش‌های رایج</Link><Link href={acc}>{me ? "پنل کاربری" : "ورود / ثبت‌نام"}</Link>
             </nav>
-            {c && <div className="ft-c"><a className="ltr" href={`tel:${c.tel}`}>{c.phone}</a><span>{c.address}</span></div>}
+            {c && <div className="ft-c"><a className="ltr" href={`tel:${c.tel}`}>{c.phone}</a><span><b>آدرس چاپخانه:</b> تهران، خیابان جمهوری، نرسیده به ظهیرالاسلام، کوچه مراغه، پلاک ۱۴</span><span><b>آدرس دفترمرکزی:</b> تهران، خیابان جمهوری، نرسیده به ظهیرالاسلام، کوچه مراغه ساختمون خلیج فارس واحد 302</span></div>}
           </div>
           <div className="ft-bot"><span>© ۱۴۰۵ چاپخانه {BRAND.name}. تمامی حقوق محفوظ است.</span><span>طراحی و چاپ افست اختصاصی</span></div>
         </footer>

@@ -1,7 +1,8 @@
 /* چاپ آتیه — متن‌های ثابت صفحه اصلی و صفحه درباره ما (این‌ها از پنل مدیریت تغییر نمی‌کنند) */
 const IMG = "/assets/img/";
 
-export const BRAND = { name: "چاپ آتیه", tag: "چاپ افست و تبلیغات", logo: "/assets/logo.png" };
+export const BRAND = { name: "چاپ آتیه", tag: "چاپ افست و تبلیغات", logo: "/assets/logo.webp" };
+export const VIRTUAL_CONTACT_NUMBER = "09101876181";
 export const HERO = {
   chip: "چاپ افست اختصاصی با دستگاه‌های هایدلبرگ",
   lines: [[["از"], ["ایده"], ["تا"], ["چاپ،"]], [["رنگ", true], ["دقیق", true], ["و"], ["تحویل"], ["به‌موقع"]]] as [string, boolean?][][],

@@ -11,6 +11,7 @@ import { clearDraft, getDraft, saveDraft, type Draft } from "@/lib/draft";
 import { num, fa, src, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
+import { VIRTUAL_CONTACT_NUMBER } from "@/lib/static";
 import { toast } from "@/lib/stores";
 import type { Product, RequestFull } from "@/lib/types";
 
@@ -64,7 +65,7 @@ function ProductView({ p }: { p: Product }) {
             : <div className="pd-price pd-price--none"><Icon n="info" /><span>قیمت این محصول پس از بررسی درخواست، توسط کارشناس اعلام می‌شود.</span></div>}
           <div className="cta-row">
             <button className="btn btn--teal" type="button" id="to-req" onClick={() => req.current?.scrollIntoView({ behavior: smooth() })}><Icon n="plus" />ثبت درخواست</button>
-            <a className="btn btn--line" href={tg(c.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />مشاوره در تلگرام</a>
+            <a className="btn btn--line" href={tg(VIRTUAL_CONTACT_NUMBER)} target="_blank" rel="noopener"><Icon n="telegram" />مشاوره در تلگرام</a>
           </div>
         </div>
       </section>

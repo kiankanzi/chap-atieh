@@ -3,7 +3,7 @@
    در <script id="atieh-data"> می‌گذارد) و اگر نبود از api/index.php?r=site خوانده می‌شود.
    درخواست‌ها و اعلان‌های کاربر (my) هنگام باز شدن هر صفحه پنل تازه می‌شوند. */
 "use client";
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { api, setAuthLost, setSignedIn, type Res } from "./api";
 import { toast } from "./stores";
@@ -20,6 +20,7 @@ interface Ctx {
   fresh: (maxAge: number) => void;
 }
 const SiteCtx = createContext<Ctx | null>(null);
+const useInitialLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
 export const useSite = () => useContext(SiteCtx)!;
 /** صفحه‌هایی که بدون ورود باز نمی‌شوند */
@@ -73,9 +74,9 @@ export function SiteProvider({ children }: { children: ReactNode }) {
     return r;
   }, []);
 
-  useEffect(() => {
+  useInitialLayoutEffect(() => {
     const j = injected();
-    if (j) apply(j); else reload();
+    if (j) apply(j); else void reload();
     const old = oldLink(location.hash);
     if (old) router.replace(old);
     // eslint-disable-next-line react-hooks/exhaustive-deps

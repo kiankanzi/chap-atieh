@@ -21,6 +21,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="fa" dir="rtl" suppressHydrationWarning>
       <head>
+        <link rel="preload" href="/assets/fonts/yekan-bakh/YekanBakh-Regular.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+        <link rel="preload" href="/assets/fonts/modam/ModamWeb-ExtraBold.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
         {/* پیش از نمایش صفحه: عنصرهای data-reveal تا رسیدن به دید پنهان می‌مانند */}
         <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
       </head>

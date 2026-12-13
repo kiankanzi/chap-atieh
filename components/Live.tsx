@@ -59,8 +59,8 @@ export function Live() {
       });
     };
 
-    const view = document.getElementById("view") || document.body;
-    scan(view);
+    const root = document.querySelector(".inner") || document.body;
+    scan(document.getElementById("view") || root);
 
     const mo = new MutationObserver((records) => {
       records.forEach((record) => {
@@ -70,7 +70,7 @@ export function Live() {
       });
     });
 
-    mo.observe(view, { childList: true, subtree: true });
+    mo.observe(root, { childList: true, subtree: true });
 
     return () => {
       mo.disconnect();

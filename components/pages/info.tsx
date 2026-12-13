@@ -8,7 +8,7 @@ import { Crumbs, Empty, ExpertCard, Failed, FaqList, Loading, PageHead, Paras, P
 import { fa, jdate, src, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
-import { HERO, STATS, STEPS } from "@/lib/static";
+import { HERO, STATS, STEPS, VIRTUAL_CONTACT_NUMBER } from "@/lib/static";
 import type { Article, Site } from "@/lib/types";
 
 const v = (o: Record<string, string | number>) => o as CSSProperties;
@@ -159,16 +159,21 @@ export function ContactPage() {
   if (!isSite(d)) return d;
   const c = d.settings.contact;
   const soc = ([["instagram", "اینستاگرام"], ["telegram", "تلگرام"], ["bale", "بله"], ["eitaa", "ایتا"]] as const).filter(([k]) => c[k]);
+  const virtualLinks: Record<string, string> = {
+    telegram: tg(VIRTUAL_CONTACT_NUMBER),
+    bale: "https://ble.ir/" + VIRTUAL_CONTACT_NUMBER,
+    eitaa: "https://eitaa.com/" + VIRTUAL_CONTACT_NUMBER,
+  };
   return (
     <>
       <PageHead crumbs={[home, ["تماس با ما"]]} title="تماس با چاپ آتیه" lead="برای استعلام قیمت، مشاوره یا هماهنگی بازدید از شوروم با ما در تماس باشید." />
       <section className="cgrid">
         <div className="ct ct--dark" data-reveal=""><span className="ib"><Icon n="phone" /></span><h2>تلفن</h2><p className="ct-big ltr">{c.phone}</p><a className="btn btn--sand" href={`tel:${c.tel}`}><Icon n="phone" />تماس تلفنی</a></div>
-        <div className="ct ct--teal" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="telegram" /></span><h2>تلگرام</h2><p className="ct-big ltr">+{fa(c.whatsapp)}</p><a className="btn btn--white" href={tg(c.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />پیام در تلگرام</a></div>
+        <div className="ct ct--teal" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="telegram" /></span><h2>تلگرام</h2><p className="ct-big ltr">{VIRTUAL_CONTACT_NUMBER}</p><a className="btn btn--white" href={tg(VIRTUAL_CONTACT_NUMBER)} target="_blank" rel="noopener"><Icon n="telegram" />پیام در تلگرام</a></div>
         <div className="ct tile" data-reveal="" style={v({ "--d": "160ms" })}><span className="ib"><Icon n="clock" /></span><h2>ساعات کاری</h2>{String(c.hours || "").split("\n").map((h, i) => <p key={i}>{h}</p>)}</div>
         <div className="ct tile ct--w2" data-reveal=""><span className="ib"><Icon n="pin" /></span><h2>دفتر مرکزی و شوروم</h2><p>{c.address}</p>{c.workshop && <><h2 style={{ marginTop: 14 }}>کارگاه چاپ</h2><p>{c.workshop}</p></>}</div>
         <div className="ct tile" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="mail" /></span><h2>ایمیل</h2><p className="ltr">{c.email}</p>
-          {soc.length > 0 && <><h2 style={{ marginTop: 14 }}>شبکه‌های اجتماعی</h2><div className="socs">{soc.map(([k, l]) => <a key={k} className={"soc soc--" + k} href={c[k]} target="_blank" rel="noopener" aria-label={l} title={l}><Icon n={k} /></a>)}</div></>}</div>
+          {soc.length > 0 && <><h2 style={{ marginTop: 14 }}>شبکه‌های اجتماعی</h2><div className="socs">{soc.map(([k, l]) => <a key={k} className={"soc soc--" + k} href={virtualLinks[k] || c[k]} target="_blank" rel="noopener" aria-label={l} title={l}><Icon n={k} /></a>)}</div></>}</div>
       </section>
       <Experts d={d} title="مشاوره مستقیم با کارشناس" />
     </>

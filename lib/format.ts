@@ -37,4 +37,7 @@ export const uid = (p: string) => p + Date.now().toString(36) + Math.random().to
 export const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
 /** پیوند گفت‌وگو در تلگرام با شماره تلفن (t.me/+98…)؛ شماره در تنظیمات با نام قدیمی whatsapp ذخیره شده است */
-export const tg = (num: string | number | undefined | null) => "https://t.me/+" + String(num || "").replace(/\D/g, "");
+export const tg = (num: string | number | undefined | null) => {
+  const digits = String(num || "").replace(/\D/g, "");
+  return "https://t.me/+" + (digits.startsWith("0") ? "98" + digits.slice(1) : digits);
+};

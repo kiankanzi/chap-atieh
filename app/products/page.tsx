@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ProductsPage } from "@/components/pages/products";
+import { ProductsPage, ProductsSkeleton } from "@/components/pages/products";
 
 export const metadata: Metadata = { title: "محصولات" };
-export default function Page() { return <Suspense><ProductsPage /></Suspense>; }
+export default function Page() { return <Suspense fallback={<ProductsSkeleton />}><ProductsPage /></Suspense>; }

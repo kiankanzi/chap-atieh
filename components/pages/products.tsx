@@ -8,12 +8,41 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Icon } from "@/components/Icon";
-import { Empty, Failed, Loading, PageHead, ProductCard } from "@/components/ui";
+import { Empty, Failed, PageHead, ProductCard } from "@/components/ui";
 import { useSite } from "@/lib/site";
 import { fa, src } from "@/lib/format";
 import type { FilterGroup, Product } from "@/lib/types";
 
 type Sel = Record<string, string[]>;
+
+const PRODUCTS_SKELETON_CARDS = Array.from({ length: 8 });
+const PRODUCT_CATEGORY_SKELETONS = Array.from({ length: 5 });
+
+export function ProductsSkeleton() {
+  return (
+    <>
+      <span className="sr-only" role="status">در حال دریافت محصولات…</span>
+      <PageHead crumbs={[["خانه", "/"], ["محصولات"]]} title="محصولات چاپی" lead="دسته دلخواه را انتخاب کنید یا از «فیلترها» دقیق‌تر جستجو کنید." />
+      <section className="cats products-skeleton__cats" aria-hidden="true">
+        {PRODUCT_CATEGORY_SKELETONS.map((_, i) => <div className="cat products-skeleton__cat" key={i}>
+          <span className="cat-img products-skeleton__category-image" />
+          <span className="cat-tx"><i className="products-skeleton__line products-skeleton__line--category" /><i className="products-skeleton__line products-skeleton__line--count" /></span>
+        </div>)}
+      </section>
+      <div className="plist-bar products-skeleton__bar" aria-hidden="true">
+        <span className="btn btn--line products-skeleton__filter" />
+        <span className="products-skeleton__line products-skeleton__count" />
+      </div>
+      <div className="grid products-skeleton__grid" aria-hidden="true">
+        {PRODUCTS_SKELETON_CARDS.map((_, i) => <article className="pc products-skeleton__card" key={i}>
+          <figure><span className="products-skeleton__image" /></figure>
+          <div className="pc-hd"><i className="products-skeleton__line products-skeleton__line--title" /><i className="products-skeleton__line products-skeleton__line--badge" /></div>
+          <p><i className="products-skeleton__line" /><i className="products-skeleton__line products-skeleton__line--short" /></p>
+        </article>)}
+      </div>
+    </>
+  );
+}
 
 export function ProductsPage() {
   const { site, error, reload } = useSite();
@@ -30,7 +59,7 @@ export function ProductsPage() {
     setSel(s);
   }, [site, pre]);
   const all = useMemo(() => (site ? site.products.filter((p) => p.active) : []), [site]);
-  if (!site) return error ? <Failed message={error} retry={reload} /> : <Loading />;
+  if (!site) return error ? <Failed message={error} retry={reload} /> : <ProductsSkeleton />;
 
   const cat = filters[0];
   const inOpt = (g: FilterGroup, o: { id: string }) => all.filter((p) => (p.filters[g.id] || []).includes(o.id));
@@ -72,7 +101,7 @@ export function ProductsPage() {
         <button className="textlink" type="button" id="flt-clear" hidden={!groups.length && !q} onClick={clearAll}><Icon n="x" />حذف همه فیلترها</button>
       </div>
       <div className="grid" id="pgrid">
-        {list.length ? list.map((p) => <ProductCard key={p.id} p={p} />) : <Empty title="محصولی با این مشخصات پیدا نشد" text="فیلترها را کمتر کنید یا نام دیگری را جستجو کنید." />}
+        {list.length ? list.map((p, i) => <ProductCard key={p.id} p={p} priority={i === 0} />) : <Empty title="محصولی با این مشخصات پیدا نشد" text="فیلترها را کمتر کنید یا نام دیگری را جستجو کنید." />}
       </div>
       <FilterPanel open={panel} filters={filters} cat={cat} pressed={pressed} toggle={toggle} count={(g, o) => inOpt(g, o).length}
         total={list.length} clear={clearAll} close={() => { setPanel(false); opener.current?.focus(); }} />

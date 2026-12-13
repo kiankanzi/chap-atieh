@@ -14,3 +14,9 @@ atieh.config.json
 # files written by the running site
 storage/
 uploads/
+
+# private backend configuration
+api/config.php
+
+# local Lighthouse test reports
+lighthouse-reports/
