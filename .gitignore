@@ -20,3 +20,6 @@ api/config.php
 
 # local Lighthouse test reports
 lighthouse-reports/
+
+# screenshots written by the test suites
+tests/.shots/

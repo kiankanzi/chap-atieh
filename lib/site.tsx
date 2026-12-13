@@ -57,18 +57,31 @@ export function SiteProvider({ children }: { children: ReactNode }) {
   const router = useRouter(), path = usePathname();
   const pathRef = useRef(path), loadedAt = useRef(0);
   pathRef.current = path;
+  /* reload و fresh باید ثابت بمانند: صفحه‌هایی که با باز شدن، محتوا را تازه می‌کنند (useEffect با fresh)
+     وگرنه با هر بار رسیدن داده دوباره درخواست می‌دادند و حلقه بی‌پایان می‌ساختند */
+  const siteRef = useRef(site);
+  siteRef.current = site;
+  const loading = useRef<Promise<Res> | null>(null);
 
   const setMe = useCallback((m: Me | null) => { setMeRaw(m); setSignedIn(!!m); if (!m) setMy(null); }, []);
   const apply = useCallback((j: { site: Site; meta: Meta; me: Me | null }) => {
     setUploadedImages(j.site.imgs);
     setSite(j.site); setMeta(j.meta); setMe(j.me); setReady(true); setError(""); loadedAt.current = Date.now();
   }, [setMe]);
-  const reload = useCallback(async () => {
-    const r = await api("site");
-    if (r.ok) apply(r as unknown as { site: Site; meta: Meta; me: Me | null });
-    else if (!site) setError(r.message || "کمی بعد دوباره تلاش کنید.");
-    return r;
-  }, [apply, site]);
+  const reload = useCallback((): Promise<Res> => {
+    /* هم‌زمان فقط یک درخواست؛ درخواست دوم همان پاسخ را می‌گیرد */
+    if (loading.current) return loading.current;
+    const p = (async () => {
+      try {
+        const r = await api("site");
+        if (r.ok) apply(r as unknown as { site: Site; meta: Meta; me: Me | null });
+        else if (!siteRef.current) setError(r.message || "کمی بعد دوباره تلاش کنید.");
+        return r;
+      } finally { loading.current = null; }
+    })();
+    loading.current = p;
+    return p;
+  }, [apply]);
   const loadMy = useCallback(async () => {
     const r = await api("my");
     if (r.ok) setMy({ requests: r.requests, notices: r.notices });

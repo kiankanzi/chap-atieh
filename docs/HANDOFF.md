@@ -149,6 +149,8 @@ Then open http://localhost:8000 while the PHP server is running; it serves the b
 | `lib/constants.ts`, `lib/types.ts`, `lib/static.ts` | Statuses and roles, data shapes, fixed texts (hero lines, the seven steps, the numbers strip). |
 | `styles/` | The CSS. |
 | `public/assets/` | Logo, photos, client logos, fonts, and the smaller versions of the photos (`name-400.webp`, `name-800.webp`) and icons, made automatically before every build (`scripts/images.mjs`). |
+| `tests/` | Automated test suites (server, content, browser, speed, admin) and how to run them locally: `tests/README.md`. |
+| `.claude/skills/chap-atieh/SKILL.md` | Short handover for AI agents and developers: rules, architecture, database, SMS, deployment, open items. |
 | `api/` | The PHP server (do not change); `api/page.php` serves pages; `api/seed.json` is the content a fresh server starts with. |
 | `scripts/package.mjs`, `tools/dev-router.php` | Packaging for the host; PHP's built-in server for development. |
 
