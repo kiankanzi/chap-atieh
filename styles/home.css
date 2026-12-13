@@ -1,12 +1,12 @@
-/* چاپ آتیه — صفحه اصلی */
-/* پهنای هر برگه در بادبزن قهرمان؛ با ارتفاع صفحه هم کوچک می‌شود تا برگه‌ها در همان نگاه اول دیده شوند */
+﻿/* Ú†Ø§Ù¾ Ø¢ØªÛŒÙ‡ â€” ØµÙØ­Ù‡ Ø§ØµÙ„ÛŒ */
+/* Ù¾Ù‡Ù†Ø§ÛŒ Ù‡Ø± Ø¨Ø±Ú¯Ù‡ Ø¯Ø± Ø¨Ø§Ø¯Ø¨Ø²Ù† Ù‚Ù‡Ø±Ù…Ø§Ù†Ø› Ø¨Ø§ Ø§Ø±ØªÙØ§Ø¹ ØµÙØ­Ù‡ Ù‡Ù… Ú©ÙˆÚ†Ú© Ù…ÛŒâ€ŒØ´ÙˆØ¯ ØªØ§ Ø¨Ø±Ú¯Ù‡â€ŒÙ‡Ø§ Ø¯Ø± Ù‡Ù…Ø§Ù† Ù†Ú¯Ø§Ù‡ Ø§ÙˆÙ„ Ø¯ÛŒØ¯Ù‡ Ø´ÙˆÙ†Ø¯ */
 :root{--cw:clamp(96px,min(13.5vw,20vh),210px)}
 
-/* ── قهرمان: کاشی مشکی، وسط‌چین، با عکس کم‌رنگ مجموعه در پس‌زمینه و لوگو در بریدگی بالا ── */
+/* â”€â”€ Ù‚Ù‡Ø±Ù…Ø§Ù†: Ú©Ø§Ø´ÛŒ Ù…Ø´Ú©ÛŒØŒ ÙˆØ³Ø·â€ŒÚ†ÛŒÙ†ØŒ Ø¨Ø§ Ø¹Ú©Ø³ Ú©Ù…â€ŒØ±Ù†Ú¯ Ù…Ø¬Ù…ÙˆØ¹Ù‡ Ø¯Ø± Ù¾Ø³â€ŒØ²Ù…ÛŒÙ†Ù‡ Ùˆ Ù„ÙˆÚ¯Ùˆ Ø¯Ø± Ø¨Ø±ÛŒØ¯Ú¯ÛŒ Ø¨Ø§Ù„Ø§ â”€â”€ */
 .hero{position:relative;z-index:1;margin-top:6px;border-radius:36px;color:var(--white);text-align:center;padding:0 clamp(16px,3vw,40px);overflow-x:clip;isolation:isolate}
 .hero-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;background:var(--ink)}
-.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;filter:grayscale(1) contrast(1.15);scale:1.14;transition:opacity 1.2s var(--ease-out),scale 2.2s var(--ease-out)}
-.go .hero-photo{opacity:.3;scale:1.02}
+.hero-bg>picture{position:absolute;inset:0;display:block}.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;filter:grayscale(1) contrast(1.15);scale:1.14;transition:opacity 1.2s var(--ease-out),scale 2.2s var(--ease-out)}
+.go .hero-bg>picture{position:absolute;inset:0;display:block}.hero-photo{opacity:.3;scale:1.02}
 .hero-shade{position:absolute;inset:0;background:
   radial-gradient(ellipse 62% 48% at 50% 34%,color-mix(in srgb,var(--ink) 78%,transparent),transparent 100%),
   linear-gradient(180deg,color-mix(in srgb,var(--ink) 70%,transparent),color-mix(in srgb,var(--ink) 18%,transparent) 55%,color-mix(in srgb,var(--ink) 82%,transparent))}
@@ -15,7 +15,7 @@
 .blob--b{width:34vw;height:34vw;background:var(--copper);opacity:.42;bottom:-10vw;inset-inline-end:-8vw;animation-delay:-7s}
 @keyframes drift{to{transform:translate(-5vw,4vw) scale(1.15)}}
 
-/* لوگو روی زبانه‌ای هم‌رنگ زمینه صفحه که از لبه بالای کاشی پایین آمده است */
+/* Ù„ÙˆÚ¯Ùˆ Ø±ÙˆÛŒ Ø²Ø¨Ø§Ù†Ù‡â€ŒØ§ÛŒ Ù‡Ù…â€ŒØ±Ù†Ú¯ Ø²Ù…ÛŒÙ†Ù‡ ØµÙØ­Ù‡ Ú©Ù‡ Ø§Ø² Ù„Ø¨Ù‡ Ø¨Ø§Ù„Ø§ÛŒ Ú©Ø§Ø´ÛŒ Ù¾Ø§ÛŒÛŒÙ† Ø¢Ù…Ø¯Ù‡ Ø§Ø³Øª */
 .hero-logo{--nr:22px;position:relative;display:block;width:fit-content;margin-inline:auto;background:var(--paper-2);border-radius:0 0 26px 26px;padding:6px clamp(18px,2.2vw,30px) 12px;translate:0 -110%;transition:translate .7s var(--ease-out) .1s}
 .go .hero-logo{translate:0 0}
 .hero-logo::before,.hero-logo::after{content:"";position:absolute;top:0;width:var(--nr);height:var(--nr)}
@@ -34,7 +34,7 @@
 .hero-fade{opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out);transition-delay:var(--d)}
 .go .hero-fade{opacity:1;transform:none}
 
-/* برگه‌ها ابتدا روی هم هستند و سپس مثل بادبزن باز می‌شوند */
+/* Ø¨Ø±Ú¯Ù‡â€ŒÙ‡Ø§ Ø§Ø¨ØªØ¯Ø§ Ø±ÙˆÛŒ Ù‡Ù… Ù‡Ø³ØªÙ†Ø¯ Ùˆ Ø³Ù¾Ø³ Ù…Ø«Ù„ Ø¨Ø§Ø¯Ø¨Ø²Ù† Ø¨Ø§Ø² Ù…ÛŒâ€ŒØ´ÙˆÙ†Ø¯ */
 .fan{--mx:0;--my:0;--sx:1;position:relative;height:calc(var(--cw)*1.5);margin-top:clamp(22px,3.6vh,38px);margin-bottom:calc(var(--cw)*-.5)}
 .fc{position:absolute;top:0;left:50%;width:var(--cw);margin-left:calc(var(--cw)/-2);background:var(--white);padding:calc(var(--cw)*.04);padding-bottom:calc(var(--cw)*.2);border-radius:calc(var(--cw)*.07);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);color:var(--ink);
   transform:translate(0,60%) rotate(calc(var(--r)*.15));opacity:0;
@@ -45,7 +45,7 @@
 .fc img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:calc(var(--cw)*.04)}
 .fc span{position:absolute;inset-inline:0;bottom:calc(var(--cw)*.04);font-family:var(--display);font-weight:700;font-size:max(.62rem,calc(var(--cw)*.075));line-height:1.7}
 
-/* ── آمار زیر قهرمان ── */
+/* â”€â”€ Ø¢Ù…Ø§Ø± Ø²ÛŒØ± Ù‚Ù‡Ø±Ù…Ø§Ù† â”€â”€ */
 .strip{padding-top:calc(var(--cw)*.5 + clamp(24px,3vw,40px))}
 .strip dl{display:grid;grid-template-columns:repeat(3,1fr)}
 .strip div{text-align:center;padding-inline:10px}
@@ -53,7 +53,7 @@
 .strip dd{font-family:var(--display);font-weight:900;font-size:clamp(1.7rem,4vw,3.4rem);color:var(--teal-deep);line-height:1.4}
 .strip dt{color:var(--muted);font-size:.92rem;line-height:1.6}
 
-/* ── محصولات ── */
+/* â”€â”€ Ù…Ø­ØµÙˆÙ„Ø§Øª â”€â”€ */
 .sec-tools{margin-bottom:18px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:var(--gap)}
 .pc{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:10px 10px 18px;display:flex;flex-direction:column;animation:pop .5s var(--ease-out) both;transition:translate .4s var(--ease),box-shadow .4s var(--ease)}
@@ -82,7 +82,7 @@
 .empty{grid-column:1/-1;text-align:center;padding:48px 20px;color:var(--muted);background:var(--white);border-radius:var(--r);border:1px dashed var(--line-2)}
 .empty b{display:block;color:var(--ink);font-size:1.1rem}
 
-/* ── مراحل ── */
+/* â”€â”€ Ù…Ø±Ø§Ø­Ù„ â”€â”€ */
 .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}
 .st{background:var(--white);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px 26px;transition:background-color .4s,color .4s,translate .4s var(--ease)}
 .st .disp{font-size:3.2rem;font-weight:900;line-height:1.1;color:var(--copper);transition:color .4s}
@@ -93,13 +93,13 @@
 .st-cta{background:var(--copper-soft);border-color:var(--copper-soft);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .st-cta h3{font-family:var(--display);font-weight:var(--dw);font-size:1.5rem;margin:0}
 .st-cta:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
-/* گام‌های کار در یک ردیف فشرده (صفحه اصلی)؛ توضیح هر گام با نگه‌داشتن نشانگر */
+/* Ú¯Ø§Ù…â€ŒÙ‡Ø§ÛŒ Ú©Ø§Ø± Ø¯Ø± ÛŒÚ© Ø±Ø¯ÛŒÙ ÙØ´Ø±Ø¯Ù‡ (ØµÙØ­Ù‡ Ø§ØµÙ„ÛŒ)Ø› ØªÙˆØ¶ÛŒØ­ Ù‡Ø± Ú¯Ø§Ù… Ø¨Ø§ Ù†Ú¯Ù‡â€ŒØ¯Ø§Ø´ØªÙ† Ù†Ø´Ø§Ù†Ú¯Ø± */
 .steps-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;counter-reset:none}
 .steps-row::-webkit-scrollbar{display:none}
 .steps-row li{flex:1 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--white);border:1px solid var(--line);font-weight:700;font-size:.9rem;white-space:nowrap}
 .steps-row .disp{color:var(--copper);font-size:1.25rem;line-height:1}
 
-/* ── نمونه کارها ── */
+/* â”€â”€ Ù†Ù…ÙˆÙ†Ù‡ Ú©Ø§Ø±Ù‡Ø§ â”€â”€ */
 .mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,15vw,210px);grid-auto-flow:dense;gap:var(--gap)}
 .mz{display:block;position:relative;border-radius:var(--r);overflow:hidden;background:var(--white)}
 .mz img{width:100%;height:100%;object-fit:cover;transition:scale 1s var(--ease-out)}
@@ -116,7 +116,7 @@
 .mz-more:hover b{color:var(--ink)}
 .mz-more:hover b .ic{transform:translateX(-6px)}
 
-/* ── مشتریان ── */
+/* â”€â”€ Ù…Ø´ØªØ±ÛŒØ§Ù† â”€â”€ */
 .clients{display:flex;align-items:center;gap:20px;padding:20px 26px;overflow:hidden}
 .clients h2{font-family:var(--font);font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap;flex:none}
 .clients .marquee{flex:1;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
@@ -124,9 +124,9 @@
 .cl img{height:calc(46px*var(--h,1));width:auto;max-width:none;transition:scale .4s var(--ease)}
 .cl:hover img{scale:1.1}
 
-/* ── مقاله‌ها و پرسش‌ها: دو کاشی سبک ── */
+/* â”€â”€ Ù…Ù‚Ø§Ù„Ù‡â€ŒÙ‡Ø§ Ùˆ Ù¾Ø±Ø³Ø´â€ŒÙ‡Ø§: Ø¯Ùˆ Ú©Ø§Ø´ÛŒ Ø³Ø¨Ú© â”€â”€ */
 
-/* ── تماس ── */
+/* â”€â”€ ØªÙ…Ø§Ø³ â”€â”€ */
 .contact{background:var(--ink);color:var(--white);border-radius:var(--r);padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center;position:relative;overflow:hidden;isolation:isolate}
 .contact::before{content:"";position:absolute;inset-inline-start:-110px;top:-215px;opacity:.75;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,var(--teal) 2.2px,transparent 2.8px) 0 0/18px 18px;z-index:-1;mask-image:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%)}
 .contact h2{font-size:clamp(1.8rem,3.2vw,2.8rem)}
@@ -169,3 +169,4 @@
   .st h3{margin-top:0}
   .st-cta{display:flex}
 }
+

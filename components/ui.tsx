@@ -1,4 +1,4 @@
-/* چاپ آتیه — تکه‌های مشترک صفحه‌ها: سرصفحه، حالت خالی، برچسب وضعیت، کارت محصول، پرسش و پاسخ … */
+﻿/* Ú†Ø§Ù¾ Ø¢ØªÛŒÙ‡ â€” ØªÚ©Ù‡â€ŒÙ‡Ø§ÛŒ Ù…Ø´ØªØ±Ú© ØµÙØ­Ù‡â€ŒÙ‡Ø§: Ø³Ø±ØµÙØ­Ù‡ØŒ Ø­Ø§Ù„Øª Ø®Ø§Ù„ÛŒØŒ Ø¨Ø±Ú†Ø³Ø¨ ÙˆØ¶Ø¹ÛŒØªØŒ Ú©Ø§Ø±Øª Ù…Ø­ØµÙˆÙ„ØŒ Ù¾Ø±Ø³Ø´ Ùˆ Ù¾Ø§Ø³Ø® â€¦ */
 "use client";
 import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
@@ -11,7 +11,7 @@ import type { Stat } from "@/lib/static";
 export type Crumb = [string, string?];
 export function Crumbs({ items, page }: { items: Crumb[]; page?: boolean }) {
   return (
-    <nav className={"crumbs" + (page ? " crumbs--page" : "")} aria-label="مسیر">
+    <nav className={"crumbs" + (page ? " crumbs--page" : "")} aria-label="Ù…Ø³ÛŒØ±">
       {items.map(([l, h], i) => (h ? <Fragment key={i}><Link href={h}>{l}</Link><i>/</i></Fragment> : <span key={i}>{l}</span>))}
     </nav>
   );
@@ -30,37 +30,37 @@ export function Empty({ title, text, children }: { title: string; text?: string;
   return <div className="empty"><b>{title}</b>{text}{children && <div style={{ marginTop: 14 }}>{children}</div>}</div>;
 }
 
-/** صفحه در حال دریافت داده */
-export const Loading = () => <p className="wait" role="status">در حال دریافت…</p>;
-/** خطای دریافت داده با دکمه تلاش دوباره */
+/** ØµÙØ­Ù‡ Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØª Ø¯Ø§Ø¯Ù‡ */
+export const Loading = () => <p className="wait" role="status">Ø¯Ø± Ø­Ø§Ù„ Ø¯Ø±ÛŒØ§ÙØªâ€¦</p>;
+/** Ø®Ø·Ø§ÛŒ Ø¯Ø±ÛŒØ§ÙØª Ø¯Ø§Ø¯Ù‡ Ø¨Ø§ Ø¯Ú©Ù…Ù‡ ØªÙ„Ø§Ø´ Ø¯ÙˆØ¨Ø§Ø±Ù‡ */
 export function Failed({ message, retry }: { message?: string; retry: () => void }) {
   return (
-    <PageHead title="اطلاعات این صفحه دریافت نشد" lead={message || "کمی بعد دوباره تلاش کنید."} crumbs={[["خانه", "/"], ["خطا"]]}
-      side={<button className="btn btn--sand" type="button" onClick={retry}><Icon n="refresh" />تلاش دوباره</button>} />
+    <PageHead title="Ø§Ø·Ù„Ø§Ø¹Ø§Øª Ø§ÛŒÙ† ØµÙØ­Ù‡ Ø¯Ø±ÛŒØ§ÙØª Ù†Ø´Ø¯" lead={message || "Ú©Ù…ÛŒ Ø¨Ø¹Ø¯ Ø¯ÙˆØ¨Ø§Ø±Ù‡ ØªÙ„Ø§Ø´ Ú©Ù†ÛŒØ¯."} crumbs={[["Ø®Ø§Ù†Ù‡", "/"], ["Ø®Ø·Ø§"]]}
+      side={<button className="btn btn--sand" type="button" onClick={retry}><Icon n="refresh" />ØªÙ„Ø§Ø´ Ø¯ÙˆØ¨Ø§Ø±Ù‡</button>} />
   );
 }
 
 export const Badge = ({ st }: { st: string }) => <span className={`badge badge--${st}`}>{statusLabel(st)}</span>;
 
-/** تصویر محصول؛ اگر عکسی نداشته باشد کاشی رنگی با نام محصول */
+/** ØªØµÙˆÛŒØ± Ù…Ø­ØµÙˆÙ„Ø› Ø§Ú¯Ø± Ø¹Ú©Ø³ÛŒ Ù†Ø¯Ø§Ø´ØªÙ‡ Ø¨Ø§Ø´Ø¯ Ú©Ø§Ø´ÛŒ Ø±Ù†Ú¯ÛŒ Ø¨Ø§ Ù†Ø§Ù… Ù…Ø­ØµÙˆÙ„ */
 export function Pimg({ p, i = 0, lazy = true }: { p: Product; i?: number; lazy?: boolean }) {
   return p.images[i]
-    ? <img src={src(p.images[i])} alt={"نمونه چاپ " + p.name} loading={lazy ? "lazy" : undefined} />
+    ? <img src={src(p.images[i])} alt={"Ù†Ù…ÙˆÙ†Ù‡ Ú†Ø§Ù¾ " + p.name} loading={lazy ? "lazy" : undefined} decoding="async" />
     : <span className="noimg"><b className="disp">{p.name}</b></span>;
 }
 export function priceText(p: Product): string {
   const pr = p.price || ({} as Product["price"]);
   if (pr.mode === "fixed" && pr.from) return money(pr.from);
-  if (pr.mode === "range" && pr.from && pr.to) return `از ${num(pr.from)} تا ${money(pr.to)}`;
-  if (pr.mode === "range" && pr.from) return `از ${money(pr.from)}`;
+  if (pr.mode === "range" && pr.from && pr.to) return `Ø§Ø² ${num(pr.from)} ØªØ§ ${money(pr.to)}`;
+  if (pr.mode === "range" && pr.from) return `Ø§Ø² ${money(pr.from)}`;
   return "";
 }
 export function ProductCard({ p, cat, hidden }: { p: Product; cat?: string; hidden?: boolean }) {
   const price = priceText(p);
   return (
     <Link className="pc" href={`/product/${encodeURIComponent(p.id)}`} data-cat={cat} hidden={hidden}>
-      <figure><Pimg p={p} /><span className="pc-go" aria-hidden="true">مشاهده و ثبت درخواست<Icon n="go" /></span></figure>
-      <div className="pc-hd"><h3>{p.name}</h3><span className="pc-min">از {num(p.min)} عدد</span></div>
+      <figure><Pimg p={p} /><span className="pc-go" aria-hidden="true">Ù…Ø´Ø§Ù‡Ø¯Ù‡ Ùˆ Ø«Ø¨Øª Ø¯Ø±Ø®ÙˆØ§Ø³Øª<Icon n="go" /></span></figure>
+      <div className="pc-hd"><h3>{p.name}</h3><span className="pc-min">Ø§Ø² {num(p.min)} Ø¹Ø¯Ø¯</span></div>
       <p>{p.summary}</p>{price && <span className="pc-price">{price}</span>}
     </Link>
   );
@@ -69,11 +69,11 @@ export function ProductCard({ p, cat, hidden }: { p: Product; cat?: string; hidd
 export function ExpertCard({ e }: { e: Expert }) {
   return (
     <div className="exp tile" data-reveal="scale">
-      <span className="avatar">{(e.name || "؟").trim()[0]}</span>
+      <span className="avatar">{(e.name || "ØŸ").trim()[0]}</span>
       <div><h3>{e.name}</h3><b>{e.role}</b><p>{e.scope}</p></div>
       <div className="exp-act">
-        <a className="btn btn--line" href={`tel:${e.phone}`}><Icon n="phone" />تماس</a>
-        <a className="btn btn--teal" href={tg(e.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />تلگرام</a>
+        <a className="btn btn--line" href={`tel:${e.phone}`}><Icon n="phone" />ØªÙ…Ø§Ø³</a>
+        <a className="btn btn--teal" href={tg(e.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />ØªÙ„Ú¯Ø±Ø§Ù…</a>
       </div>
     </div>
   );
@@ -99,12 +99,12 @@ export function StatValue({ s }: { s: Stat }) {
   return <span data-count={s.n} data-pre={s.pre} data-suf={s.suf}>{s.pre}{fa(s.n)}{s.suf}</span>;
 }
 
-/** متن چندبندی: هر خط یک بند */
+/** Ù…ØªÙ† Ú†Ù†Ø¯Ø¨Ù†Ø¯ÛŒ: Ù‡Ø± Ø®Ø· ÛŒÚ© Ø¨Ù†Ø¯ */
 export const Paras = ({ text }: { text: string }) => <>{String(text || "").split(/\n+/).filter(Boolean).map((p, i) => <p key={i}>{p}</p>)}</>;
-/** متن با شکست خط */
+/** Ù…ØªÙ† Ø¨Ø§ Ø´Ú©Ø³Øª Ø®Ø· */
 export const Lines = ({ text }: { text: string }) => <>{String(text || "").split("\n").map((l, i, a) => <span key={i}>{l}{i < a.length - 1 && <br />}</span>)}</>;
 
-/** متن مقاله: «## » تیتر، «- » فهرست، بقیه خط‌ها بند */
+/** Ù…ØªÙ† Ù…Ù‚Ø§Ù„Ù‡: Â«## Â» ØªÛŒØªØ±ØŒ Â«- Â» ÙÙ‡Ø±Ø³ØªØŒ Ø¨Ù‚ÛŒÙ‡ Ø®Ø·â€ŒÙ‡Ø§ Ø¨Ù†Ø¯ */
 export function Prose({ body }: { body: string }) {
   const out: ReactNode[] = [];
   let list: string[] | null = null;
@@ -118,3 +118,4 @@ export function Prose({ body }: { body: string }) {
   flush();
   return <>{out}</>;
 }
+

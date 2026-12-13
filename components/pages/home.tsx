@@ -47,7 +47,7 @@ export function HomePage() {
   return (
     <>
       <section className="hero" id="hero" ref={hero}>
-        <div className="hero-bg" aria-hidden="true"><img className="hero-photo" src={HERO.photo} alt="" /><span className="hero-shade" /><span className="blob blob--a" /><span className="blob blob--b" /></div>
+        <div className="hero-bg" aria-hidden="true"><picture><source type="image/webp" srcSet="/assets/img/hero-press-640.webp 640w, /assets/img/hero-press-960.webp 960w, /assets/img/hero-press-1440.webp 1440w" sizes="(max-width: 760px) 100vw, 90vw" /><img className="hero-photo" src={HERO.photo} alt="" fetchPriority="high" decoding="async" width="1312" height="816" /></picture><span className="hero-shade" /><span className="blob blob--a" /><span className="blob blob--b" /></div>
         <div className="hero-logo"><img src={BRAND.logo} alt={`${BRAND.name}، ${BRAND.tag}`} /></div>
         <h1>{HERO.lines.map((line, li) => (
           <Fragment key={li}>{li > 0 && <br />}{line.map(([w, hi], i) => <Fragment key={i}>{i > 0 && " "}<span className={"w" + (hi ? " w--hi" : "")}><span style={v({ "--i": wi++ })}>{w}</span></span></Fragment>)}</Fragment>
