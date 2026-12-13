@@ -5,7 +5,7 @@ import { useEffect, useState, type CSSProperties, type ReactElement } from "reac
 import { Icon } from "@/components/Icon";
 import { modal } from "@/components/Overlays";
 import { Crumbs, Empty, ExpertCard, Failed, FaqList, Loading, PageHead, Paras, Prose, StatValue } from "@/components/ui";
-import { fa, jdate, src } from "@/lib/format";
+import { fa, jdate, src, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
 import { HERO, STATS, STEPS } from "@/lib/static";
@@ -41,7 +41,6 @@ export function SamplesPage() {
             <img src={src(s.img)} alt={s.title} loading="lazy" /><span><b>{s.title}</b><small>{s.tag}</small></span></button>
         )) : <Empty title="هنوز نمونه کاری ثبت نشده است" />}
       </div>
-      <section className="sec cta-band" data-reveal=""><div><h2>کار شما نمونه بعدی باشد</h2><p>محصول دلخواه را انتخاب و درخواست چاپ ثبت کنید.</p></div><Link className="btn btn--sand" href="/products">مشاهده محصولات<Icon n="go" cls="ic--go" /></Link></section>
     </>
   );
 }
@@ -94,7 +93,6 @@ export function ArticlePage() {
         <p className="art-lead">{a.excerpt}</p>
         <div className="prose"><Prose body={a.body} /></div>
       </article>
-      <section className="sec cta-band" data-reveal=""><div><h2>آماده سفارش هستید؟</h2><p>محصول را انتخاب کنید و درخواست چاپ ثبت کنید؛ مشاوره رایگان است.</p></div><Link className="btn btn--sand" href="/products">مشاهده محصولات<Icon n="go" cls="ic--go" /></Link></section>
       {more.length > 0 && <section className="sec"><div className="sec-hd"><div><h2>مقاله‌های دیگر</h2></div><Link className="textlink" href="/articles">همه مقاله‌ها<Icon n="go" /></Link></div>
         <div className="agrid">{more.map((x, i) => <ArtCard key={x.id} a={x} i={i} />)}</div></section>}
     </>
@@ -166,14 +164,13 @@ export function ContactPage() {
       <PageHead crumbs={[home, ["تماس با ما"]]} title="تماس با چاپ آتیه" lead="برای استعلام قیمت، مشاوره یا هماهنگی بازدید از شوروم با ما در تماس باشید." />
       <section className="cgrid">
         <div className="ct ct--dark" data-reveal=""><span className="ib"><Icon n="phone" /></span><h2>تلفن</h2><p className="ct-big ltr">{c.phone}</p><a className="btn btn--sand" href={`tel:${c.tel}`}><Icon n="phone" />تماس تلفنی</a></div>
-        <div className="ct ct--teal" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="chat" /></span><h2>واتساپ</h2><p className="ct-big ltr">+{fa(c.whatsapp)}</p><a className="btn btn--white" href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener"><Icon n="chat" />پیام در واتساپ</a></div>
+        <div className="ct ct--teal" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="telegram" /></span><h2>تلگرام</h2><p className="ct-big ltr">+{fa(c.whatsapp)}</p><a className="btn btn--white" href={tg(c.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />پیام در تلگرام</a></div>
         <div className="ct tile" data-reveal="" style={v({ "--d": "160ms" })}><span className="ib"><Icon n="clock" /></span><h2>ساعات کاری</h2>{String(c.hours || "").split("\n").map((h, i) => <p key={i}>{h}</p>)}</div>
         <div className="ct tile ct--w2" data-reveal=""><span className="ib"><Icon n="pin" /></span><h2>دفتر مرکزی و شوروم</h2><p>{c.address}</p>{c.workshop && <><h2 style={{ marginTop: 14 }}>کارگاه چاپ</h2><p>{c.workshop}</p></>}</div>
         <div className="ct tile" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="mail" /></span><h2>ایمیل</h2><p className="ltr">{c.email}</p>
-          {soc.length > 0 && <><h2 style={{ marginTop: 14 }}>شبکه‌های اجتماعی</h2><div className="socs">{soc.map(([k, l]) => <a key={k} className="chipbtn" href={c[k]} target="_blank" rel="noopener">{l}</a>)}</div></>}</div>
+          {soc.length > 0 && <><h2 style={{ marginTop: 14 }}>شبکه‌های اجتماعی</h2><div className="socs">{soc.map(([k, l]) => <a key={k} className={"soc soc--" + k} href={c[k]} target="_blank" rel="noopener" aria-label={l} title={l}><Icon n={k} /></a>)}</div></>}</div>
       </section>
       <Experts d={d} title="مشاوره مستقیم با کارشناس" />
-      <section className="sec cta-band" data-reveal=""><div><h2>می‌خواهید همین حالا سفارش دهید؟</h2><p>محصول را انتخاب کنید، فرم را پر کنید و درخواست خود را ثبت کنید.</p></div><Link className="btn btn--sand" href="/products">ثبت درخواست چاپ<Icon n="go" cls="ic--go" /></Link></section>
     </>
   );
 }

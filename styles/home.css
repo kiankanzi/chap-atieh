@@ -5,7 +5,7 @@
 /* ── قهرمان: کاشی مشکی، وسط‌چین، با عکس کم‌رنگ مجموعه در پس‌زمینه و لوگو در بریدگی بالا ── */
 .hero{position:relative;z-index:1;margin-top:6px;border-radius:36px;color:var(--white);text-align:center;padding:0 clamp(16px,3vw,40px);overflow-x:clip;isolation:isolate}
 .hero-bg{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;background:var(--ink)}
-.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;filter:grayscale(1) contrast(1.15);scale:1.14;transition:opacity 1.8s var(--ease-out),scale 3.2s var(--ease-out)}
+.hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;opacity:0;filter:grayscale(1) contrast(1.15);scale:1.14;transition:opacity 1.2s var(--ease-out),scale 2.2s var(--ease-out)}
 .go .hero-photo{opacity:.3;scale:1.02}
 .hero-shade{position:absolute;inset:0;background:
   radial-gradient(ellipse 62% 48% at 50% 34%,color-mix(in srgb,var(--ink) 78%,transparent),transparent 100%),
@@ -16,7 +16,7 @@
 @keyframes drift{to{transform:translate(-5vw,4vw) scale(1.15)}}
 
 /* لوگو روی زبانه‌ای هم‌رنگ زمینه صفحه که از لبه بالای کاشی پایین آمده است */
-.hero-logo{--nr:22px;position:relative;display:block;width:fit-content;margin-inline:auto;background:var(--paper-2);border-radius:0 0 26px 26px;padding:6px clamp(18px,2.2vw,30px) 12px;translate:0 -110%;transition:translate 1s var(--ease-out) .15s}
+.hero-logo{--nr:22px;position:relative;display:block;width:fit-content;margin-inline:auto;background:var(--paper-2);border-radius:0 0 26px 26px;padding:6px clamp(18px,2.2vw,30px) 12px;translate:0 -110%;transition:translate .7s var(--ease-out) .1s}
 .go .hero-logo{translate:0 0}
 .hero-logo::before,.hero-logo::after{content:"";position:absolute;top:0;width:var(--nr);height:var(--nr)}
 .hero-logo::before{right:100%;background:radial-gradient(circle at 0 100%,transparent calc(var(--nr) - .5px),var(--paper-2) var(--nr))}
@@ -25,20 +25,20 @@
 
 .hero h1{font-size:clamp(1.75rem,min(5vw,7.8vh),4.4rem);font-weight:900;line-height:1.4;margin:.4em auto .2em}
 .w{display:inline-block;overflow:hidden;vertical-align:top;padding:.06em .04em}
-.w>span{display:inline-block;transform:translateY(115%) rotate(6deg);transform-origin:right bottom;transition:transform 1s var(--ease-out);transition-delay:calc(350ms + var(--i)*70ms)}
+.w>span{display:inline-block;transform:translateY(115%) rotate(6deg);transform-origin:right bottom;transition:transform .7s var(--ease-out);transition-delay:calc(200ms + var(--i)*50ms)}
 .go .w>span{transform:none}
 .w--hi{color:var(--teal)}
 .hero-lead{color:color-mix(in srgb,var(--white) 82%,transparent);font-size:1.06rem;max-width:80ch;margin-inline:auto}
 .cta-row{display:flex;gap:10px;flex-wrap:wrap}
 .hero .cta-row{justify-content:center;margin-top:clamp(14px,2.4vh,22px)}
-.hero-fade{opacity:0;transform:translateY(16px);transition:opacity .9s var(--ease-out),transform .9s var(--ease-out);transition-delay:var(--d)}
+.hero-fade{opacity:0;transform:translateY(10px);transition:opacity .6s var(--ease-out),transform .6s var(--ease-out);transition-delay:var(--d)}
 .go .hero-fade{opacity:1;transform:none}
 
 /* برگه‌ها ابتدا روی هم هستند و سپس مثل بادبزن باز می‌شوند */
 .fan{--mx:0;--my:0;--sx:1;position:relative;height:calc(var(--cw)*1.5);margin-top:clamp(22px,3.6vh,38px);margin-bottom:calc(var(--cw)*-.5)}
 .fc{position:absolute;top:0;left:50%;width:var(--cw);margin-left:calc(var(--cw)/-2);background:var(--white);padding:calc(var(--cw)*.04);padding-bottom:calc(var(--cw)*.2);border-radius:calc(var(--cw)*.07);box-shadow:0 30px 60px -20px rgba(0,0,0,.6);color:var(--ink);
   transform:translate(0,60%) rotate(calc(var(--r)*.15));opacity:0;
-  transition:transform 1.3s var(--ease-out),opacity .6s;transition-delay:calc(700ms + var(--i)*80ms)}
+  transition:transform .9s var(--ease-out),opacity .45s;transition-delay:calc(450ms + var(--i)*60ms)}
 .go .fc{opacity:1;transform:translate(calc(var(--x)*var(--cw)*var(--sx) + var(--mx)*var(--k)*1px),calc(var(--y)*var(--cw) + var(--my)*var(--k)*1px)) rotate(var(--r))}
 .fan.live .fc{transition:transform .5s var(--ease-out);transition-delay:0ms}
 .fan.live .fc:hover{transform:translate(calc(var(--x)*var(--cw)*var(--sx)),calc(var(--y)*var(--cw) - 9%)) rotate(calc(var(--r)*.4)) scale(1.05);z-index:9}
@@ -46,12 +46,11 @@
 .fc span{position:absolute;inset-inline:0;bottom:calc(var(--cw)*.04);font-family:var(--display);font-weight:700;font-size:max(.62rem,calc(var(--cw)*.075));line-height:1.7}
 
 /* ── آمار زیر قهرمان ── */
-.strip{padding-top:calc(var(--cw)*.5 + clamp(36px,5vw,64px))}
+.strip{padding-top:calc(var(--cw)*.5 + clamp(24px,3vw,40px))}
 .strip dl{display:grid;grid-template-columns:repeat(3,1fr)}
 .strip div{text-align:center;padding-inline:10px}
 .strip div+div{border-inline-start:1px solid var(--line-2)}
 .strip dd{font-family:var(--display);font-weight:900;font-size:clamp(1.7rem,4vw,3.4rem);color:var(--teal-deep);line-height:1.4}
-.strip div:nth-child(2) dd{color:var(--copper-deep)}
 .strip dt{color:var(--muted);font-size:.92rem;line-height:1.6}
 
 /* ── محصولات ── */
@@ -94,6 +93,11 @@
 .st-cta{background:var(--copper-soft);border-color:var(--copper-soft);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .st-cta h3{font-family:var(--display);font-weight:var(--dw);font-size:1.5rem;margin:0}
 .st-cta:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
+/* گام‌های کار در یک ردیف فشرده (صفحه اصلی)؛ توضیح هر گام با نگه‌داشتن نشانگر */
+.steps-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;counter-reset:none}
+.steps-row::-webkit-scrollbar{display:none}
+.steps-row li{flex:1 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--white);border:1px solid var(--line);font-weight:700;font-size:.9rem;white-space:nowrap}
+.steps-row .disp{color:var(--copper);font-size:1.25rem;line-height:1}
 
 /* ── نمونه کارها ── */
 .mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,15vw,210px);grid-auto-flow:dense;gap:var(--gap)}
@@ -121,20 +125,9 @@
 .cl:hover img{scale:1.1}
 
 /* ── مقاله‌ها و پرسش‌ها: دو کاشی سبک ── */
-.lite{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap);align-items:start}
-.lite-tile{border:1px solid var(--line-2);border-radius:var(--r);padding:clamp(18px,2.4vw,30px)}
-.lite-hd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:6px}
-.lite-hd h2{font-size:1.5rem}
-.al{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;padding-block:14px;transition:padding .3s var(--ease)}
-.al+.al{border-top:1px solid var(--line)}
-.al b{font-weight:700;line-height:1.7;transition:color .25s}
-.al small{grid-column:1;color:var(--muted);font-size:.8rem}
-.al .ic{grid-row:1/3;grid-column:2;color:var(--muted);transition:transform .3s var(--ease),color .25s}
-.al:hover b{color:var(--teal-deep)}
-.al:hover .ic{transform:translateX(-6px);color:var(--teal-deep)}
 
 /* ── تماس ── */
-.contact{background:var(--ink);color:var(--white);border-radius:var(--r);padding:clamp(24px,4vw,56px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center;position:relative;overflow:hidden;isolation:isolate}
+.contact{background:var(--ink);color:var(--white);border-radius:var(--r);padding:clamp(20px,3vw,40px);display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(24px,4vw,64px);align-items:center;position:relative;overflow:hidden;isolation:isolate}
 .contact::before{content:"";position:absolute;inset-inline-start:-110px;top:-215px;opacity:.75;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,var(--teal) 2.2px,transparent 2.8px) 0 0/18px 18px;z-index:-1;mask-image:radial-gradient(circle,#000 30%,transparent 70%);-webkit-mask-image:radial-gradient(circle,#000 30%,transparent 70%)}
 .contact h2{font-size:clamp(1.8rem,3.2vw,2.8rem)}
 .contact>div>p{color:color-mix(in srgb,var(--white) 76%,transparent);margin-block:.4rem 1.4rem;max-width:42ch}
@@ -143,10 +136,11 @@
 .info .ib{width:44px;height:44px;border-radius:14px;background:color-mix(in srgb,var(--white) 10%,transparent);display:grid;place-items:center;color:var(--teal)}
 .info b{display:block;font-size:.8rem;color:var(--sand);font-weight:600}
 .info span{display:block;line-height:1.8;font-size:.96rem}
+.info span.ltr{text-align:right}
 
 @media (max-width:1180px){
   .steps{grid-template-columns:repeat(2,1fr)}
-  .lite,.contact{grid-template-columns:1fr}
+  .contact{grid-template-columns:1fr}
 }
 @media (max-width:760px){
   .hero{border-radius:28px}

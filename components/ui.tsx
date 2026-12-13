@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { Fragment, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
-import { fa, money, num, src } from "@/lib/format";
+import { fa, money, num, src, tg } from "@/lib/format";
 import { statusLabel } from "@/lib/constants";
 import type { Expert, Faq, Product } from "@/lib/types";
 import type { Stat } from "@/lib/static";
@@ -73,7 +73,7 @@ export function ExpertCard({ e }: { e: Expert }) {
       <div><h3>{e.name}</h3><b>{e.role}</b><p>{e.scope}</p></div>
       <div className="exp-act">
         <a className="btn btn--line" href={`tel:${e.phone}`}><Icon n="phone" />تماس</a>
-        <a className="btn btn--teal" href={`https://wa.me/${e.whatsapp}`} target="_blank" rel="noopener"><Icon n="chat" />واتساپ</a>
+        <a className="btn btn--teal" href={tg(e.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />تلگرام</a>
       </div>
     </div>
   );

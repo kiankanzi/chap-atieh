@@ -15,8 +15,8 @@ import type { Me } from "@/lib/types";
 export const profileFields: FieldDef[] = [
   { id: "first", type: "text", label: "نام", required: true, half: true },
   { id: "last", type: "text", label: "نام خانوادگی", required: true, half: true },
-  { id: "gender", type: "radio", label: "جنسیت", required: true, options: ["زن", "مرد", "ترجیح می‌دهم نگویم"] },
-  { id: "dob", type: "date", label: "تاریخ تولد", required: true, past: true },
+  { id: "gender", type: "radio", label: "جنسیت", options: ["زن", "مرد", "ترجیح می‌دهم نگویم"] },
+  { id: "dob", type: "date", label: "تاریخ تولد", past: true },
   { id: "email", type: "email", label: "ایمیل", half: true, placeholder: "name@example.com" },
   { id: "company", type: "text", label: "نام شرکت یا کسب‌وکار", half: true },
   { id: "city", type: "text", label: "شهر", half: true },
@@ -133,10 +133,10 @@ export function LoginPage() {
         </>}
         {step === "profile" && <>
           <span className="auth-step">تکمیل حساب</span><h1>مشخصات خود را کامل کنید</h1>
-          <p className="lead">این اطلاعات برای ثبت و پیگیری درخواست‌ها لازم است. موارد ستاره‌دار الزامی هستند.</p>
+          <p className="lead">برای ثبت و پیگیری درخواست‌ها فقط نام و نام خانوادگی لازم است؛ بقیه موارد اختیاری‌اند.</p>
           <form id="f-prof" noValidate onSubmit={onSubmit} ref={prof.ref}>
             <Fields fields={profileFields} form={prof} ns="pf" />
-            <button className="btn btn--teal btn--lg" type="submit" disabled={pending}>ذخیره و ادامه<Icon n="go" cls="ic--go" /></button>
+            <div className="stick"><button className="btn btn--teal btn--lg" type="submit" disabled={pending}>ذخیره و ادامه<Icon n="go" cls="ic--go" /></button></div>
           </form>
         </>}
       </div>

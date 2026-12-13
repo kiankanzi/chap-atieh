@@ -3,9 +3,9 @@
 import Link from "next/link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { FaqList, Loading, ProductCard, StatValue, Failed } from "@/components/ui";
+import { Loading, ProductCard, StatValue, Failed } from "@/components/ui";
 import { useSite } from "@/lib/site";
-import { fa, jdate, src } from "@/lib/format";
+import { fa, src, tg } from "@/lib/format";
 import { BRAND, HERO, STATS, STEPS } from "@/lib/static";
 import type { CSSProperties } from "react";
 
@@ -23,7 +23,7 @@ export function HomePage() {
     const h = hero.current, f = fan.current;
     if (!h || !f) return;
     requestAnimationFrame(() => requestAnimationFrame(() => h.classList.add("go")));
-    const t = setTimeout(() => f.classList.add("live"), 2600);
+    const t = setTimeout(() => f.classList.add("live"), 1700);
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const move = (e: PointerEvent) => {
       const r = h.getBoundingClientRect();
@@ -42,9 +42,7 @@ export function HomePage() {
   active.forEach((p) => { if (fanP.length < 5 && p.images[0] && !fanP.includes(p)) fanP.push(p); });
   const cats = site.filters[0] || { id: "", name: "", options: [] };
   const samples = site.samples.filter((s) => s.featured).slice(0, 9);
-  const arts = site.articles.filter((a) => a.published).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 3);
   let wi = 0;
-  const logos = site.clients.map((k, i) => <span key={i} className="cl" style={v({ "--h": +k.h || 1 })}><img src={src(k.logo)} alt={k.name} loading="lazy" /></span>);
 
   return (
     <>
@@ -54,8 +52,8 @@ export function HomePage() {
         <h1>{HERO.lines.map((line, li) => (
           <Fragment key={li}>{li > 0 && <br />}{line.map(([w, hi], i) => <Fragment key={i}>{i > 0 && " "}<span className={"w" + (hi ? " w--hi" : "")}><span style={v({ "--i": wi++ })}>{w}</span></span></Fragment>)}</Fragment>
         ))}</h1>
-        <p className="hero-lead hero-fade" style={v({ "--d": "900ms" })}>{HERO.text}</p>
-        <div className="cta-row hero-fade" style={v({ "--d": "1050ms" })}>
+        <p className="hero-lead hero-fade" style={v({ "--d": "550ms" })}>{HERO.text}</p>
+        <div className="cta-row hero-fade" style={v({ "--d": "650ms" })}>
           <Link className="btn btn--sand" href="/contact"><Icon n="chat" />مشاوره با کارشناس</Link>
           <Link className="btn btn--ghost-light" href="/products">مشاهده محصولات<Icon n="go" cls="ic--go" /></Link>
         </div>
@@ -97,36 +95,17 @@ export function HomePage() {
       </section>
 
       <section className="sec">
-        <div className="sec-hd" data-reveal=""><div><h2>از مشاوره تا تحویل، در ۷ گام</h2><p>در هر گام می‌دانید سفارش‌تان کجاست و قدم بعدی چیست.</p></div></div>
-        <div className="steps">
-          {STEPS.map((s, i) => <div key={i} className="st" data-reveal="scale" style={v({ "--d": i * 70 + "ms" })}><span className="disp">{fa(i + 1)}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}
-          <Link className="st st-cta" href="/products" data-reveal="scale" style={v({ "--d": "490ms" })}><h3>از گام اول شروع کنید</h3><span className="btn btn--teal"><Icon n="plus" />ثبت درخواست چاپ</span></Link>
-        </div>
-      </section>
-
-      {site.clients.length > 0 && <section className="sec tile clients" aria-label="مشتریان" data-reveal="">
-        <h2>همکاری با برندهای برتر</h2>
-        <div className="marquee" style={v({ "--dur": "36s" })}><div className="marquee-track">{[0, 1, 2, 3].map((n) => <Fragment key={n}>{logos}</Fragment>)}</div></div>
-      </section>}
-
-      <section className="sec lite">
-        <div className="lite-tile" data-reveal="">
-          <div className="lite-hd"><h2>تازه‌ترین مقاله‌ها</h2><Link className="textlink" href="/articles">همه مقاله‌ها<Icon n="go" /></Link></div>
-          <div>{arts.map((a) => <Link key={a.id} className="al" href={`/articles/${encodeURIComponent(a.id)}`}><b>{a.title}</b><small>{a.tag} | {jdate(a.date)} | {fa(a.mins)} دقیقه مطالعه</small><Icon n="go" /></Link>)}</div>
-        </div>
-        <div className="lite-tile" data-reveal="" style={v({ "--d": "100ms" })}>
-          <div className="lite-hd"><h2>پرسش‌های رایج</h2><Link className="textlink" href="/faq">همه پرسش‌ها<Icon n="go" /></Link></div>
-          <div><FaqList list={site.faqs.slice(0, 4)} ns="hfaq" /></div>
-        </div>
+        <div className="sec-hd" data-reveal=""><div><h2>از مشاوره تا تحویل، در ۷ گام</h2></div><Link className="textlink" href="/products">ثبت درخواست چاپ<Icon n="go" /></Link></div>
+        <ol className="steps-row" data-reveal="">{STEPS.map((s, i) => <li key={i} title={s.d}><span className="disp">{fa(i + 1)}</span>{s.t}</li>)}</ol>
       </section>
 
       <section className="sec contact" data-reveal="">
         <div>
           <h2>سفارش و استعلام قیمت</h2>
-          <p>برای استعلام قیمت یا هماهنگی بازدید از شوروم، تماس بگیرید یا در واتساپ پیام دهید.</p>
+          <p>برای استعلام قیمت یا هماهنگی بازدید از شوروم، تماس بگیرید یا در تلگرام پیام دهید.</p>
           <div className="cta-row">
             <a className="btn btn--sand" href={`tel:${c.tel}`}><Icon n="phone" /><span className="ltr">{c.phone}</span></a>
-            <a className="btn btn--ghost-light" href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener"><Icon n="chat" />پیام در واتساپ</a>
+            <a className="btn btn--ghost-light" href={tg(c.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />پیام در تلگرام</a>
             <Link className="btn btn--ghost-light" href="/contact">همه راه‌های تماس<Icon n="go" cls="ic--go" /></Link>
           </div>
         </div>

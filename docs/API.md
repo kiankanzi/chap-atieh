@@ -102,7 +102,7 @@ Also handle the two cases that never reach the server: no network, and a reply t
 }
 ```
 
-- `gender` is one of `زن`, `مرد`, `ترجیح می‌دهم نگویم`.
+- `gender` is one of `زن`, `مرد`, `ترجیح می‌دهم نگویم`, or empty if the user did not give it. `dob` may also be empty.
 - `roleLocked: true` means the role is fixed in the server's settings file and cannot be changed from the admin panel.
 - `profileDone: false` means the user has signed in but not yet filled in the account form.
 
@@ -190,6 +190,7 @@ The **first** group is the category: it is shown as large tiles and is single-ch
 - Article `body` is plain text with three rules: a line starting with `## ` is a heading, a line starting with `- ` is a list item, every other line is a paragraph.
 - Sample `featured` means "show in the home page mosaic" (first 9).
 - Client `h` is a relative height used to balance wide and square logos (1 = normal).
+- An expert's `whatsapp` holds the number used for their **Telegram** link (`https://t.me/+<number>`). The field keeps its old name so existing data stays valid.
 
 ### Settings
 
@@ -202,6 +203,8 @@ The **first** group is the category: it is shown as large tiles and is single-ch
   "featuredProducts": ["packaging", "catalog"]
 }
 ```
+
+- `contact.whatsapp` is likewise the number for the site's Telegram button (`https://t.me/+<number>`), digits only with the country code. `contact.telegram` is the link to the Telegram channel or page shown among the social icons.
 
 `phone` is the display form, `tel` is what goes in `tel:` links. `featuredProducts` is the ordered list for the home page.
 
@@ -326,7 +329,7 @@ Signed-in users. Body:
 { "first": "رضا", "last": "موسوی", "gender": "مرد", "dob": "1368/07/12", "email": "", "company": "", "city": "", "address": "" }
 ```
 
-`first`, `last`, `gender` and `dob` are required; `email`, when given, must be a valid address. Reply `{ "ok": true, "user": Me }` with `profileDone: true`. A validation problem comes back as `400 profile` with the message to show. Used both for the first-time form and for later edits. The phone number cannot be changed.
+`first` and `last` are required. `gender` (one of the three values) and `dob` (Jalali `YYYY/MM/DD`) are optional, but are checked when given; `email`, when given, must be a valid address. Reply `{ "ok": true, "user": Me }` with `profileDone: true`. A validation problem comes back as `400 profile` with the message to show. Used both for the first-time form and for later edits. The phone number cannot be changed.
 
 ### `POST auth/logout`
 

@@ -142,7 +142,8 @@ Then open http://localhost:8000 while the PHP server is running; it serves the b
 | `components/ui.tsx`, `Icon.tsx`, `Overlays.tsx`, `Live.tsx` | Shared pieces, icons, toasts and dialogs, scroll reveals and counters. |
 | `lib/site.tsx` | `useSite()`: site content, signed-in user, their requests; `reload()`, `loadMy()`, `can(cap)`. |
 | `lib/api.ts` | Every call to the PHP server, chunked file upload, image upload. |
-| `lib/format.ts` | Persian digits, money, file size, Jalali dates. |
+| `lib/format.ts` | Persian digits, money, file size, Jalali dates, Telegram links (`tg`). |
+| `lib/jalali.ts` | Jalali calendar maths for the date picker (month lengths, leap years, weekday of the first day, conversion to Gregorian). |
 | `lib/constants.ts`, `lib/types.ts`, `lib/static.ts` | Statuses and roles, data shapes, fixed texts (hero lines, the seven steps, the numbers strip). |
 | `styles/` | The CSS. |
 | `public/assets/` | Logo, photos, client logos, fonts. |
@@ -167,17 +168,21 @@ Everything below works today. A redesign must keep all of it. Open the preview n
 
 | Screen | Address today | Contents |
 |---|---|---|
-| Home | `/` | Hero with the logo, headline, two buttons and a fan of product cards over a faint photo; numbers strip; best-selling products with category chips and a "see all" tile; sample work mosaic; the seven steps from consultation to delivery; client logos; latest articles and four FAQs side by side; contact band |
-| Products | `/products`, `/products?f=<option id>` | Category tiles (first filter group, one choice), further filters as chips (several choices), the chosen filters with "clear all", result count, product cards, and below them a guide that explains each filter option. The second address opens with that option already chosen; the top search box adds `?q=`. |
-| Product | `/product/<id>` | Gallery, summary, minimum order, specifications, price (none, fixed or a range), optional notice board, description, and the request form |
+| Home | `/` | Hero with the logo, headline, two buttons and a fan of product cards over a faint photo; numbers strip; best-selling products with category chips and a "see all" tile; sample work mosaic; the seven steps from consultation to delivery as one compact numbered row; contact band with phone and Telegram. Kept short on purpose: articles, FAQs and client logos have their own pages. |
+| Products | `/products`, `/products?f=<option id>` | Category tiles (first filter group, one choice); a bar with a «فیلترها» button (showing how many filters are on), the result count, the chosen filters as chips you can remove, and "clear all"; product cards. The button opens a panel from the side with every filter group, each option with its one-line explanation and how many products it matches, and a "show N products" button. The second address opens with that option already chosen; the top search box adds `?q=`. |
+| Product | `/product/<id>` | Category tag, gallery, summary, minimum order, specifications, price (none, fixed or a range), optional notice board, description, a Telegram button, and the request form |
 | Samples | `/samples` | Gallery with tags as filters and a larger view |
 | Articles | `/articles`, `/articles/<id>` | List, and the article with headings, lists and paragraphs |
-| FAQ, About, Contact | `/faq`, `/about`, `/contact` | Contact shows phone, WhatsApp, email, both addresses, hours, social links, and the experts with what each one handles |
+| FAQ, About, Contact | `/faq`, `/about`, `/contact` | About has the text and the client logos. Contact shows phone, Telegram, email, both addresses, hours, social links as icons (Instagram, Telegram, Bale, Eitaa), and the experts with what each one handles and a Telegram link |
 | Not found | any unknown address | A friendly page with a way home (status 404) |
 
 **The request form** is the heart of the site.
 
 - It is built from the product's own field list, which the admin defines. Eleven field types: short text, long text, number, drop-down, single choice, multiple choice, tick box, Jalali date, files, size with two numbers, size with three numbers (each with its own labels and unit). A field can be required, can carry a help line, and can be half-width.
+- The fields are shown in short titled groups: order details, files, notes.
+- Jalali dates are picked from one small calendar (month and year can be chosen from lists).
+- A field's error appears when the customer leaves it, and goes away as soon as it is corrected. Empty required fields are only flagged on "send".
+- Files can be dropped onto the file area or chosen.
 - If the product allows it, the customer can tick "I need design or redesign", describe it and attach reference files.
 - Files show name and size, can be removed before sending, and upload with a percentage when the form is sent.
 - A visitor who is not signed in can fill in the form first. On "send" they are taken to login, and the form comes back filled in afterwards (including chosen files, as long as the page was not reloaded).
@@ -187,7 +192,7 @@ Everything below works today. A redesign must keep all of it. Open the preview n
 
 1. Mobile number.
 2. Code (five digits by default; the number of boxes comes from the server), with a countdown to "send again", a way to change the number, and a count of tries left after a wrong code.
-3. First time only: name, family name, gender, Jalali birth date (required), and email, company, city, address (optional).
+3. First time only: name and family name (required); gender, Jalali birth date, email, company, city, address (optional).
 
 Afterwards the user returns to where they were going.
 
@@ -246,19 +251,22 @@ These were decided with the owner. Please do not design around them.
 
 - One product per request. No basket.
 - The quote is shown to the customer for information. It is not accepted or paid on the site.
-- Staff write notes to the customer. The customer cannot reply on the site; they phone or use WhatsApp.
+- Staff write notes to the customer. The customer cannot reply on the site; they phone or use Telegram.
 - Seven statuses, in this order: در انتظار بررسی، در حال بررسی، نیاز به بازطراحی، تأیید شده، در حال چاپ، تحویل شده، لغو شده. Each should have its own recognisable colour or mark.
 - The admin decides for each product whether a price is shown: none, a fixed price, or a range.
 - The customer can cancel only before review starts, and can send new files only when a redesign has been asked for.
 - A request cannot be edited after it is sent.
 - The hero wording, the seven steps and the general order of the home page were approved by the owner. Check with them before changing these.
+- Contact by message is through Telegram (no WhatsApp). The numbers come from the contact details and from each expert.
+- Keep the look plain: little decoration, modest spacing, short animations.
+- On phones forms are one column with large fields (16 px text so the phone does not zoom), and the send button stays in view.
 
 ## 10. Language and formats
 
 - **Persian only, right to left.** `<html lang="fa" dir="rtl">`. Use logical CSS properties (`margin-inline-start`, `inset-inline-end`…) so nothing is mirrored by hand.
 - **Digits are shown in Persian** (۰۱۲۳۴۵۶۷۸۹), including prices, counts, dates, phone numbers and request codes. The server sends and accepts Latin digits; convert for display, and accept either when the user types.
 - **Numbers that are typed left to right stay left to right** inside right-to-left text: phone numbers, email addresses, request codes, sizes such as ۲۱ × ۲۹٫۷. Wrap them with `dir="ltr"` or `unicode-bidi: isolate`.
-- **Dates are Jalali** (۱۴۰۵/۰۹/۲۱). The server sends UTC timestamps; convert them for display. `lib/format.ts` has small functions for this (`jdate`, `jtime`, `ago`) built on the browser's own `Intl` calendar support, so no library is needed. Date fields let the user pick year, month and day in the Jalali calendar and send text like `1405/11/20`.
+- **Dates are Jalali** (۱۴۰۵/۰۹/۲۱). The server sends UTC timestamps; convert them for display. `lib/format.ts` has small functions for this (`jdate`, `jtime`, `ago`) built on the browser's own `Intl` calendar support, so no library is needed. Date fields open a small Jalali calendar (with month and year lists) and send text like `1405/11/20`.
 - **Money is in tomans** with a thousands separator: ۱۸٬۵۰۰٬۰۰۰ تومان.
 - **Mobile numbers** are Iranian: eleven digits starting with ۰۹. Phone inputs should open the number keypad (`inputmode="numeric"`), and the code field should offer the code from the SMS (`autocomplete="one-time-code"`).
 - **Wording.** Plain, polite, short Persian. The existing texts were reviewed by the owner; reuse them. Use the half-space (‌) where Persian needs it (می‌شود، نمونه‌ها).

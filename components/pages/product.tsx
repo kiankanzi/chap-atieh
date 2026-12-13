@@ -5,10 +5,10 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Crumbs, Failed, Lines, Loading, PageHead, Paras, Pimg, ProductCard, priceText } from "@/components/ui";
-import { Fields, scrollToField, sendFiles, useForm, type FieldDef } from "@/components/fields";
+import { Fields, GroupedFields, scrollToField, sendFiles, useForm, type FieldDef } from "@/components/fields";
 import { api } from "@/lib/api";
 import { clearDraft, getDraft, saveDraft, type Draft } from "@/lib/draft";
-import { num, fa, src } from "@/lib/format";
+import { num, fa, src, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
 import { toast } from "@/lib/stores";
@@ -37,7 +37,8 @@ function ProductView({ p }: { p: Product }) {
   const { site } = useSite();
   const s = site!, c = s.settings.contact;
   const [img, setImg] = useState(0), [swap, setSwap] = useState(0);
-  const tags = s.filters.flatMap((g) => g.options.filter((o) => (p.filters[g.id] || []).includes(o.id)).map((o) => o.label));
+  /* فقط برچسب دسته‌بندی (گروه اول فیلترها) زیر نام محصول */
+  const tags = s.filters.slice(0, 1).flatMap((g) => g.options.filter((o) => (p.filters[g.id] || []).includes(o.id)).map((o) => o.label));
   const g0 = s.filters[0];
   const related = g0 ? s.products.filter((x) => x.active && x.id !== p.id && (x.filters[g0.id] || []).some((o) => (p.filters[g0.id] || []).includes(o))).slice(0, 4) : [];
   const price = priceText(p), req = useRef<HTMLElement>(null);
@@ -63,7 +64,7 @@ function ProductView({ p }: { p: Product }) {
             : <div className="pd-price pd-price--none"><Icon n="info" /><span>قیمت این محصول پس از بررسی درخواست، توسط کارشناس اعلام می‌شود.</span></div>}
           <div className="cta-row">
             <button className="btn btn--teal" type="button" id="to-req" onClick={() => req.current?.scrollIntoView({ behavior: smooth() })}><Icon n="plus" />ثبت درخواست</button>
-            <a className="btn btn--line" href={`https://wa.me/${c.whatsapp}`} target="_blank" rel="noopener"><Icon n="chat" />مشاوره در واتساپ</a>
+            <a className="btn btn--line" href={tg(c.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />مشاوره در تلگرام</a>
           </div>
         </div>
       </section>
@@ -147,7 +148,7 @@ function RequestForm({ p }: { p: Product }) {
           <p className="lead">مشخصات سفارش را وارد کنید؛ کارشناس پس از بررسی با شما تماس می‌گیرد.</p>
           {hasDraft && <p className="hint"><Icon n="check" />اطلاعاتی که قبلاً وارد کرده بودید در فرم قرار گرفت. <button className="textlink" type="button" id="draft-clear"
             onClick={() => { clearDraft(); form.reset(); dform.reset(); setWant(false); setHasDraft(false); }}>پاک‌کردن فرم</button></p>}
-          <Fields fields={p.form} form={form} />
+          <GroupedFields fields={p.form} form={form} />
           {p.design.on && <div className="design">
             <label className="chk chk--big"><input type="checkbox" id="d-want" checked={want} onChange={(e) => setWant(e.target.checked)} />
               <span>نیاز به طراحی یا بازطراحی دارم<small>اگر فایل آماده چاپ ندارید یا می‌خواهید طرح فعلی‌تان اصلاح شود، طراح ما با شما هماهنگ می‌کند.</small></span></label>

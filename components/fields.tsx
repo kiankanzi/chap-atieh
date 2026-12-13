@@ -4,10 +4,11 @@
    فیلدهای سایز علاوه بر این‌ها dims (نام هر بُعد) و unit (واحد) دارند.
    مقدار خام هر فیلد (آنچه کاربر می‌بیند) با toValue به مقداری تبدیل می‌شود که سرور می‌گیرد. */
 "use client";
-import { Fragment, useCallback, useRef, useState, type ReactNode } from "react";
+import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { blobs, fileUrl, uploadFiles, type FileItem, type Res } from "@/lib/api";
 import { dec, en, fa, jparts, months, num, pad, size, uid } from "@/lib/format";
+import { firstWeekday, monthDays } from "@/lib/jalali";
 import { SIZE_DIMS, isSize } from "@/lib/constants";
 import { useSite } from "@/lib/site";
 import { toast } from "@/lib/stores";
@@ -69,6 +70,8 @@ export function fieldError(f: FieldDef, v: any): string {
 export interface Form {
   raw: Record<string, Raw>; errors: Record<string, string>;
   set: (id: string, v: Raw) => void; setError: (id: string, msg: string) => void;
+  /** هنگام ترک یک فیلد: خطای شکل مقدار (نه خالی‌بودن) همان لحظه دیده می‌شود */
+  check: (id: string) => void;
   /** همه فیلدها را می‌خواند؛ اگر خطایی باشد null برمی‌گرداند و به اولین خطا می‌رود */
   read: (fields?: FieldDef[]) => Record<string, any> | null;
   ref: React.RefObject<HTMLFormElement | null>; fields: FieldDef[];
@@ -88,9 +91,23 @@ export function useForm(fields: FieldDef[], values: Record<string, unknown> = {}
   const [errors, setErrors] = useState<Record<string, string>>({});
   const ref = useRef<HTMLFormElement | null>(null), rawRef = useRef(raw);
   rawRef.current = raw;
+  const byId = useRef<Record<string, FieldDef>>({});
+  byId.current = Object.fromEntries(fields.map((f) => [f.id, f]));
+  /* اگر فیلد خطا دارد، با هر تغییر دوباره سنجیده می‌شود تا خطا همان لحظه که درست شد برود */
   const set = useCallback((id: string, v: Raw) => {
     setRaw((r) => { const n = { ...r, [id]: v }; rawRef.current = n; return n; });
-    setErrors((e) => (e[id] ? { ...e, [id]: "" } : e));
+    setErrors((e) => {
+      if (!e[id]) return e;
+      const f = byId.current[id];
+      return { ...e, [id]: f ? fieldError(f, toValue(f, v)) : "" };
+    });
+  }, []);
+  const check = useCallback((id: string) => {
+    const f = byId.current[id];
+    if (!f) return;
+    const v = toValue(f, rawRef.current[id] ?? initRaw(f, undefined));
+    const empty = v === "" || v === false || v == null || (Array.isArray(v) && !v.length);
+    setErrors((e) => ({ ...e, [id]: empty ? e[id] || "" : fieldError(f, v) }));
   }, []);
   const setError = useCallback((id: string, msg: string) => setErrors((e) => ({ ...e, [id]: msg })), []);
   const read = (only?: FieldDef[]) => {
@@ -107,7 +124,7 @@ export function useForm(fields: FieldDef[], values: Record<string, unknown> = {}
     return null;
   };
   const reset = (vals: Record<string, unknown> = {}) => { const r = init(vals); rawRef.current = r; setRaw(r); setErrors({}); };
-  return { raw, errors, set, setError, read, ref, fields, reset };
+  return { raw, errors, set, setError, check, read, ref, fields, reset };
 }
 
 /* ── یک فیلد ── */
@@ -119,8 +136,9 @@ export function FieldInput({ f, form, ns = "f" }: { f: FieldDef; form: Form; ns?
   const help = f.help ? <small className="help">{f.help}</small> : null;
   const errEl = <small className="err" hidden={!err}>{err}</small>;
   const cls = (extra = "") => `field${extra}${f.half ? "" : " full"}${err ? " bad" : ""}`;
+  const blur = (e: React.FocusEvent<HTMLElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) form.check(f.id); };
   const wrap = (inner: ReactNode, group = false) => (
-    <div className={cls()} data-fid={f.id} data-type={f.type}>
+    <div className={cls()} data-fid={f.id} data-type={f.type} onBlur={blur}>
       {group ? <span className="lbl" id={`${id}-l`}>{f.label}{req}</span> : <label className="lbl" htmlFor={id}>{f.label}{req}</label>}
       {inner}{help}{errEl}
     </div>
@@ -146,20 +164,8 @@ export function FieldInput({ f, form, ns = "f" }: { f: FieldDef; form: Form; ns?
           <label className="chk"><input type="checkbox" id={id} checked={!!raw} onChange={(e) => set(e.target.checked)} /><span>{f.label}{req}</span></label>{help}{errEl}
         </div>
       );
-    case "date": {
-      const now = jparts().year;
-      const years = f.past ? Array.from({ length: 86 }, (_, i) => now - 5 - i) : [now, now + 1, now + 2];
-      const sel = (name: string, key: "d" | "m" | "y", list: [number, string][]) => (
-        <select className="inp" aria-label={name} value={raw[key]} onChange={(e) => set({ ...raw, [key]: e.target.value })}>
-          <option value="">{name}</option>{list.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-        </select>
-      );
-      return wrap(<div className="date3" role="group" aria-labelledby={`${id}-l`}>
-        {sel("روز", "d", Array.from({ length: 31 }, (_, i) => [i + 1, fa(i + 1)]))}
-        {sel("ماه", "m", months.map((n, i) => [i + 1, n]))}
-        {sel("سال", "y", years.map((n) => [n, fa(n)]))}
-      </div>, true);
-    }
+    case "date":
+      return wrap(<DatePick id={id} value={raw} past={!!f.past} onChange={set} />, true);
     case "size2": case "size3":
       return wrap(<div className="dims" role="group" aria-labelledby={`${id}-l`}>
         {dimsOf(f).map((n, i) => (
@@ -169,40 +175,14 @@ export function FieldInput({ f, form, ns = "f" }: { f: FieldDef; form: Form; ns?
         ))}
         {f.unit && <span className="dim-unit">{f.unit}</span>}
       </div>, true);
-    case "file": {
-      const lim = meta?.upload, list = raw as FileItem[];
-      const pick = (files: FileList | null) => {
-        const next = [...list], bad: string[] = [];
-        [...(files || [])].forEach((x) => {
-          const ext = (/\.([^.]+)$/.exec(x.name) || [])[1] || "";
-          if (lim && !lim.types.includes(ext.toLowerCase())) return bad.push(`نوع فایل «${x.name}» پذیرفته نمی‌شود.`);
-          if (!x.size) return bad.push(`فایل «${x.name}» خالی است.`);
-          if (lim && x.size > lim.maxBytes) return bad.push(`حجم «${x.name}» بیشتر از ${size(lim.maxBytes)} است.`);
-          if (next.length >= (lim?.maxFilesPerField || 10)) return bad.push(`حداکثر ${fa(lim?.maxFilesPerField || 10)} فایل برای هر مورد پذیرفته می‌شود.`);
-          const lid = uid("l"); blobs.set(lid, x); next.push({ lid, name: x.name, size: x.size });
-        });
-        set(next);
-        [...new Set(bad)].slice(0, 3).forEach((m) => toast(m, "err"));
-      };
+    case "file":
       return (
         <div className={cls()} data-fid={f.id} data-type="file">
           <span className="lbl" id={`${id}-l`}>{f.label}{req}</span>
-          <div className="filebox">
-            <input type="file" id={id} multiple className="sr-only" aria-labelledby={`${id}-l`} accept={lim ? lim.types.map((t) => "." + t).join(",") : undefined}
-              onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
-            <label className="btn btn--line" htmlFor={id}><Icon n="upload" />انتخاب فایل</label>
-            <ul className="files">{list.map((x, i) => (
-              <li key={(x as { lid?: string }).lid || x.id || i}><Icon n="file" /><span>{x.name}</span><small>{size(x.size)}</small>
-                <button type="button" aria-label={`حذف ${x.name}`} onClick={() => {
-                  const lid = (x as { lid?: string }).lid; if (lid) blobs.delete(lid);
-                  set(list.filter((_, j) => j !== i));
-                }}><Icon n="x" /></button></li>
-            ))}</ul>
-          </div>
-          {help}{lim && <small className="help">حجم هر فایل تا {size(lim.maxBytes)}</small>}{errEl}
+          <FileDrop id={id} list={raw as FileItem[]} onChange={set} />
+          {help}{errEl}
         </div>
       );
-    }
     default:
       return wrap(<input className={"inp" + (f.type === "tel" || f.type === "email" ? " ltr" : "")} id={id} type={f.type === "email" ? "email" : "text"}
         inputMode={f.type === "tel" ? "tel" : undefined} placeholder={f.placeholder || undefined} value={raw} autoComplete="off" onChange={(e) => set(e.target.value)} />);
@@ -211,6 +191,108 @@ export function FieldInput({ f, form, ns = "f" }: { f: FieldDef; form: Form; ns?
 
 export function Fields({ fields, form, ns = "f" }: { fields: FieldDef[]; form: Form; ns?: string }) {
   return <div className="fields">{fields.map((f) => <FieldInput key={f.id} f={f} form={form} ns={ns} />)}</div>;
+}
+
+/* فرم درخواست محصول در گروه‌های کوتاه: مشخصات سفارش، فایل‌ها، توضیحات (ترتیب هر گروه همان ترتیب مدیر) */
+const GROUPS: [string, string][] = [["details", "مشخصات سفارش"], ["files", "فایل‌ها"], ["notes", "توضیحات"]];
+const groupOf = (t: string) => (t === "file" ? "files" : t === "textarea" || t === "check" ? "notes" : "details");
+export function GroupedFields({ fields, form, ns = "f" }: { fields: FieldDef[]; form: Form; ns?: string }) {
+  const parts = GROUPS.map(([k, title]) => ({ k, title, list: fields.filter((f) => groupOf(f.type) === k) })).filter((x) => x.list.length);
+  if (parts.length < 2) return <Fields fields={fields} form={form} ns={ns} />;
+  return <>{parts.map(({ k, title, list }) => <fieldset className="fgroup" key={k}><legend>{title}</legend><Fields fields={list} form={form} ns={ns} /></fieldset>)}</>;
+}
+
+/** انتخاب فایل: کشیدن و رها کردن یا انتخاب؛ نوع، حجم و تعداد همان لحظه سنجیده می‌شود */
+function FileDrop({ id, list, onChange }: { id: string; list: FileItem[]; onChange: (v: FileItem[]) => void }) {
+  const { meta } = useSite(), lim = meta?.upload;
+  const [over, setOver] = useState(false);
+  const pick = (files: FileList | null) => {
+    const next = [...list], bad: string[] = [];
+    [...(files || [])].forEach((x) => {
+      const ext = (/\.([^.]+)$/.exec(x.name) || [])[1] || "";
+      if (lim && !lim.types.includes(ext.toLowerCase())) return bad.push(`نوع فایل «${x.name}» پذیرفته نمی‌شود.`);
+      if (!x.size) return bad.push(`فایل «${x.name}» خالی است.`);
+      if (lim && x.size > lim.maxBytes) return bad.push(`حجم «${x.name}» بیشتر از ${size(lim.maxBytes)} است.`);
+      if (next.length >= (lim?.maxFilesPerField || 10)) return bad.push(`حداکثر ${fa(lim?.maxFilesPerField || 10)} فایل برای هر مورد پذیرفته می‌شود.`);
+      const lid = uid("l"); blobs.set(lid, x); next.push({ lid, name: x.name, size: x.size });
+    });
+    onChange(next);
+    [...new Set(bad)].slice(0, 3).forEach((m) => toast(m, "err"));
+  };
+  return (
+    <div className={"filebox" + (over ? " over" : "")}
+      onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); pick(e.dataTransfer.files); }}>
+      <input type="file" id={id} multiple className="sr-only" aria-labelledby={`${id}-l`} accept={lim ? lim.types.map((t) => "." + t).join(",") : undefined}
+        onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+      <label className="drop" htmlFor={id}>
+        <Icon n="upload" /><span><b>فایل را اینجا رها کنید</b> یا <u>انتخاب کنید</u></span>
+        {lim && <small>حجم هر فایل تا {size(lim.maxBytes)}</small>}
+      </label>
+      {list.length > 0 && <ul className="files">{list.map((x, i) => (
+        <li key={(x as { lid?: string }).lid || x.id || i}><Icon n="file" /><span>{x.name}</span><small>{size(x.size)}</small>
+          <button type="button" aria-label={`حذف ${x.name}`} onClick={() => {
+            const lid = (x as { lid?: string }).lid; if (lid) blobs.delete(lid);
+            onChange(list.filter((_, j) => j !== i));
+          }}><Icon n="x" /></button></li>
+      ))}</ul>}
+    </div>
+  );
+}
+
+const WEEK = ["ش", "ی", "د", "س", "چ", "پ", "ج"];
+/** انتخابگر تاریخ شمسی: ماه و سال از فهرست، روز از تقویم. مقدار خام همان { d, m, y } است. */
+function DatePick({ id, value, past, onChange }: { id: string; value: { d: string; m: string; y: string }; past: boolean; onChange: (v: { d: string; m: string; y: string }) => void }) {
+  const now = jparts();
+  const years = past ? Array.from({ length: 86 }, (_, i) => now.year - 5 - i) : [now.year, now.year + 1, now.year + 2];
+  const [open, setOpen] = useState(false);
+  const [view, setView] = useState(() => ({ y: +value.y || (past ? now.year - 30 : now.year), m: +value.m || (past ? 1 : now.month) }));
+  const box = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null);
+  const has = !!(value.d && value.m && value.y);
+  useEffect(() => {
+    if (!open) return;
+    const out = (e: MouseEvent) => { if (box.current && !box.current.contains(e.target as Node)) setOpen(false); };
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); btn.current?.focus(); } };
+    document.addEventListener("mousedown", out); document.addEventListener("keydown", key);
+    box.current?.querySelector<HTMLElement>(".dp-days [aria-pressed='true'], .dp-days button")?.focus();
+    return () => { document.removeEventListener("mousedown", out); document.removeEventListener("keydown", key); };
+  }, [open]);
+  const shift = (d: number) => setView((v) => {
+    let m = v.m + d, y = v.y;
+    if (m < 1) { m = 12; y -= 1; } else if (m > 12) { m = 1; y += 1; }
+    return years.includes(y) ? { y, m } : v;
+  });
+  const pickDay = (d: number) => { onChange({ d: String(d), m: String(view.m), y: String(view.y) }); setOpen(false); btn.current?.focus(); };
+  const n = monthDays(view.y, view.m), lead = firstWeekday(view.y, view.m);
+  const isSel = (d: number) => has && +value.d === d && +value.m === view.m && +value.y === view.y;
+  const isToday = (d: number) => now.year === view.y && now.month === view.m && now.day === d;
+  return (
+    <div className="dpick" ref={box}>
+      <button type="button" className={"inp dp-btn" + (has ? "" : " dp-empty")} id={id} ref={btn} aria-haspopup="dialog" aria-expanded={open}
+        onClick={() => { if (has) setView({ y: +value.y, m: +value.m }); setOpen((o) => !o); }}>
+        <span>{has ? `${fa(+value.d)} ${months[+value.m - 1]} ${fa(+value.y)}` : "انتخاب تاریخ"}</span><Icon n="calendar" />
+      </button>
+      {open && <div className="dp" role="dialog" aria-label="انتخاب تاریخ">
+        <div className="dp-hd">
+          <button type="button" className="iconbtn" aria-label="ماه قبل" onClick={() => shift(-1)}><Icon n="chev" /></button>
+          <select className="inp" aria-label="ماه" value={view.m} onChange={(e) => setView((v) => ({ ...v, m: +e.target.value }))}>{months.map((mn, i) => <option key={i} value={i + 1}>{mn}</option>)}</select>
+          <select className="inp" aria-label="سال" value={view.y} onChange={(e) => setView((v) => ({ ...v, y: +e.target.value }))}>{years.map((y) => <option key={y} value={y}>{fa(y)}</option>)}</select>
+          <button type="button" className="iconbtn dp-next" aria-label="ماه بعد" onClick={() => shift(1)}><Icon n="chev" /></button>
+        </div>
+        <div className="dp-wk" aria-hidden="true">{WEEK.map((w) => <span key={w}>{w}</span>)}</div>
+        <div className="dp-days">
+          {Array.from({ length: lead }, (_, i) => <span key={"b" + i} />)}
+          {Array.from({ length: n }, (_, i) => i + 1).map((d) => (
+            <button key={d} type="button" aria-pressed={isSel(d)} className={isToday(d) ? "today" : undefined} aria-label={`${fa(d)} ${months[view.m - 1]} ${fa(view.y)}`} onClick={() => pickDay(d)}>{fa(d)}</button>
+          ))}
+        </div>
+        <div className="dp-ft">
+          {!past && <button type="button" className="textlink" onClick={() => { setView({ y: now.year, m: now.month }); pickDay(now.day); }}>امروز</button>}
+          {has && <button type="button" className="textlink" onClick={() => { onChange({ d: "", m: "", y: "" }); setOpen(false); btn.current?.focus(); }}>پاک کردن</button>}
+        </div>
+      </div>}
+    </div>
+  );
 }
 
 /** فایل‌های انتخاب‌شده را پیش از ثبت فرم بارگذاری می‌کند و در values مشخصات فایل ذخیره‌شده را می‌گذارد.

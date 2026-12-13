@@ -225,8 +225,9 @@ function auth_profile(array $in): void
     $dob = digits_en(clean($in['dob'] ?? '', 10));
     $email = clean($in['email'] ?? '', 120);
     if ($first === '' || $last === '') fail('profile', 'نام و نام خانوادگی را وارد کنید.');
-    if (!in_array($gender, GENDERS, true)) fail('profile', 'جنسیت را انتخاب کنید.');
-    if (!preg_match('~^1[34]\d\d/(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])$~', $dob)) fail('profile', 'تاریخ تولد درست نیست.');
+    /* جنسیت و تاریخ تولد اختیاری‌اند؛ اگر داده شوند باید درست باشند */
+    if ($gender !== '' && !in_array($gender, GENDERS, true)) fail('profile', 'جنسیت را از گزینه‌ها انتخاب کنید.');
+    if ($dob !== '' && !preg_match('~^1[34]\d\d/(0[1-9]|1[0-2])/(0[1-9]|[12]\d|3[01])$~', $dob)) fail('profile', 'تاریخ تولد درست نیست.');
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) fail('profile', 'نشانی ایمیل درست نیست.');
 
     q('UPDATE users SET first_name = ?, last_name = ?, gender = ?, dob = ?, email = ?, company = ?, city = ?, address = ?, profile_done = 1 WHERE id = ?',

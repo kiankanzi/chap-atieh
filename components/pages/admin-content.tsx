@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { ask, modal } from "@/components/Overlays";
 import { Crumbs, Empty, Pimg, priceText } from "@/components/ui";
-import { Fields, dimsOf, useForm, type FieldDef } from "@/components/fields";
+import { GroupedFields, dimsOf, useForm, type FieldDef } from "@/components/fields";
 import { Frame, ImgBtn, Inp, Rows, SaveBar, Sw, Tools, isMe, useAdmin, useBusy, useEditor, usePickImage, type Editor } from "@/components/admin/common";
 import { api, type Res } from "@/lib/api";
 import { clone, fa, jdate, src, uid } from "@/lib/format";
@@ -193,7 +193,7 @@ function Preview({ p }: { p: Product }) {
   return (
     <>
       {p.notice.on && <div className="notice"><Icon n="info" /><span><b>{p.notice.title}</b>{p.notice.text}</span></div>}
-      <Fields fields={p.form as FieldDef[]} form={form} ns="pv" />
+      <GroupedFields fields={p.form as FieldDef[]} form={form} ns="pv" />
       {p.design.on && <div className="design"><label className="chk chk--big"><input type="checkbox" /><span>نیاز به طراحی یا بازطراحی دارم</span></label></div>}
       <div className="req-submit"><button className="btn btn--teal btn--lg" type="button" data-close><Icon n="check" />ثبت درخواست</button></div>
     </>
@@ -372,13 +372,13 @@ function ContentTab({ tab }: { tab: CtKey }) {
         {tab === "contact" && <>
           <section className="tile box"><h3>راه‌های تماس</h3><div className="fields">
             <Inp ed={ed} k="c.phone" label="تلفن (شکل نمایش)" /><Inp ed={ed} k="c.tel" label="تلفن برای دکمه تماس" o={{ ltr: true, ph: "+982136058728" }} />
-            <Inp ed={ed} k="c.whatsapp" label="شماره واتساپ (بدون +)" o={{ ltr: true }} /><Inp ed={ed} k="c.email" label="ایمیل" o={{ ltr: true }} />
+            <Inp ed={ed} k="c.whatsapp" label="شماره تلگرام (بدون +)" o={{ ltr: true }} /><Inp ed={ed} k="c.email" label="ایمیل" o={{ ltr: true }} />
             <Inp ed={ed} k="c.address" label="نشانی دفتر مرکزی و شوروم" o={{ full: true }} /><Inp ed={ed} k="c.workshop" label="نشانی کارگاه چاپ" o={{ full: true }} />
             <Inp ed={ed} k="c.hours" label="ساعات کاری" o={{ area: true, full: true, help: "هر خط یک ردیف" }} /></div></section>
           <section className="tile box"><h3>شبکه‌های اجتماعی</h3><div className="fields"><Inp ed={ed} k="c.instagram" label="اینستاگرام" o={{ ltr: true }} /><Inp ed={ed} k="c.telegram" label="تلگرام" o={{ ltr: true }} /><Inp ed={ed} k="c.bale" label="بله" o={{ ltr: true }} /><Inp ed={ed} k="c.eitaa" label="ایتا" o={{ ltr: true }} /></div></section>
         </>}
         {tab === "experts" && <section className="tile box"><h3>کارشناسان</h3><p className="help">در صفحه‌های «تماس با ما» و «درباره ما» نمایش داده می‌شوند.</p>
-          <Rows ed={ed} path="experts" cols={[{ k: "name", label: "نام" }, { k: "role", label: "سمت" }, { k: "scope", label: "حوزه کاری", full: true }, { k: "phone", label: "تلفن", ltr: true }, { k: "whatsapp", label: "واتساپ (بدون +)", ltr: true }]}
+          <Rows ed={ed} path="experts" cols={[{ k: "name", label: "نام" }, { k: "role", label: "سمت" }, { k: "scope", label: "حوزه کاری", full: true }, { k: "phone", label: "تلفن", ltr: true }, { k: "whatsapp", label: "شماره تلگرام (بدون +)", ltr: true }]}
             add="افزودن کارشناس" blank={() => ({ id: uid("e"), name: "", role: "", scope: "", phone: d.settings.contact.tel, whatsapp: d.settings.contact.whatsapp })} /></section>}
         {tab === "clients" && <section className="tile box"><h3>لوگوی مشتریان</h3><p className="help">«اندازه نسبی» برای هم‌قدکردن لوگوهای کشیده و مربعی است (۱ یعنی اندازه معمول).</p>
           <Rows ed={ed} path="clients" cols={[{ k: "logo", label: "لوگو", type: "image" }, { k: "name", label: "نام برند" }, { k: "h", label: "اندازه نسبی", num: true }]} add="افزودن لوگو" blank={() => ({ id: uid("k"), name: "", logo: "", h: 1 })} /></section>}

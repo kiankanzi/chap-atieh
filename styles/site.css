@@ -35,7 +35,7 @@
   --side:104px;          /* پهنای نوار کناری */
   --r:28px;              /* گردی کاشی‌ها */
   --r-sm:16px;           /* گردی دکمه و فیلد */
-  --gap:16px;
+  --gap:12px;
 }
 
 *,*::before,*::after{box-sizing:border-box}
@@ -83,8 +83,8 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .chipbtn{padding:.45em 1.1em;border-radius:14px;background:var(--white);border:1px solid var(--line-2);font-size:.9rem;font-weight:600;transition:background-color .25s,color .25s,border-color .25s}
 .chipbtn:hover{border-color:var(--ink)}
 .chipbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
-.sec{margin-top:clamp(56px,7vw,104px)}
-.sec-hd{display:flex;align-items:end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:24px}
+.sec{margin-top:clamp(36px,4.5vw,64px)}
+.sec-hd{display:flex;align-items:end;justify-content:space-between;gap:16px 24px;flex-wrap:wrap;margin-bottom:16px}
 .sec-hd h2{font-size:clamp(1.6rem,2.9vw,2.5rem)}
 .sec-hd p{color:var(--muted);max-width:66ch}
 
@@ -109,7 +109,7 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .inner{max-width:1320px;margin-inline:auto}
 
 /* ── نوار بالا ── */
-.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding-block:14px;background:color-mix(in srgb,var(--paper-2) 82%,transparent);backdrop-filter:blur(14px)}
+.top{position:sticky;top:0;z-index:40;display:flex;align-items:center;gap:12px;padding-block:10px;background:color-mix(in srgb,var(--paper-2) 82%,transparent);backdrop-filter:blur(14px)}
 .top-logo{display:none;align-items:center;gap:8px;font-weight:800}
 .top-logo img{height:40px}
 .search{flex:1;max-width:460px;position:relative}
@@ -137,8 +137,8 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .ft a:hover{color:var(--teal-deep)}
 
 /* ── ظاهرشدن هنگام اسکرول ── */
-.js [data-reveal]{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:var(--d,0ms)}
-.js [data-reveal="scale"]{transform:scale(.92)}
+.js [data-reveal]{opacity:0;transform:translateY(10px);transition:opacity .5s var(--ease-out),transform .5s var(--ease-out);transition-delay:var(--d,0ms)}
+.js [data-reveal="scale"]{transform:scale(.97)}
 .js [data-reveal].is-in{opacity:1;transform:none}
 
 /* ── پرسش و پاسخ ── */

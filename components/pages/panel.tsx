@@ -232,7 +232,7 @@ function Account({ me }: { me: Me }) {
       <form className="tile box" id="acc-form" noValidate onSubmit={save} ref={form.ref}><h3>مشخصات من</h3>
         <div className="field full"><span className="lbl">شماره موبایل (برای ورود)</span><p className="ro ltr">{fa(me.phone)}</p></div>
         <Fields fields={profileFields} form={form} ns="ac" />
-        <div className="row-end"><button className={"btn btn--teal" + (busy ? " is-busy" : "")} type="submit" disabled={busy}><Icon n="check" />ذخیره تغییرات</button></div></form>
+        <div className="row-end stick"><button className={"btn btn--teal" + (busy ? " is-busy" : "")} type="submit" disabled={busy}><Icon n="check" />ذخیره تغییرات</button></div></form>
       <div>
         <section className="tile box"><h3>ورودهای اخیر</h3><ul className="logins">{me.logins.length ? me.logins.map((t, i) => <li key={i}><Icon n="clock" />{jtime(t)}</li>) : <li>—</li>}</ul></section>
         <section className="tile box" style={{ marginTop: "var(--gap)" }}><h3>نقش و دسترسی</h3><p>{roleInfo(me.role).label}</p><p className="help">عضویت از {jdate(me.createdAt)}</p>

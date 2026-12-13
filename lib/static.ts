@@ -11,7 +11,7 @@ export const HERO = {
 };
 export type Stat = { n?: number; pre?: string; suf?: string; text?: string; label: string };
 export const STATS: Stat[] = [
-  { n: 20, pre: "+", suf: " سال", label: "سابقه در بورس چاپ" },
+  { n: 30, pre: "+", suf: " سال", label: "سابقه در بورس چاپ" },
   { n: 150, pre: "+", suf: "", label: "محصول چاپی" },
   { text: "رایگان", label: "مشاوره و کارشناسی اولیه" },
 ];

@@ -37,7 +37,13 @@ const ICONS: Record<string, string> = {
     refresh: '<path d="M23 4v6h-6M1 20v-6h6"/><path d="M3.5 9a9 9 0 0 1 14.9-3.4L23 10M1 14l4.6 4.4A9 9 0 0 0 20.5 15"/>',
     money: '<rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/>',
     sms: '<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2"/>',
-  };
+      telegram: '<path d="M21.2 4.4 2.9 11.5c-.9.4-.9 1.3 0 1.6l4.5 1.5 1.8 5.4c.2.7 1 .9 1.6.4l2.5-2.1 4.7 3.4c.6.5 1.5.1 1.6-.6l3-15.1c.2-.9-.6-1.6-1.4-1.3z"/><path d="m7.4 14.6 10.1-7.3-6.8 8.8"/>',
+    instagram: '<rect x="3" y="3" width="18" height="18" rx="5.2"/><circle cx="12" cy="12" r="4.1"/><path d="M17.4 6.6h.01"/>',
+    bale: '<path d="M12 3.2a8.8 8.8 0 1 1-4.6 16.3L3.6 20.6l1.1-3.7A8.8 8.8 0 0 1 12 3.2z"/><path d="M8 10.6c0 2.4 1.8 3.8 4 3.8s4-1.4 4-3.8"/><path d="M12 17.1h.01"/>',
+    eitaa: '<rect x="3.2" y="3.2" width="17.6" height="17.6" rx="6"/><path d="M8.6 15.2c1.9 1.6 5.4 1.5 7.1-.9"/><path d="M8.4 9.6c.9-1.6 2.8-2.2 4.4-1.4"/><path d="M15.6 9.4h.01"/>',
+    calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
+    chev: '<path d="m9 6 6 6-6 6"/>',
+};
 export type IconName = keyof typeof ICONS;
 
 export function Icon({ n, cls = "" }: { n: string; cls?: string }) {

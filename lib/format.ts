@@ -35,3 +35,6 @@ export const fullName = (u: { first?: string; last?: string; phone?: string } | 
   u ? `${u.first || ""} ${u.last || ""}`.trim() || "کاربر " + fa(u.phone || "") : "کاربر حذف‌شده";
 export const uid = (p: string) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
 export const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
+
+/** پیوند گفت‌وگو در تلگرام با شماره تلفن (t.me/+98…)؛ شماره در تنظیمات با نام قدیمی whatsapp ذخیره شده است */
+export const tg = (num: string | number | undefined | null) => "https://t.me/+" + String(num || "").replace(/\D/g, "");
