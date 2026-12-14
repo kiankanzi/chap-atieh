@@ -74,6 +74,37 @@ async function login(phone) {
   await mp.screenshot({ path: ROOT_DIR + '/tests/.shots/alerts-phone.png' });
   ok('phone: no sideways scroll on the staff page', await mp.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
 
+  // site content: the seven step descriptions and the 9 home products
+  await pg.goto(BASE + '/admin/content', { waitUntil: 'networkidle' });
+  await pg.click('#ct-chips button:has-text("هفت گام سفارش")');
+  await pg.waitForSelector('#ed textarea');
+  ok('content: seven step descriptions to edit, filled in', (await pg.$$eval('#ed textarea', (l) => l.length === 7 && l.every((t) => t.value.trim().length > 5))));
+  const mine = 'متن آزمایشی گام اول که مدیر در پنل نوشته است';
+  await pg.fill('#ed textarea >> nth=0', mine);
+  await pg.click('.savebar .btn');
+  await pg.waitForSelector('.toast');
+  const hp = await ctx.newPage();
+  await hp.goto(BASE + '/', { waitUntil: 'networkidle' });
+  ok('home shows the description the admin wrote', (await hp.textContent('#steps .st >> nth=0')).includes(mine));
+  await hp.close();
+  await pg.click('#ct-chips button:has-text("محصولات صفحه اصلی")');
+  await pg.waitForSelector('#feat-n');
+  const feat = (await call('site', null, adm.cookie)).site.settings.featuredProducts.length;
+  ok('home products tab: counter shows how many of 9', (await pg.textContent('#feat-n')).includes('از ۹') && (await pg.textContent('#feat-n')).startsWith(String(feat).replace(/\d/g, (x) => '۰۱۲۳۴۵۶۷۸۹'[x])));
+  if (feat >= 9) {
+    ok('home products tab: full list hides the add box', (await pg.$('#add-feat')) === null && (await pg.$('#feat-full')) !== null);
+    await pg.click('#ed .row--line >> nth=8 >> button[aria-label="حذف"]');
+    ok('removing one brings the add box back (not saved)', (await pg.$('#add-feat')) !== null && (await pg.textContent('#feat-n')).startsWith('۸'));
+    await pg.goto(BASE + '/admin/products', { waitUntil: 'networkidle' });
+    await pg.waitForSelector('#feat-count');
+    const sw = await pg.$$eval('td[data-l="صفحه اصلی"] input', (l) => ({ on: l.filter((i) => i.checked).length, off: l.filter((i) => !i.checked).length, offDisabled: l.filter((i) => !i.checked && i.disabled).length }));
+    ok('products table: home count shown; other products cannot be switched on', /۹ از ۹/.test(await pg.textContent('#feat-count')) && sw.on === 9 && sw.off === sw.offDisabled, sw);
+    const site1 = (await call('site', null, adm.cookie)).site, outsideId = site1.products.map((x) => x.id).find((id) => !site1.settings.featuredProducts.includes(id));
+    await pg.goto(BASE + '/admin/products/' + encodeURIComponent(outsideId), { waitUntil: 'networkidle' });
+    await pg.waitForSelector('.field--sw');
+    ok('product editor: home switch disabled with an explanation when the home page is full', (await pg.$('#feat-full-ed')) !== null && (await pg.locator('label.sw', { hasText: 'پرفروش‌ترین‌ها' }).locator('input').isDisabled()));
+  }
+
   // admin pages that refresh the content when they open must do it once, not in a loop
   for (const path of ['/admin/products', '/admin/articles', '/admin/content', '/admin/samples']) {
     let n = 0;

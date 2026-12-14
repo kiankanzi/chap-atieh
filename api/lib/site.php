@@ -232,11 +232,25 @@ function product_clean($in, array $filters): array
     ];
 }
 
+/** صفحه اصلی حداکثر این تعداد محصول نشان می‌دهد (بخش «پرفروش‌ترین‌ها») */
+const HOME_PRODUCTS_MAX = 9;
+
+/** پیش از افزودن محصولی به صفحه اصلی: اگر فهرست پر است و این محصول در آن نیست، خطا */
+function featured_room(string $id): void
+{
+    $list = (array) (((array) doc_get('settings', []))['featuredProducts'] ?? []);
+    if (!in_array($id, $list, true) && count($list) >= HOME_PRODUCTS_MAX) {
+        fail('featured_full', 'صفحه اصلی حداکثر ' . fa_digits(HOME_PRODUCTS_MAX) . ' محصول دارد. اول یکی از محصولات صفحه اصلی را بردارید.', 409);
+    }
+}
+
 function set_featured(string $id, bool $on, array $me): void
 {
     $s = (array) doc_get('settings', []);
-    $list = array_values(array_filter((array) ($s['featuredProducts'] ?? []), function ($x) use ($id) { return $x !== $id; }));
-    if ($on) $list[] = $id;
+    $list = array_values((array) ($s['featuredProducts'] ?? []));
+    /* محصولی که از قبل در صفحه اصلی است جای خود را نگه می‌دارد؛ محصول تازه به آخر فهرست می‌رود */
+    if ($on) { if (!in_array($id, $list, true)) $list[] = $id; }
+    else $list = array_values(array_filter($list, function ($x) use ($id) { return $x !== $id; }));
     $s['featuredProducts'] = $list;
     doc_set('settings', $s, (int) $me['id']);
 }
@@ -248,6 +262,7 @@ function products_save(array $in): void
     $data = product_clean($raw, (array) doc_get('filters', []));
     $id = is_string($raw['id'] ?? null) ? $raw['id'] : '';
     $active = !array_key_exists('active', $raw) || !empty($raw['active']);
+    if (!empty($in['featured'])) featured_room($id);
     in_tx(function () use (&$id, $data, $active, $in, $me) {
         if ($id === '') {
             $id = 'p' . next_seq();
@@ -268,6 +283,7 @@ function products_flags(array $in): void
     $me = need_cap('products');
     $id = is_string($in['id'] ?? null) ? $in['id'] : '';
     if (!product_row($id)) fail('notfound', 'این محصول پیدا نشد.', 404);
+    if (!empty($in['featured'])) featured_room($id);
     if (array_key_exists('active', $in)) q('UPDATE products SET active = ?, updated_at = ? WHERE id = ?', [!empty($in['active']) ? 1 : 0, now(), $id]);
     if (array_key_exists('featured', $in)) set_featured($id, !empty($in['featured']), $me);
     site_saved($me);
@@ -414,7 +430,15 @@ function content_save(array $in): void
 
     if ($key === 'featured') {
         $ids = q('SELECT id FROM products')->fetchAll(PDO::FETCH_COLUMN);
-        $settings['featuredProducts'] = array_values(array_unique(array_intersect(array_filter($v, 'is_string'), $ids)));
+        $list = array_values(array_unique(array_intersect(array_filter($v, 'is_string'), $ids)));
+        if (count($list) > HOME_PRODUCTS_MAX) invalid('صفحه اصلی حداکثر ' . fa_digits(HOME_PRODUCTS_MAX) . ' محصول دارد.', 'featured');
+        $settings['featuredProducts'] = $list;
+        doc_set('settings', $settings, $by);
+    } elseif ($key === 'steps') {
+        /* توضیح هر کدام از هفت گام سفارش در صفحه اصلی (عنوان گام‌ها ثابت است)؛ خالی یعنی متن پیش‌فرض */
+        $steps = [];
+        foreach (array_slice(array_values($v), 0, 7) as $x) $steps[] = clean(is_string($x) ? $x : '', 220);
+        $settings['steps'] = array_pad($steps, 7, '');
         doc_set('settings', $settings, $by);
     } elseif ($key === 'about') {
         $settings['about'] = ['title' => clean($v['title'] ?? '', 200), 'body' => clean_text($v['body'] ?? '', 10000)];

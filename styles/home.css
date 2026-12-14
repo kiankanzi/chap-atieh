@@ -86,11 +86,6 @@
 .st-cta{background:var(--copper-soft);border-color:var(--copper-soft);color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:14px}
 .st-cta h3{font-family:var(--display);font-weight:var(--dw);font-size:1.5rem;margin:0}
 .st-cta:hover{background:var(--ink);border-color:var(--ink);color:var(--white)}
-/* گام‌های کار در یک ردیف فشرده (صفحه اصلی)؛ توضیح هر گام با نگه‌داشتن نشانگر */
-.steps-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;counter-reset:none}
-.steps-row::-webkit-scrollbar{display:none}
-.steps-row li{flex:1 0 auto;display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:var(--white);border:1px solid var(--line);font-weight:700;font-size:.9rem;white-space:nowrap}
-.steps-row .disp{color:var(--copper);font-size:1.25rem;line-height:1}
 
 /* ── نمونه کارها ── */
 .mosaic{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:clamp(150px,15vw,210px);grid-auto-flow:dense;gap:var(--gap)}

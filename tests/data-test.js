@@ -103,6 +103,11 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
       { id: 'due', type: 'date', label: 'تاریخ' }, { id: 'fin', type: 'checks', label: 'خدمات', options: ['سلفون', 'طلاکوب'] }, { id: 'desc', type: 'textarea', label: 'توضیح' },
     ],
   };
+  // the home page already shows 9 products (the seed): a 10th is refused before anything is saved
+  r = await call('admin/products/save', { product: np, featured: true }, { cookie: con.cookie });
+  ok('new product for a full home page (9) → 409, nothing saved', r.s === 409 && r.j.error === 'featured_full' && (await call('site', null, { cookie: con.cookie })).j.site.products.length === site0.products.length, r.text);
+  r = await call('admin/products/flags', { id: site0.settings.featuredProducts[8], featured: false }, { cookie: con.cookie });
+  ok('removing one product from the home page', r.s === 200 && r.j.site.settings.featuredProducts.length === 8);
   r = await call('admin/products/save', { product: np, featured: true }, { cookie: con.cookie });
   const pid = r.j.id, sp = r.j.ok ? r.j.site.products.find((p) => p.id === pid) : {};
   ok('new product saved with a server id, placed last', r.s === 200 && /^p\d+$/.test(pid) && r.j.site.products[r.j.site.products.length - 1].id === pid, r.text);
@@ -110,7 +115,14 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('only images from the site folders are kept', JSON.stringify(sp.images) === JSON.stringify(['assets/img/labels.jpg', 'uploads/abc.webp']), JSON.stringify(sp.images));
   ok('product filters limited to real groups and options', JSON.stringify(sp.filters) === JSON.stringify({ cat: ['c3'], time: [], fin: [] }), JSON.stringify(sp.filters));
   ok('form cleaned: duplicate ids fixed, options de-duplicated, size dims filled', sp.form.length === 8 && new Set(sp.form.map((f) => f.id)).size === 8 && JSON.stringify(sp.form[1].options) === JSON.stringify(['PVC', 'کاغذ']) && JSON.stringify(sp.form[2].dims) === JSON.stringify(['عرض', 'عرض', 'عمق']) && sp.form[2].unit === 'میلی‌متر', JSON.stringify(sp.form.slice(0, 3)));
-  ok('featured flag added the product to the home list', r.j.site.settings.featuredProducts.includes(pid));
+  ok('featured flag added the product to the end of the home list', r.j.site.settings.featuredProducts.length === 9 && r.j.site.settings.featuredProducts[8] === pid);
+  const homeBefore = JSON.stringify(r.j.site.settings.featuredProducts);
+  r = await call('admin/products/save', { product: Object.assign({}, sp), featured: true }, { cookie: con.cookie });
+  ok('saving a product already on the home page keeps its place', r.s === 200 && JSON.stringify(r.j.site.settings.featuredProducts) === homeBefore, JSON.stringify(r.j.site.settings.featuredProducts));
+  r = await call('admin/products/flags', { id: site0.settings.featuredProducts[0], featured: true }, { cookie: con.cookie });
+  ok('switching on a product already on a full home page is fine and keeps the order', r.s === 200 && JSON.stringify(r.j.site.settings.featuredProducts) === homeBefore);
+  const outsider = site0.products.map((p) => p.id).find((id) => !r.j.site.settings.featuredProducts.includes(id) && id !== pid);
+  r = await call('admin/products/flags', { id: outsider, featured: true }, { cookie: con.cookie }); ok('switch on a 10th home product → 409', r.s === 409 && r.j.error === 'featured_full');
   const szId = sp.form[2].id, selId = sp.form[1].id;
 
   // ── فیلترها
@@ -140,9 +152,22 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   r = await call('admin/content/save', { key: 'contact', value: { phone: '۰۲۱-۱۲۳۴', tel: '+98 21 1234', whatsapp: '+98 910 000 0000', email: 'bad', address: 'تهران', hours: 'شنبه\nیکشنبه', instagram: 'javascript:alert(1)', telegram: 'https://t.me/x' } }, { cookie: con.cookie });
   const ct = r.j.site.settings.contact;
   ok('contact cleaned: unsafe link and bad email dropped, numbers normalised', r.s === 200 && ct.instagram === '' && ct.telegram === 'https://t.me/x' && ct.email === '' && ct.tel === '+98211234' && ct.whatsapp === '989100000000' && ct.hours === 'شنبه\nیکشنبه', JSON.stringify(ct));
-  ok('contact save kept about and featured', r.j.site.settings.about.title === site0.settings.about.title && r.j.site.settings.featuredProducts.length === 10);
+  ok('contact save kept about and featured', r.j.site.settings.about.title === site0.settings.about.title && r.j.site.settings.featuredProducts.length === 9);
   r = await call('admin/content/save', { key: 'featured', value: ['catalog', 'ghost', pid, 'catalog'] }, { cookie: con.cookie });
   ok('featured list keeps only real products, in order', JSON.stringify(r.j.site.settings.featuredProducts) === JSON.stringify(['catalog', pid]), JSON.stringify(r.j.site.settings.featuredProducts));
+  const ten = site0.products.map((p) => p.id).slice(0, 10);
+  r = await call('admin/content/save', { key: 'featured', value: ten }, { cookie: con.cookie }); ok('home list of 10 products → 422', r.s === 422 && r.j.field === 'featured');
+  r = await call('admin/content/save', { key: 'featured', value: ten.slice(0, 9).reverse() }, { cookie: con.cookie });
+  ok('home list of 9 saved in the chosen order', r.s === 200 && JSON.stringify(r.j.site.settings.featuredProducts) === JSON.stringify(ten.slice(0, 9).reverse()));
+  // the seven order steps on the home page: descriptions only, 7 entries
+  r = await call('admin/content/save', { key: 'steps', value: ['  مشاوره با کارشناس ما  ', 'ی'.repeat(300), 5] }, { cookie: con.cookie });
+  const stp = r.j.site && r.j.site.settings.steps;
+  ok('step descriptions saved: always 7, trimmed, length-capped, non-text dropped', r.s === 200 && stp.length === 7 && stp[0] === 'مشاوره با کارشناس ما' && stp[1].length === 220 && stp[2] === '' && stp[6] === '', JSON.stringify(stp));
+  r = await call('admin/content/save', { key: 'steps', value: 'not a list' }, { cookie: con.cookie }); ok('step descriptions must be a list → 422', r.s === 422);
+  r = await call('admin/content/save', { key: 'steps', value: ['x'] }, { cookie: sales.cookie }); ok('sales cannot change the steps → 403', r.s === 403);
+  const stepsText = ['نیاز شما را می‌شنویم.', 'پیش‌فاکتور می‌گیرید.', 'ماکت آماده می‌شود.', 'زینک ساخته می‌شود.', 'چاپ می‌شود.', 'خدمات تکمیلی انجام می‌شود.', 'ارسال می‌شود.'];
+  r = await call('admin/content/save', { key: 'steps', value: stepsText }, { cookie: con.cookie });
+  ok('seven step descriptions saved and shared in the site data', JSON.stringify(r.j.site.settings.steps) === JSON.stringify(stepsText) && JSON.stringify((await call('site')).j.site.settings.steps) === JSON.stringify(stepsText));
   r = await call('admin/content/save', { key: 'faqs', value: [{ q: 'پرسش؟', a: 'پاسخ' }, { q: '', a: 'x' }] }, { cookie: con.cookie }); ok('faqs saved; empty rows dropped', r.j.site.faqs.length === 1);
   r = await call('admin/content/save', { key: 'experts', value: [{ name: 'نادر', role: 'کارشناس', phone: '021-1234', whatsapp: '98910' }, { name: '' }] }, { cookie: con.cookie }); ok('experts saved', r.j.site.experts.length === 1 && r.j.site.experts[0].phone === '0211234');
   r = await call('admin/content/save', { key: 'clients', value: [{ name: 'برند', logo: 'assets/clients/pepsi.png', h: '1.4' }, { name: 'x', logo: 'http://x/y.png' }] }, { cookie: con.cookie }); ok('clients saved; foreign logo dropped', r.j.site.clients.length === 1 && r.j.site.clients[0].h === 1.4);

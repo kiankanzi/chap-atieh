@@ -16,6 +16,7 @@ import { useSite } from "@/lib/site";
 import { toast } from "@/lib/stores";
 import { FIELD_TYPES, OPTION_TYPES, SIZE_DIMS, isSize } from "@/lib/constants";
 import type { Article, Field, Product, Site } from "@/lib/types";
+import { HOME_PRODUCTS_MAX, STEPS, stepText } from "@/lib/static";
 
 const PRICE = { none: "بدون قیمت", fixed: "قیمت ثابت", range: "بازه قیمت" } as const;
 const TYPE: Record<string, string> = Object.fromEntries(FIELD_TYPES.map((t) => [t.id, t.label]));
@@ -38,6 +39,8 @@ export function AdminProducts() {
   const d = site!, g0 = d.filters[0];
   const isFeat = (id: string) => over[id]?.featured ?? d.settings.featuredProducts.includes(id);
   const isOn = (p: Product) => over[p.id]?.active ?? p.active;
+  /* صفحه اصلی حداکثر ۹ محصول دارد: وقتی پر است، کلید محصولات دیگر خاموش و غیرفعال می‌ماند */
+  const featCount = d.products.filter((p) => isFeat(p.id)).length, featFull = featCount >= HOME_PRODUCTS_MAX;
   const flag = async (id: string, body: { active?: boolean; featured?: boolean }) => {
     if (busy) return;
     setBusy(id); setOver((o) => ({ ...o, [id]: { ...o[id], ...body } }));
@@ -47,13 +50,14 @@ export function AdminProducts() {
   };
   return (
     <Frame cur="/admin/products" title="محصولات" side={<Link className="btn btn--sand" href="/admin/products/new"><Icon n="plus" />محصول جدید</Link>}>
+      <p className="help" id="feat-count">صفحه اصلی: {fa(featCount)} از {fa(HOME_PRODUCTS_MAX)} محصول{featFull ? "؛ برای افزودن محصول دیگر، اول یکی را از صفحه اصلی بردارید." : ""} ترتیب آن‌ها را در «محتوای سایت ← محصولات صفحه اصلی» تعیین کنید.</p>
       <div className="tbl-wrap tile"><table className="tbl"><thead><tr><th>محصول</th><th>{g0 ? g0.name : "دسته"}</th><th>قیمت</th><th>فرم</th><th>صفحه اصلی</th><th>نمایش</th><th /></tr></thead><tbody>
         {d.products.map((p) => (
           <tr key={p.id} className={isOn(p) ? undefined : "off"}>
             <td data-l="محصول"><Link className="pcell" href={`/admin/products/${encodeURIComponent(p.id)}`}><span className="thumb"><Pimg p={p} /></span><b>{p.name}</b></Link></td>
             <td data-l={g0 ? g0.name : "دسته"}>{g0 ? g0.options.filter((o) => (p.filters[g0.id] || []).includes(o.id)).map((o) => o.label).join("، ") || "—" : "—"}</td>
             <td data-l="قیمت">{priceText(p) || PRICE.none}</td><td data-l="فرم">{fa(p.form.length)} فیلد</td>
-            <td data-l="صفحه اصلی"><label className="sw sw--bare"><input type="checkbox" checked={isFeat(p.id)} disabled={!!busy && busy !== p.id} aria-label={`نمایش ${p.name} در صفحه اصلی`} onChange={(e) => flag(p.id, { featured: e.target.checked })} /><i /></label></td>
+            <td data-l="صفحه اصلی"><label className="sw sw--bare"><input type="checkbox" checked={isFeat(p.id)} disabled={(!!busy && busy !== p.id) || (featFull && !isFeat(p.id))} title={featFull && !isFeat(p.id) ? `صفحه اصلی ${fa(HOME_PRODUCTS_MAX)} محصول دارد` : undefined} aria-label={`نمایش ${p.name} در صفحه اصلی`} onChange={(e) => flag(p.id, { featured: e.target.checked })} /><i /></label></td>
             <td data-l="نمایش"><label className="sw sw--bare"><input type="checkbox" checked={isOn(p)} disabled={!!busy && busy !== p.id} aria-label={`نمایش ${p.name} در سایت`} onChange={(e) => flag(p.id, { active: e.target.checked })} /><i /></label></td>
             <td className="tbl-act"><Link className="iconbtn" href={`/product/${encodeURIComponent(p.id)}`} aria-label="دیدن در سایت"><Icon n="eye" /></Link><Link className="iconbtn" href={`/admin/products/${encodeURIComponent(p.id)}`} aria-label="ویرایش"><Icon n="edit" /></Link></td>
           </tr>
@@ -95,6 +99,8 @@ function ProductEditor({ src0 }: { src0: Product | null }) {
     return { p, featured: !isNew && d.settings.featuredProducts.includes(p.id) };
   });
   const p = ed.st.p, mode = p.price.mode;
+  /* صفحه اصلی پر است و این محصول در آن نیست */
+  const featFull = !(src0 && d.settings.featuredProducts.includes(src0.id)) && d.settings.featuredProducts.length >= HOME_PRODUCTS_MAX;
   useTitle(isNew ? "محصول جدید" : "ویرایش " + (src0?.name || ""));
 
   const preview = () => modal("پیش‌نمایش فرم " + (p.name || "محصول"), () => <Preview p={clone(p)} />, true);
@@ -158,7 +164,8 @@ function ProductEditor({ src0 }: { src0: Product | null }) {
           <div className="fb-add"><b>افزودن فیلد</b><div className="chips">{FIELD_TYPES.map((t) => <button key={t.id} type="button" className="chipbtn" onClick={() => ed.add("p.form", newField(t.id))}><Icon n="plus" />{t.label}</button>)}</div></div>
           <button type="button" className="btn btn--line" onClick={preview}><Icon n="eye" />پیش‌نمایش فرم</button></section>
 
-        <section className="tile box"><h3>نمایش</h3><div className="field--sw"><Sw ed={ed} k="p.active" label="نمایش در سایت" /><Sw ed={ed} k="featured" label="نمایش در «پرفروش‌ترین‌ها»ی صفحه اصلی" /></div></section>
+        <section className="tile box"><h3>نمایش</h3><div className="field--sw"><Sw ed={ed} k="p.active" label="نمایش در سایت" /><Sw ed={ed} k="featured" label="نمایش در «پرفروش‌ترین‌ها»ی صفحه اصلی" disabled={featFull} /></div>
+          {featFull && <p className="help" id="feat-full-ed">صفحه اصلی {fa(HOME_PRODUCTS_MAX)} محصول دارد؛ برای افزودن این محصول، اول یکی را از «محتوای سایت ← محصولات صفحه اصلی» بردارید.</p>}</section>
       </div>
       <SaveBar back="/admin/products" label="ذخیره محصول" busy={busy === "save"} onSave={save}>
         {!isNew && <button className={"btn btn--line danger" + (busy === "del" ? " is-busy" : "")} type="button" disabled={!!busy} onClick={remove}><Icon n="trash" />حذف محصول</button>}
@@ -326,7 +333,7 @@ function SamplesEditor() {
 }
 
 /* ════════ محتوای سایت ════════ */
-const CT = [["home", "صفحه اصلی"], ["faq", "پرسش‌های رایج"], ["about", "درباره ما"], ["contact", "تماس و ساعات کاری"], ["experts", "کارشناسان"], ["clients", "لوگوی مشتریان"]] as const;
+const CT = [["home", "محصولات صفحه اصلی"], ["steps", "هفت گام سفارش"], ["faq", "پرسش‌های رایج"], ["about", "درباره ما"], ["contact", "تماس و ساعات کاری"], ["experts", "کارشناسان"], ["clients", "لوگوی مشتریان"]] as const;
 type CtKey = (typeof CT)[number][0];
 export function AdminContent() {
   const x = useAdmin(["content"]), [tab, setTab] = useState<CtKey>("home");
@@ -343,12 +350,14 @@ function ContentTab({ tab }: { tab: CtKey }) {
   const ed = useEditor<any>(() => ({
     featured: d.settings.featuredProducts.filter((id) => d.products.some((p) => p.id === id)), faqs: clone(d.faqs), about: clone(d.settings.about),
     c: clone(d.settings.contact), experts: clone(d.experts), clients: clone(d.clients),
+    steps: STEPS.map((_, i) => stepText(d.settings.steps, i)),
   }));
   const [addFeat, setAddFeat] = useState("");
   const value = () => {
     const s = clone(ed.st);
     switch (tab) {
       case "home": return { key: "featured", value: s.featured };
+      case "steps": return { key: "steps", value: s.steps.map((x: string) => x.trim()) };
       case "faq": return { key: "faqs", value: s.faqs.filter((f: { q: string; a: string }) => f.q.trim() && f.a.trim()) };
       case "about": return { key: "about", value: s.about };
       case "contact": return { key: "contact", value: s.c };
@@ -361,11 +370,16 @@ function ContentTab({ tab }: { tab: CtKey }) {
   return (
     <>
       <div className="ed" id="ed">
-        {tab === "home" && <section className="tile box"><h3>محصولات «پرفروش‌ترین‌ها» در صفحه اصلی</h3><p className="help">به همین ترتیب نمایش داده می‌شوند. نمونه کارهای صفحه اصلی را در بخش «نمونه کارها» انتخاب کنید.</p>
+        {tab === "home" && <section className="tile box"><h3>محصولات صفحه اصلی <span className={"count" + (ed.st.featured.length > HOME_PRODUCTS_MAX ? " count--over" : "")} id="feat-n">{fa(ed.st.featured.length)} از {fa(HOME_PRODUCTS_MAX)}</span></h3>
+          <p className="help">همین محصولات، به همین ترتیب، در بخش «پرفروش‌ترین محصولات چاپی» صفحه اصلی نمایش داده می‌شوند (حداکثر {fa(HOME_PRODUCTS_MAX)} محصول). با دکمه‌های بالا و پایین ترتیب را عوض کنید. نمونه کارهای صفحه اصلی را در بخش «نمونه کارها» انتخاب کنید.</p>
           <div className="rows">{ed.st.featured.map((id: string, i: number) => <div className="row row--line" key={id}><b>{fa(i + 1)}. {name(id)}</b><Tools ed={ed} path="featured" i={i} n={ed.st.featured.length} /></div>)}</div>
+          {ed.st.featured.length >= HOME_PRODUCTS_MAX ? <p className="help" id="feat-full">{ed.st.featured.length > HOME_PRODUCTS_MAX ? `بیش از ${fa(HOME_PRODUCTS_MAX)} محصول انتخاب شده است؛ پیش از ذخیره چند تا را بردارید.` : `فهرست پر است؛ برای افزودن محصول دیگر، اول یکی را بردارید.`}</p> :
           <div className="addline"><select className="inp" id="add-feat" aria-label="محصول" value={addFeat} onChange={(e) => setAddFeat(e.target.value)}><option value="">افزودن محصول…</option>
             {d.products.filter((p) => p.active && !ed.st.featured.includes(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-            <button type="button" className="btn btn--line" onClick={() => { if (addFeat) { ed.add("featured", addFeat); setAddFeat(""); } }}><Icon n="plus" />افزودن</button></div></section>}
+            <button type="button" className="btn btn--line" onClick={() => { if (addFeat) { ed.add("featured", addFeat); setAddFeat(""); } }}><Icon n="plus" />افزودن</button></div>}</section>}
+        {tab === "steps" && <section className="tile box"><h3>هفت گام سفارش در صفحه اصلی</h3>
+          <p className="help">عنوان گام‌ها ثابت است؛ توضیحی که زیر هر گام نمایش داده می‌شود را این‌جا بنویسید (کوتاه، یک یا دو جمله). اگر توضیحی را خالی بگذارید، متن پیش‌فرض نمایش داده می‌شود.</p>
+          <div className="fields">{STEPS.map((s, i) => <Inp key={i} ed={ed} k={`steps.${i}`} label={`${fa(i + 1)}. ${s.t}`} o={{ area: true, full: true, rows: 2 }} />)}</div></section>}
         {tab === "faq" && <section className="tile box"><h3>پرسش‌های رایج</h3><p className="help">چهار پرسش اول در صفحه اصلی هم دیده می‌شوند.</p>
           <Rows ed={ed} path="faqs" cols={[{ k: "q", label: "پرسش", full: true }, { k: "a", label: "پاسخ", area: true, full: true }]} add="افزودن پرسش" blank={() => ({ id: uid("q"), q: "", a: "" })} /></section>}
         {tab === "about" && <section className="tile box"><h3>متن درباره ما</h3><div className="fields"><Inp ed={ed} k="about.title" label="عنوان" o={{ full: true }} /><Inp ed={ed} k="about.body" label="متن" o={{ area: true, full: true, rows: 10, help: "هر خط یک بند جدا می‌شود." }} /></div></section>}

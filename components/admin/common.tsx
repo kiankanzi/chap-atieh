@@ -113,8 +113,8 @@ function LinesArea({ value, rows, onChange }: { value: string[]; rows: number; o
   const [text, setText] = useState(value.join("\n"));
   return <textarea className="inp" rows={rows} value={text} onChange={(e) => { setText(e.target.value); onChange(e.target.value.split("\n").map((s) => s.trim()).filter(Boolean)); }} />;
 }
-export function Sw({ ed, k, label }: { ed: Editor<any>; k: Path; label: string }) {
-  return <label className="sw"><input type="checkbox" checked={!!ed.get(k)} onChange={(e) => ed.set(k, e.target.checked)} /><i /><span>{label}</span></label>;
+export function Sw({ ed, k, label, disabled }: { ed: Editor<any>; k: Path; label: string; disabled?: boolean }) {
+  return <label className="sw"><input type="checkbox" checked={!!ed.get(k)} disabled={disabled} onChange={(e) => ed.set(k, e.target.checked)} /><i /><span>{label}</span></label>;
 }
 export function ImgBtn({ ed, k }: { ed: Editor<any>; k: Path }) {
   const pick = usePickImage(), s = ed.get(k);

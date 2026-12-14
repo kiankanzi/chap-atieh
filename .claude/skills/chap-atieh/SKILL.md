@@ -61,7 +61,8 @@ Read this first, then the detailed docs it points to. Last updated 2026-12-13, w
 - **Language and formats:** `<html lang="fa" dir="rtl">`, logical CSS properties only (`margin-inline-start`…), Persian digits everywhere (server sends Latin digits; `fa()` converts), Jalali dates (`lib/format.ts`, `lib/jalali.ts`), money in tomans.
 - **Motion:** short; scroll reveals (`data-reveal`) only below the first screen; nothing on the first screen starts at opacity 0; honour `prefers-reduced-motion`.
 - **Forms:** one column on phones, 16 px inputs (no zoom), sticky send button on phones, errors when leaving a field, product forms grouped (details / files / notes), one Jalali date picker, drag-and-drop files.
-- **Fixed by the owner:** hero wording, the seven steps, home section order; Telegram contact (`t.me/+98…` via `tg()`); footer/home addresses and `VIRTUAL_CONTACT_NUMBER` are hard-coded by the owner's choice.
+- **Home page order:** hero, numbers, best-selling products (the up to 9 the admin picks, `HOME_PRODUCTS_MAX`, enforced on the server too), sample mosaic, the seven order steps as tiles with admin-editable descriptions (`settings.steps`, fallback texts in `lib/static.ts` `STEPS`), client logos strip, contact band. Product page: details, request form, then the description, then related products.
+- **Fixed by the owner:** hero wording, the seven step titles, home section order; Telegram contact (`t.me/+98…` via `tg()`); footer/home addresses and `VIRTUAL_CONTACT_NUMBER` are hard-coded by the owner's choice.
 
 ## 6. Server (PHP)
 
@@ -82,7 +83,7 @@ Read this first, then the detailed docs it points to. Last updated 2026-12-13, w
 | `otp_codes` | hashed codes, ip, attempts, used, expiry |
 | `sessions` | `token_hash`, user, expiry, ip, agent |
 | `logins` | sign-in times per user |
-| `docs` | key → JSON: `settings` (contact, about, featuredProducts), `filters`, `samples`, `faqs`, `experts`, `clients`, plus `alerts` (`newOrder`: staff user ids) and `sms_templates` (cache of template variables) |
+| `docs` | key → JSON: `settings` (contact, about, featuredProducts (max 9), steps (7 descriptions)), `filters`, `samples`, `faqs`, `experts`, `clients`, plus `alerts` (`newOrder`: staff user ids) and `sms_templates` (cache of template variables) |
 | `products` | id, pos, active, `data` JSON (name, summary, about, images, min, specs, filters, price, notice, design, form fields) |
 | `articles` | id, published, published_at, `data` JSON |
 | `requests` | user, product id + name, status, for_designer, `answers` JSON snapshot, `design` JSON, `quote` JSON |

@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
 import { Icon } from "@/components/Icon";
 import { modal } from "@/components/Overlays";
-import { Crumbs, Empty, ExpertCard, Failed, FaqList, Loading, PageHead, Paras, Prose, StatValue } from "@/components/ui";
+import { Clients, Crumbs, Empty, ExpertCard, Failed, FaqList, Loading, PageHead, Paras, Prose, StatValue } from "@/components/ui";
 import { dims, fa, jdate, src, srcSet, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
@@ -122,14 +122,6 @@ export function FaqPage() {
 }
 
 /* ════════ درباره ما ════════ */
-function Clients({ d }: { d: Site }) {
-  if (!d.clients.length) return null;
-  const logos = d.clients.map((k, i) => <span key={i} className="cl" style={v({ "--h": +k.h || 1 })}><img src={src(k.logo)} srcSet={srcSet(k.logo)} sizes="200px" alt={k.name} loading="lazy" /></span>);
-  return (
-    <section className="sec tile clients" aria-label="مشتریان" data-reveal=""><h2>همکاری با برندهای برتر</h2>
-      <div className="marquee" style={v({ "--dur": "36s" })}><div className="marquee-track">{logos}{logos}{logos}{logos}</div></div></section>
-  );
-}
 function Experts({ d, title }: { d: Site; title: string }) {
   if (!d.experts.length) return null;
   return (
@@ -156,7 +148,7 @@ export function AboutPage() {
         <div className="steps">{STEPS.map((s, i) => <div key={i} className="st" data-reveal="scale" style={v({ "--d": i * 60 + "ms" })}><span className="disp">{fa(i + 1)}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}
           <Link className="st st-cta" href="/products" data-reveal="scale" style={v({ "--d": "420ms" })}><h3>از گام اول شروع کنید</h3><span className="btn btn--teal"><Icon n="plus" />ثبت درخواست چاپ</span></Link></div></section>
       <Experts d={d} title="کارشناسان ما" />
-      <Clients d={d} />
+      <Clients list={d.clients} />
     </>
   );
 }

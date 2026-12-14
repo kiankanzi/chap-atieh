@@ -3,10 +3,10 @@
 import Link from "@/components/Link";
 import { Fragment, useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
-import { Loading, ProductCard, StatValue, Failed } from "@/components/ui";
+import { Clients, Loading, ProductCard, StatValue, Failed } from "@/components/ui";
 import { useSite } from "@/lib/site";
 import { fa, src, srcSet, tg } from "@/lib/format";
-import { BRAND, HERO, STATS, STEPS, VIRTUAL_CONTACT_NUMBER } from "@/lib/static";
+import { BRAND, HERO, HOME_PRODUCTS_MAX, STATS, STEPS, VIRTUAL_CONTACT_NUMBER, stepText } from "@/lib/static";
 import type { CSSProperties } from "react";
 
 /* جای هر برگه: [جابه‌جایی افقی، عمودی، چرخش، میزان واکنش به نشانگر] */
@@ -57,7 +57,9 @@ export function HomePage() {
   if (!site) return error ? <Failed message={error} retry={reload} /> : <><HomeHero /><HomeStats /><section className="sec"><FeaturedProductsHeading /><Loading /></section></>;
   const c = site.settings.contact, byId = (id: string) => site.products.find((p) => p.id === id);
   const active = site.products.filter((p) => p.active);
-  const feat = site.settings.featuredProducts.map(byId).filter((p) => p && p.active) as typeof active;
+  /* محصولاتی که مدیر برای صفحه اصلی انتخاب کرده (حداکثر ۹)، به همان ترتیب؛ اگر هیچ‌کدام نبود، محصولات اول فهرست */
+  const chosen = site.settings.featuredProducts.map(byId).filter((p) => p && p.active) as typeof active;
+  const feat = (chosen.length ? chosen : active).slice(0, HOME_PRODUCTS_MAX);
   const cats = site.filters[0] || { id: "", name: "", options: [] };
   const samples = site.samples.filter((s) => s.featured).slice(0, 9);
   let wi = 0;
@@ -92,9 +94,14 @@ export function HomePage() {
       </section>
 
       <section className="sec">
-        <div className="sec-hd" data-reveal=""><div><h2>از مشاوره تا تحویل، در ۷ گام</h2></div><Link className="textlink" href="/products">ثبت درخواست چاپ<Icon n="go" /></Link></div>
-        <ol className="steps-row" data-reveal="">{STEPS.map((s, i) => <li key={i} title={s.d}><span className="disp">{fa(i + 1)}</span>{s.t}</li>)}</ol>
+        <div className="sec-hd" data-reveal=""><div><h2>از مشاوره تا تحویل، در ۷ گام</h2><p>مسیر هر سفارش، از اولین گفت‌وگو تا رسیدن کار به دست شما.</p></div></div>
+        <div className="steps" id="steps">
+          {STEPS.map((s, i) => <div key={i} className="st" data-reveal="" style={v({ "--d": (i % 4) * 70 + "ms" })}><span className="disp">{fa(i + 1)}</span><h3>{s.t}</h3><p>{stepText(site.settings.steps, i)}</p></div>)}
+          <div className="st st-cta" data-reveal="" style={v({ "--d": "210ms" })}><h3>سفارش‌تان را همین حالا ثبت کنید</h3><Link className="btn btn--ink" href="/products">ثبت درخواست چاپ<Icon n="go" cls="ic--go" /></Link></div>
+        </div>
       </section>
+
+      <Clients list={site.clients} />
 
       <section className="sec contact" data-reveal="">
         <div>

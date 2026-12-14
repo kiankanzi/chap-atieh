@@ -1,11 +1,11 @@
 /* چاپ آتیه — تکه‌های مشترک صفحه‌ها: سرصفحه، حالت خالی، برچسب وضعیت، کارت محصول، پرسش و پاسخ … */
 "use client";
 import Link from "@/components/Link";
-import { Fragment, useState, type ReactNode } from "react";
+import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { fa, money, num, src, srcSet, tg } from "@/lib/format";
 import { statusLabel } from "@/lib/constants";
-import type { Expert, Faq, Product } from "@/lib/types";
+import type { Client, Expert, Faq, Product } from "@/lib/types";
 import type { Stat } from "@/lib/static";
 
 export type Crumb = [string, string?];
@@ -120,4 +120,14 @@ export function Prose({ body }: { body: string }) {
   });
   flush();
   return <>{out}</>;
+}
+
+/** «همکاری با برندهای برتر»: لوگوی مشتریان در نوار چرخان (صفحه اصلی و درباره ما) */
+export function Clients({ list }: { list: Client[] }) {
+  if (!list.length) return null;
+  const logos = list.map((k, i) => <span key={i} className="cl" style={{ "--h": +k.h || 1 } as CSSProperties}><img src={src(k.logo)} srcSet={srcSet(k.logo)} sizes="200px" alt={k.name} loading="lazy" /></span>);
+  return (
+    <section className="sec tile clients" aria-label="مشتریان" data-reveal=""><h2>همکاری با برندهای برتر</h2>
+      <div className="marquee" style={{ "--dur": "36s" } as CSSProperties}><div className="marquee-track">{logos}{logos}{logos}{logos}</div></div></section>
+  );
 }

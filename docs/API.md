@@ -206,7 +206,7 @@ The **first** group is the category: it is shown as large tiles and is single-ch
 
 - `contact.whatsapp` is likewise the number for the site's Telegram button (`https://t.me/+<number>`), digits only with the country code. `contact.telegram` is the link to the Telegram channel or page shown among the social icons.
 
-`phone` is the display form, `tel` is what goes in `tel:` links. `featuredProducts` is the ordered list for the home page.
+`phone` is the display form, `tel` is what goes in `tel:` links. `featuredProducts` is the ordered list for the home page (at most 9). `steps`, when present, holds 7 descriptions for the seven order steps on the home page; an empty one means the built-in text in `lib/static.ts`.
 
 ### Request
 
@@ -486,8 +486,8 @@ Every route in this section replies with the fresh content — `{ "ok": true, "s
 
 | Route | Permission | Body |
 |---|---|---|
-| `POST admin/products/save` | `products` | `{ "product": Product, "featured": true }`. An empty `id` creates a product (the server picks the id). `featured` is optional and adds or removes it from the home page list. |
-| `POST admin/products/flags` | `products` | `{ "id", "active": false }` and/or `{ "id", "featured": true }` — the switches in the product table. |
+| `POST admin/products/save` | `products` | `{ "product": Product, "featured": true }`. An empty `id` creates a product (the server picks the id). `featured` is optional and adds or removes it from the home page list (a product already on it keeps its place). Error `featured_full` (409) when the home page already has 9 other products; nothing is saved then. |
+| `POST admin/products/flags` | `products` | `{ "id", "active": false }` and/or `{ "id", "featured": true }` — the switches in the product table. Same `featured_full` (409) rule. |
 | `POST admin/products/delete` | `products` | `{ "id" }`. Requests already sent for it stay. |
 | `POST admin/filters/save` | `filters` | `{ "filters": [Filter group] }` — the whole list, in order. Removed groups and options are taken off products automatically. |
 | `POST admin/articles/save` | `articles` | `{ "article": Article }`. Empty `id` creates. |
@@ -500,7 +500,8 @@ Every route in this section replies with the fresh content — `{ "ok": true, "s
 
 | `key` | `value` |
 |---|---|
-| `featured` | Array of product ids, in home page order |
+| `featured` | Array of product ids, in home page order; at most 9 (`invalid`, field `featured`, otherwise) |
+| `steps` | Array of 7 descriptions for the seven order steps on the home page (titles are fixed). Each is cut to 220 characters; missing entries become empty, which shows the built-in text. |
 | `faqs` | Array of FAQ |
 | `about` | `{ "title", "body" }` |
 | `contact` | The `contact` object from Settings |

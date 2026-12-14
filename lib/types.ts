@@ -33,7 +33,13 @@ export interface Contact {
   phone: string; tel: string; whatsapp: string; email: string; address: string; workshop: string; hours: string;
   instagram: string; telegram: string; bale: string; eitaa: string;
 }
-export interface Settings { contact: Contact; about: { title: string; body: string }; featuredProducts: string[] }
+export interface Settings {
+  contact: Contact; about: { title: string; body: string };
+  /** محصولات «پرفروش‌ترین‌ها»ی صفحه اصلی، به همین ترتیب (حداکثر ۹) */
+  featuredProducts: string[];
+  /** توضیح هفت گام سفارش در صفحه اصلی؛ خالی یعنی متن پیش‌فرض lib/static.ts */
+  steps?: string[];
+}
 export interface Site {
   settings: Settings; filters: FilterGroup[]; products: Product[]; samples: Sample[]; articles: Article[];
   faqs: Faq[]; experts: Expert[]; clients: Client[];
