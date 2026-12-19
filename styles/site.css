@@ -137,6 +137,9 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .ft-c b{color:var(--ink);font-weight:700}
 .ft-c a{font-weight:800;color:var(--ink);font-size:1.1rem}
 .ft-bot{display:flex;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin-top:20px;padding-top:14px;border-top:1px solid var(--line);font-size:.8rem}
+/* سازنده سایت */
+.ft-credit a{font-weight:700;color:var(--ink);unicode-bidi:isolate}
+.ft-credit a:hover{color:var(--teal-deep)}
 .ft a{transition:color .2s}
 .ft a:hover{color:var(--teal-deep)}
 

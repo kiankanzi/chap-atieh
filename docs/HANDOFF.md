@@ -164,7 +164,7 @@ Everything below works today. A redesign must keep all of it. Open the preview n
 
 - Desktop: a narrow side bar with the logo, the six sections (home, products, samples, articles, about, contact) and the account; and a top bar with a product search box, the phone number and the login/account button.
 - Mobile: a bottom bar with home, products, samples, articles and the account (the owner specifically wants this kept). About, contact and FAQ are reached from the footer.
-- Footer with a line about the business, section links, phone number and address.
+- Footer with a line about the business, section links, phone number and address; the bottom line has the copyright, a short tagline and the credit «طراحی و پیاده‌سازی: Ravand» linking to https://ravand.dev (keep it).
 - The signed-in user sees their name and a way into their panel; staff also see a way into the staff panel.
 - The search box in the top bar searches products from any page and lands on the products page.
 

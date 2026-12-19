@@ -305,6 +305,7 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   const siteNow = (await (await fetch(BASE + '/api/index.php?r=site', { headers: { 'X-Requested-With': 'atieh' } })).json()).site;
   ok('home: step descriptions come from the admin settings (or the defaults)', !siteNow.settings.steps || stepTexts.every(([, d], i) => d === (siteNow.settings.steps[i] || '').trim() || !(siteNow.settings.steps[i] || '').trim()), siteNow.settings.steps);
   ok('home: client logos right under the steps', (await U.p.evaluate(() => { const s = document.querySelector('#steps').closest('section').nextElementSibling; return !!s && s.classList.contains('clients') && s.querySelectorAll('.cl').length > 0; })));
+  ok('footer: «طراحی و پیاده‌سازی: Ravand» linking to ravand.dev in a new tab', await U.p.evaluate(() => { const a = document.querySelector('#footer .ft-credit a'); return !!a && a.href === 'https://ravand.dev/' && a.target === '_blank' && a.rel.includes('noopener') && a.textContent.trim() === 'Ravand' && a.closest('.ft-credit').textContent.includes('طراحی و پیاده‌سازی'); }));
   ok('home: articles and FAQ stay off the home page', (await U.count('#view .lite')) === 0 && (await U.count('#view .faq-item')) === 0);
   const homeIds = await U.p.$$eval('#grid .pc:not(.more)', (l) => l.map((a) => decodeURIComponent(a.getAttribute('href').split('/').pop())));
   const wanted = siteNow.settings.featuredProducts.filter((id) => siteNow.products.some((x) => x.id === id && x.active)).slice(0, 9);

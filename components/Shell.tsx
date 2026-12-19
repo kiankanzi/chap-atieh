@@ -90,7 +90,8 @@ export function Shell({ children }: { children: ReactNode }) {
             </nav>
             {c && <div className="ft-c"><a className="ltr" href={`tel:${c.tel}`}>{c.phone}</a><span><b>آدرس چاپخانه:</b> تهران، خیابان جمهوری، نرسیده به ظهیرالاسلام، کوچه مراغه، پلاک ۱۴</span><span><b>آدرس دفترمرکزی:</b> تهران، خیابان جمهوری، نرسیده به ظهیرالاسلام، کوچه مراغه ساختمون خلیج فارس واحد 302</span></div>}
           </div>
-          <div className="ft-bot"><span>© ۱۴۰۵ چاپخانه {BRAND.name}. تمامی حقوق محفوظ است.</span><span>طراحی و چاپ افست اختصاصی</span></div>
+          <div className="ft-bot"><span>© ۱۴۰۵ چاپخانه {BRAND.name}. تمامی حقوق محفوظ است.</span><span>طراحی و چاپ افست اختصاصی</span>
+            <span className="ft-credit">طراحی و پیاده‌سازی: <a href="https://ravand.dev" target="_blank" rel="noopener" dir="ltr">Ravand</a></span></div>
         </footer>
       </div></div>
       <nav className="tabbar" id="tabbar" aria-label="منوی پایین">
