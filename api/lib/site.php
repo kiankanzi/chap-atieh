@@ -36,12 +36,18 @@ function int_or_blank($v)
     return $n >= 0 && $n <= 1e13 ? (int) round($n) : '';
 }
 
-/* ── اولین اجرا: محتوای اولیه از seed.json ── */
+/* ── اولین اجرا: محتوای اولیه از seed.json، سپس افزوده‌های یک‌باره api/imports ── */
 function seed_if_empty(): void
 {
     static $done = false;
     if ($done) return;
     $done = true;
+    seed_once();
+    apply_imports();
+}
+
+function seed_once(): void
+{
     $seeded = function (): bool { return q("SELECT v FROM meta WHERE k = 'seeded'")->fetchColumn() !== false; };
     if ($seeded()) return;
     if ((int) q("SELECT GET_LOCK('atieh_seed', 15)")->fetchColumn() !== 1) return;
@@ -69,6 +75,102 @@ function seed_if_empty(): void
         });
     } finally {
         q("SELECT RELEASE_LOCK('atieh_seed')");
+    }
+}
+
+/**
+ * افزوده‌های یک‌باره محتوا (api/imports/*.json)، هر فایل فقط یک بار روی هر نصب (کلید meta «import:نام فایل»).
+ * فقط اضافه می‌کند: محصول تازه اگر شناسه‌اش نباشد، گزینه تازه در فیلدی که هنوز هست، گزینه تازه فیلترها.
+ * چیزی را که مدیر ویرایش یا حذف کرده برنمی‌گرداند و بازنویسی نمی‌کند؛ محصولی که بعداً حذف شود هم دیگر اضافه نمی‌شود.
+ */
+function apply_imports(): void
+{
+    $files = glob(__DIR__ . '/../imports/*.json') ?: [];
+    if (!$files) return;
+    sort($files);
+    $done = array_flip(q("SELECT k FROM meta WHERE k LIKE 'import:%'")->fetchAll(PDO::FETCH_COLUMN));
+    foreach ($files as $file) {
+        $name = basename($file, '.json');
+        if (!preg_match('/^[a-z0-9-]{1,30}$/', $name) || isset($done['import:' . $name])) continue;
+        if ((int) q("SELECT GET_LOCK('atieh_import', 15)")->fetchColumn() !== 1) return;
+        try {
+            if (q('SELECT 1 FROM meta WHERE k = ?', ['import:' . $name])->fetchColumn() !== false) continue;
+            $imp = jdec((string) @file_get_contents($file), null);
+            if (!is_array($imp)) { error_log('[atieh] import ' . $name . ': JSON درست نیست'); continue; }
+            in_tx(function () use ($imp, $name) {
+                import_apply($imp);
+                q('INSERT INTO meta (k, v) VALUES (?, ?)', ['import:' . $name, now()]);
+            });
+        } finally {
+            q("SELECT RELEASE_LOCK('atieh_import')");
+        }
+    }
+}
+
+function import_apply(array $imp): void
+{
+    /* گزینه‌های تازه فیلترها (اگر شناسه یا عنوانشان از قبل نباشد) */
+    $filters = (array) doc_get('filters', []);
+    $fchanged = false;
+    foreach ((array) ($imp['filters'] ?? []) as $gid => $opts) {
+        foreach ($filters as &$g) {
+            if (($g['id'] ?? '') !== $gid) continue;
+            $g['options'] = array_values((array) ($g['options'] ?? []));
+            foreach ((array) $opts as $o) {
+                $o = (array) $o;
+                $oid = (string) ($o['id'] ?? '');
+                $label = clean($o['label'] ?? '', 80);
+                if ($oid === '' || $label === '' || in_array($oid, array_column($g['options'], 'id'), true) || in_array($label, array_column($g['options'], 'label'), true)) continue;
+                $g['options'][] = ['id' => $oid, 'label' => $label, 'desc' => clean($o['desc'] ?? '', 300)];
+                $fchanged = true;
+            }
+        }
+        unset($g);
+    }
+    if ($fchanged) doc_set('filters', $filters);
+    $valid = [];
+    foreach ($filters as $g) $valid[(string) ($g['id'] ?? '')] = array_column((array) ($g['options'] ?? []), 'id');
+
+    /* محصولات تازه، در انتهای فهرست */
+    $pos = (int) q('SELECT COALESCE(MAX(pos), 0) FROM products')->fetchColumn();
+    foreach ((array) ($imp['products'] ?? []) as $p) {
+        $p = (array) $p;
+        $id = (string) ($p['id'] ?? '');
+        if (!preg_match('/^[A-Za-z0-9_-]{1,40}$/', $id) || product_row($id)) continue;
+        $active = !isset($p['active']) || $p['active'];
+        unset($p['id'], $p['active']);
+        q('INSERT INTO products (id, pos, active, data, updated_at) VALUES (?, ?, ?, ?, ?)', [$id, ++$pos, $active ? 1 : 0, jenc($p), now()]);
+    }
+
+    /* گزینه‌ها و فیلترهای تازه برای محصولات موجود؛ فیلد گزینه‌ای بی‌گزینه حذف می‌شود (نه نمایش داده می‌شد و نه ذخیره) */
+    foreach (q('SELECT id, data FROM products')->fetchAll() as $r) {
+        $d = (array) jdec($r['data'], []);
+        $before = $d;
+        $form = array_values((array) ($d['form'] ?? []));
+        foreach ((array) ($imp['options'][$r['id']] ?? []) as $fid => $add) {
+            foreach ($form as &$f) {
+                if (!is_array($f) || ($f['id'] ?? '') !== $fid || !in_array($f['type'] ?? '', OPTION_TYPES, true)) continue;
+                $f['options'] = array_values((array) ($f['options'] ?? []));
+                foreach ((array) $add as $o) {
+                    $o = clean($o, 120);
+                    if ($o !== '' && !in_array($o, $f['options'], true) && count($f['options']) < 60) $f['options'][] = $o;
+                }
+            }
+            unset($f);
+        }
+        if (!empty($imp['dropEmptyOptionFields'])) {
+            $form = array_values(array_filter($form, function ($f) {
+                return !is_array($f) || !in_array($f['type'] ?? '', OPTION_TYPES, true) || !empty($f['options']);
+            }));
+        }
+        $d['form'] = $form;
+        foreach ((array) ($imp['productFilters'][$r['id']] ?? []) as $gid => $ids) {
+            if (!isset($valid[$gid])) continue;
+            $cur = array_values((array) (((array) ($d['filters'] ?? []))[$gid] ?? []));
+            foreach ((array) $ids as $oid) if (in_array($oid, $valid[$gid], true) && !in_array($oid, $cur, true)) $cur[] = $oid;
+            $d['filters'][$gid] = $cur;
+        }
+        if ($d !== $before) q('UPDATE products SET data = ?, updated_at = ? WHERE id = ?', [jenc($d), now(), $r['id']]);
     }
 }
 

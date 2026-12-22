@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Icon } from "@/components/Icon";
 import { Crumbs, Failed, Lines, Loading, PageHead, Paras, Pimg, ProductCard, priceText } from "@/components/ui";
-import { Fields, GroupedFields, scrollToField, sendFiles, useForm, type FieldDef } from "@/components/fields";
+import { Fields, GroupedFields, scrollToField, sendFiles, shownFields, useForm, type FieldDef } from "@/components/fields";
 import { api } from "@/lib/api";
 import { clearDraft, getDraft, saveDraft, type Draft } from "@/lib/draft";
 import { num, fa, src, srcSet, tg } from "@/lib/format";
@@ -106,7 +106,8 @@ function ProductView({ p }: { p: Product }) {
 function RequestForm({ p }: { p: Product }) {
   const { site, me } = useSite(), router = useRouter(), c = site!.settings.contact;
   const draft = useMemo<Draft | null>(() => { const d = getDraft(); return d && d.pid === p.id ? d : null; }, [p.id]);
-  const form = useForm(p.form, draft ? draft.values : {});
+  const pf = useMemo(() => shownFields(p.form), [p.form]);
+  const form = useForm(pf, draft ? draft.values : {});
   const dform = useForm(designFields, draft ? { "d-note": draft.design.note, "d-files": draft.design.files } : {});
   const [want, setWant] = useState(!!draft?.design.wanted), [hasDraft, setHasDraft] = useState(!!draft);
   const [busy, setBusy] = useState(""), [done, setDone] = useState<RequestFull | null>(null);
@@ -130,16 +131,16 @@ function RequestForm({ p }: { p: Product }) {
     try {
       const label = (pct: number) => setBusy(`در حال بارگذاری فایل‌ها… ${fa(pct)}٪`);
       /* اول فایل‌ها به سرور می‌روند، بعد خود درخواست ثبت می‌شود */
-      let up = await sendFiles(form, p.form, vals, label);
+      let up = await sendFiles(form, pf, vals, label);
       if (up.ok && dv) { up = await sendFiles(dform, designFields, dv, label); design.files = dv["d-files"]; }
       if (!up.ok) return;
       setBusy("…");
       const ids = (l: unknown) => (Array.isArray(l) ? l.map((x: { id: string }) => x.id) : l);
       const answers: Record<string, unknown> = {};
-      p.form.forEach((f) => { answers[f.id] = f.type === "file" ? ids(vals[f.id]) : vals[f.id]; });
+      pf.forEach((f) => { answers[f.id] = f.type === "file" ? ids(vals[f.id]) : vals[f.id]; });
       const r = await api("requests/create", { productId: p.id, answers, design: { wanted: design.wanted, note: design.note, files: ids(design.files) } });
       if (!r.ok) {
-        const inMain = p.form.some((f) => f.id === r.field), inDesign = designFields.some((f) => f.id === r.field);
+        const inMain = pf.some((f) => f.id === r.field), inDesign = designFields.some((f) => f.id === r.field);
         if (!inMain && !inDesign) return void toast(r.message, "err");
         (inMain ? form : dform).setError(r.field!, r.message || "");
         scrollToField(box.current, r.field!);
@@ -170,7 +171,7 @@ function RequestForm({ p }: { p: Product }) {
           <p className="lead">مشخصات سفارش را وارد کنید؛ کارشناس پس از بررسی با شما تماس می‌گیرد.</p>
           {hasDraft && <p className="hint"><Icon n="check" />اطلاعاتی که قبلاً وارد کرده بودید در فرم قرار گرفت. <button className="textlink" type="button" id="draft-clear"
             onClick={() => { clearDraft(); form.reset(); dform.reset(); setWant(false); setHasDraft(false); }}>پاک‌کردن فرم</button></p>}
-          <GroupedFields fields={p.form} form={form} />
+          <GroupedFields fields={pf} form={form} />
           {p.design.on && <div className="design">
             <label className="chk chk--big"><input type="checkbox" id="d-want" checked={want} onChange={(e) => setWant(e.target.checked)} />
               <span>نیاز به طراحی یا بازطراحی دارم<small>اگر فایل آماده چاپ ندارید یا می‌خواهید طرح فعلی‌تان اصلاح شود، طراح ما با شما هماهنگ می‌کند.</small></span></label>

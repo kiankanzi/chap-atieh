@@ -78,7 +78,7 @@ Read this first, then the detailed docs it points to. Last updated 2026-12-13, w
 
 | Table | Holds |
 |---|---|
-| `meta` | `schema` version, **`secret`** (random server key used to hash codes and sessions — keep it), `seeded`, `seq` |
+| `meta` | `schema` version, **`secret`** (random server key used to hash codes and sessions — keep it), `seeded`, `seq`, `import:<name>` (one row per applied `api/imports/<name>.json`) |
 | `users` | phone (11 digits, unique), names, gender, dob (Jalali text), email, company, city, address, role, profile_done, created_at, last_login_at |
 | `otp_codes` | hashed codes, ip, attempts, used, expiry |
 | `sessions` | `token_hash`, user, expiry, ip, agent |
@@ -91,7 +91,7 @@ Read this first, then the detailed docs it points to. Last updated 2026-12-13, w
 | `notices` | customer notifications |
 | `files`, `request_files` | uploaded files and their link to requests |
 
-New stored data goes into `docs` keys or JSON fields, not new columns. `api/seed.json` fills the content of an empty database once. Contact numbers for Telegram live in the old field name `whatsapp` (kept for compatibility).
+New stored data goes into `docs` keys or JSON fields, not new columns. `api/seed.json` fills the content of an empty database once. To add content to a live site that already has data, add a file to `api/imports/` (see `2026-12-products.json`): `apply_imports()` in `api/lib/site.php` runs each file once per install (meta `import:<name>`), adds products whose id is missing at the end of the list, adds options to option fields that still exist (`options`: product id → field id → choices), adds filter options (`filters`) and product filter ids (`productFilters`), and with `dropEmptyOptionFields` removes select/radio/checks fields that have no choices. It only adds; admin edits and deletions are kept. Store products exactly as `product_clean()` would (data-test saves each one through the admin route and expects no change). Option fields with no choices are also hidden on the product page (`shownFields`) and skipped by `answers_clean`. Products since December 2026: 27 (9 added by that import, without photos; their texts were written for Chap Atieh). Contact numbers for Telegram live in the old field name `whatsapp` (kept for compatibility).
 
 ## 8. SMS (SMS.ir «ارسال سریع» / `POST https://api.sms.ir/v1/send/verify`, header `X-API-KEY`)
 

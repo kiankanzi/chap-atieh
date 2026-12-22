@@ -119,6 +119,8 @@ npm run dev
 
 Tables are created on first use, and the site content (products, forms, filters, articles, samples, texts) is filled in from `api/seed.json` the first time. There are no requests or customers until you create some; sign in with a second number to act as a customer.
 
+After that, each file in `api/imports/` is applied once per server (recorded in `meta` as `import:<file name>`). An import only adds: products whose id is missing, new choices in fields that still exist, new filter options. It never overwrites or brings back what an admin edited or deleted. `2026-12-products.json` added 9 products (تراکت، کارت دعوت، کارت تبریک و پستال، سررسید، پلنر، بنر، رول‌آپ و استند، شاسی و فوم‌برد، چاپ روی بوم), more choices for 15 existing products, the category «چاپ بزرگ و نمایشگاهی» (`c4`), and removed choice fields that had no choices. The new products have no photos yet: upload Chap Atieh's own in the admin panel. Their minimum order, delivery times and texts are starting values to check.
+
 **To see the built site the way the host serves it:**
 
 ```bash
@@ -151,7 +153,7 @@ Then open http://localhost:8000 while the PHP server is running; it serves the b
 | `public/assets/` | Logo, photos, client logos, fonts, and the smaller versions of the photos (`name-400.webp`, `name-800.webp`) and icons, made automatically before every build (`scripts/images.mjs`). |
 | `tests/` | Automated test suites (server, content, browser, speed, admin) and how to run them locally: `tests/README.md`. |
 | `.claude/skills/chap-atieh/SKILL.md` | Short handover for AI agents and developers: rules, architecture, database, SMS, deployment, open items. |
-| `api/` | The PHP server (do not change); `api/page.php` serves pages; `api/seed.json` is the content a fresh server starts with. |
+| `api/` | The PHP server (do not change); `api/page.php` serves pages; `api/seed.json` is the content a fresh server starts with; `api/imports/*.json` are one-time content additions applied after it. |
 | `scripts/package.mjs`, `tools/dev-router.php` | Packaging for the host; PHP's built-in server for development. |
 
 How the pages are organised: a page reads what it shows from `useSite()`. A change goes through `api()`. Then the page uses the server's reply to update what it shows: content saves return the fresh content, and request actions return the updated request.

@@ -43,24 +43,68 @@ async function upload(cookie, name, data, chunkOverride) {
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
 
 (async () => {
-  sql("DELETE FROM otp_codes; DELETE FROM sessions; DELETE FROM users; DELETE FROM logins; DELETE FROM docs; DELETE FROM products; DELETE FROM articles; DELETE FROM requests; DELETE FROM request_events; DELETE FROM notices; DELETE FROM files; DELETE FROM request_files; DELETE FROM meta WHERE k IN ('seeded','seq'); ALTER TABLE requests AUTO_INCREMENT = 1001;");
+  sql("DELETE FROM otp_codes; DELETE FROM sessions; DELETE FROM users; DELETE FROM logins; DELETE FROM docs; DELETE FROM products; DELETE FROM articles; DELETE FROM requests; DELETE FROM request_events; DELETE FROM notices; DELETE FROM files; DELETE FROM request_files; DELETE FROM meta WHERE k IN ('seeded','seq') OR k LIKE 'import:%'; ALTER TABLE requests AUTO_INCREMENT = 1001;");
   await fetch(MOCK + '/_clear'); await fetch(MOCK + '/_mode?m=ok'); await fetch(MOCK + '/_tplclear');
 
   // ── محتوای سایت برای بازدیدکننده
   let r = await call('site');
   const site0 = r.j.site;
-  ok('site: public content seeded on first call', r.s === 200 && r.j.ok && site0.products.length === 18 && site0.filters.length === 3 && site0.articles.length === 4 && site0.samples.length === 10 && site0.faqs.length === 6 && r.j.me === null, r.text);
+  ok('site: public content seeded on first call', r.s === 200 && r.j.ok && site0.products.length === 27 && site0.filters.length === 3 && site0.articles.length === 4 && site0.samples.length === 10 && site0.faqs.length === 6 && r.j.me === null, r.text);
   ok('site: products carry form, price, filters', site0.products[0].id === 'catalog' && site0.products[0].form.length > 5 && site0.products[0].active === true && site0.products.find((p) => p.id === 'poster').price.mode === 'range');
   ok('site: meta lists statuses, roles and upload limits', r.j.meta.statuses.length === 7 && r.j.meta.roles.length === 5 && r.j.meta.roles[0].caps.includes('users.edit') && r.j.meta.upload.chunkBytes > 0 && r.j.meta.upload.types.includes('pdf') && r.j.meta.otpDigits === 5, JSON.stringify(r.j.meta.upload));
   ok('site: not cached', /no-store/.test(r.headers.get('cache-control')));
   r = await call('site');
-  ok('site: seeding happens only once', r.j.site.products.length === 18 && sql('SELECT COUNT(*) FROM products') === '18' && sql('SELECT COUNT(*) FROM docs') === '6');
+  ok('site: seeding happens only once', r.j.site.products.length === 27 && sql('SELECT COUNT(*) FROM products') === '27' && sql('SELECT COUNT(*) FROM docs') === '6');
   ok('settings: contact, about and featured list', site0.settings.contact.tel === '+982136058728' && site0.settings.about.title.length > 5 && site0.settings.featuredProducts.length === 9);
 
   // ── ورود نقش‌ها
   const adm = await login('09120000001'), sales = await login('09120000002'), des = await login('09120000003'), con = await login('09120000004');
   const A = await login('09351110001'), Bc = await login('09351110002');
   ok('me: role, caps and login history', adm.user.role === 'admin' && adm.user.caps.includes('users.edit') && adm.user.roleLocked === true && A.user.role === 'customer' && A.user.caps.length === 0 && A.user.logins.length === 1 && A.user.roleLocked === false, JSON.stringify(A.user));
+
+  // ── افزوده یک‌باره محصولات (api/imports/2026-12-products.json): روی نصب تازه پس از محتوای اولیه اجرا می‌شود
+  const NEW = ['flyer', 'invitation', 'greeting-card', 'diary', 'planner', 'banner', 'rollup', 'mounted-print', 'canvas'];
+  const pById = (s, id) => s.products.find((p) => p.id === id);
+  const fld = (p, id) => (p.form || []).find((f) => f.id === id);
+  const OPT = ['select', 'radio', 'checks'];
+  ok('import: 9 new products after the seeded ones, each with a request form', JSON.stringify(site0.products.slice(18).map((p) => p.id)) === JSON.stringify(NEW) && site0.products.slice(18).every((p) => p.active && p.form.length >= 5 && p.about.length > 80 && p.summary && p.specs.length >= 2 && p.min >= 1), JSON.stringify(site0.products.map((p) => p.id)));
+  ok('import: new choices added after the existing ones', JSON.stringify(fld(pById(site0, 'business-card'), 'paper').options) === JSON.stringify(['گلاسه ۳۰۰ گرم', 'کتان ۳۰۰ گرم', 'کرافت ۳۰۰ گرم', 'کتان مشکی', 'PVC (پلاستیکی)', 'دولایه ضخیم']) && fld(pById(site0, 'brochure'), 'fold').options.includes('دروازه‌ای') && fld(pById(site0, 'envelope'), 'finish').options[0] === 'چسب روی درب');
+  ok('import: no choice field is left without choices', site0.products.every((p) => p.form.every((f) => !OPT.includes(f.type) || f.options.length > 0)) && !fld(pById(site0, 'wrapping'), 'finish') && !fld(pById(site0, 'exhibition'), 'finish') && fld(pById(site0, 'wrapping'), 'paper').options.includes('گلاسه ۱۲۸ گرم'));
+  ok('import: new category for large-format printing', site0.filters[0].options.length === 5 && site0.filters[0].options[4].id === 'c4' && site0.filters[0].options[4].label === 'چاپ بزرگ و نمایشگاهی' && JSON.stringify(pById(site0, 'exhibition').filters.cat) === JSON.stringify(['c3', 'c4']) && pById(site0, 'banner').filters.cat.includes('c4'));
+  ok('import: recorded once in meta', sql("SELECT COUNT(*) FROM meta WHERE k = 'import:2026-12-products'") === '1');
+  {
+    // every new product passes the admin editor unchanged (the import stores exactly what an admin save would)
+    let same = true, why = '';
+    for (const id of NEW) {
+      const before = pById(site0, id);
+      const s = await call('admin/products/save', { product: before }, { cookie: con.cookie });
+      if (s.s !== 200 || JSON.stringify(pById(s.j.site, id)) !== JSON.stringify(before)) { same = false; why = id + ' ' + s.text; break; }
+    }
+    ok('import: new products save unchanged through the admin editor', same, why);
+    // a site that was set up before the import: admin edits stay, new things arrive once
+    const bc = pById(site0, 'business-card');
+    const edited = Object.assign(JSON.parse(JSON.stringify(bc)), { summary: 'ویرایش مدیر' });
+    edited.form = edited.form.filter((f) => f.id !== 'finish');
+    fld(edited, 'paper').options = ['گلاسه ۳۰۰ گرم', 'کتان ۳۰۰ گرم'];
+    let s = await call('admin/products/save', { product: edited }, { cookie: con.cookie });
+    const fl0 = JSON.parse(JSON.stringify(s.j.site.filters)); fl0[0].options = fl0[0].options.filter((o) => o.id !== 'c4');
+    s = await call('admin/filters/save', { filters: fl0 }, { cookie: con.cookie });
+    sql(`DELETE FROM products WHERE id IN (${NEW.map((x) => `'${x}'`).join(',')}); DELETE FROM meta WHERE k LIKE 'import:%'`);
+    ok('older site: before the import there are 18 products and no c4', s.s === 200 && sql('SELECT COUNT(*) FROM products') === '18' && !s.j.site.filters[0].options.some((o) => o.id === 'c4'), s.text);
+    s = await call('site');
+    const bc2 = pById(s.j.site, 'business-card');
+    ok('older site: the import adds the 9 products at the end, once', JSON.stringify(s.j.site.products.slice(18).map((p) => p.id)) === JSON.stringify(NEW) && sql("SELECT COUNT(*) FROM meta WHERE k LIKE 'import:%'") === '1');
+    ok('older site: admin edits are kept (summary, removed field) and new choices are added', bc2.summary === 'ویرایش مدیر' && !fld(bc2, 'finish') && JSON.stringify(fld(bc2, 'paper').options) === JSON.stringify(fld(bc, 'paper').options), JSON.stringify(bc2.form.map((f) => f.id)));
+    ok('older site: category c4 added back once and given to exhibition items again', s.j.site.filters[0].options.filter((o) => o.id === 'c4').length === 1 && pById(s.j.site, 'exhibition').filters.cat.includes('c4'));
+    sql("DELETE FROM products WHERE id = 'canvas'");
+    s = await call('site');
+    ok('import runs once: a product deleted afterwards does not come back', !pById(s.j.site, 'canvas') && s.j.site.products.length === 26);
+    sql("DELETE FROM meta WHERE k LIKE 'import:%'");
+    s = await call('site');
+    ok('running the import again adds only what is missing (no duplicates)', s.j.site.products.length === 27 && s.j.site.products[26].id === 'canvas' && fld(pById(s.j.site, 'business-card'), 'paper').options.length === 6 && s.j.site.filters[0].options.length === 5);
+    s = await call('admin/products/save', { product: bc }, { cookie: con.cookie });
+    ok('business card restored for the rest of the run', s.s === 200 && JSON.stringify(pById(s.j.site, 'business-card')) === JSON.stringify(bc));
+  }
 
   // ── دسترسی‌ها
   r = await call('my'); ok('anonymous: my → 401', r.s === 401 && r.j.error === 'auth');
@@ -81,10 +125,10 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   // ── محصولات
   const base = site0.products.find((p) => p.id === 'letterhead');
   r = await call('admin/products/flags', { id: 'letterhead', active: false }, { cookie: con.cookie });
-  ok('content manager hides a product; reply carries the fresh site', r.s === 200 && r.j.site.products.length === 18 && r.j.site.products.find((p) => p.id === 'letterhead').active === false);
-  r = await call('site'); ok('hidden product is not in the public site', r.j.site.products.length === 17 && !r.j.site.products.some((p) => p.id === 'letterhead'));
-  r = await call('site', null, { cookie: A.cookie }); ok('customers do not see hidden products either', r.j.site.products.length === 17 && r.j.me.phone === '09351110001');
-  r = await call('site', null, { cookie: sales.cookie }); ok('sales (no products access) does not see hidden products', r.j.site.products.length === 17);
+  ok('content manager hides a product; reply carries the fresh site', r.s === 200 && r.j.site.products.length === 27 && r.j.site.products.find((p) => p.id === 'letterhead').active === false);
+  r = await call('site'); ok('hidden product is not in the public site', r.j.site.products.length === 26 && !r.j.site.products.some((p) => p.id === 'letterhead'));
+  r = await call('site', null, { cookie: A.cookie }); ok('customers do not see hidden products either', r.j.site.products.length === 26 && r.j.me.phone === '09351110001');
+  r = await call('site', null, { cookie: sales.cookie }); ok('sales (no products access) does not see hidden products', r.j.site.products.length === 26);
   r = await call('admin/products/save', { product: Object.assign({}, base, { name: '  ' }) }, { cookie: con.cookie }); ok('product without a name → 422', r.s === 422 && r.j.field === 'name');
   r = await call('admin/products/save', { product: Object.assign({}, base, { price: { mode: 'range', from: 100, to: 50 } }) }, { cookie: con.cookie }); ok('price range upside down → 422', r.s === 422 && r.j.field === 'price');
   r = await call('admin/products/save', { product: Object.assign({}, base, { form: [{ id: 'x', type: 'select', label: 'جنس', options: [] }] }) }, { cookie: con.cookie }); ok('select field without options → 422', r.s === 422);
@@ -131,7 +175,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   r = await call('admin/filters/save', { filters: fl }, { cookie: con.cookie }); ok('filter group without a name → 422', r.s === 422);
   fl.pop();
   r = await call('admin/filters/save', { filters: fl }, { cookie: con.cookie });
-  ok('filters saved; new option gets an id', r.s === 200 && r.j.site.filters[0].options.length === 5 && /^o[a-f0-9]{10}$/.test(r.j.site.filters[0].options[4].id), r.text);
+  ok('filters saved; new option gets an id', r.s === 200 && r.j.site.filters[0].options.length === 6 && /^o[a-f0-9]{10}$/.test(r.j.site.filters[0].options[5].id), r.text);
   ok('removed filter option is pruned from every product', r.j.site.products.every((p) => !(p.filters.fin || []).includes('n1')) && r.j.site.products.find((p) => p.id === 'catalog').filters.fin.includes('n4'));
 
   // ── مقاله‌ها

@@ -133,6 +133,7 @@ function answers_clean(array $form, $vals, array $u, array &$files): array
     foreach ($form as $f) {
         $id = $f['id'];
         $type = $f['type'];
+        if (in_array($type, OPTION_TYPES, true) && empty($f['options'])) continue; /* فیلد انتخابی بی‌گزینه در فرم نشان داده نمی‌شود */
         $v = $vals[$id] ?? null;
         $bad = function (string $msg) use ($id) { invalid($msg, $id); };
         $need = !empty($f['required']);

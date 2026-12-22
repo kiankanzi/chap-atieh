@@ -1,0 +1,1391 @@
+{
+ "about": "۹ محصول تازه، گزینه‌های بیشتر برای محصولات موجود و دسته «چاپ بزرگ و نمایشگاهی». یک بار روی هر نصب اجرا می‌شود و چیزی را که مدیر ویرایش کرده بازنویسی نمی‌کند.",
+ "filters": {
+  "cat": [
+   {
+    "id": "c4",
+    "label": "چاپ بزرگ و نمایشگاهی",
+    "desc": "بنر، رول‌آپ و استند، شاسی و فوم‌برد و چاپ روی بوم؛ چاپ در ابعاد بزرگ برای نمایشگاه، فروشگاه و دیوار."
+   }
+  ]
+ },
+ "products": [
+  {
+   "id": "flyer",
+   "name": "تراکت",
+   "summary": "تراکت تبلیغاتی یک‌رو و دورو، رنگی یا سیاه‌وسفید، از A7 تا A4",
+   "about": "تراکت ساده‌ترین و کم‌هزینه‌ترین راه رساندن پیام شما به تعداد زیادی مشتری است؛ برای معرفی خدمات، اعلام تخفیف، افتتاحیه یا منوی بیرون‌بر. تراکت را در قطع‌های A7 تا A4، روی گلاسه یا تحریر و یک‌رو یا دورو چاپ می‌کنیم. برای کار خاص‌تر کاغذ کرافت و کتان هم داریم، و اگر رنگ برایتان مهم نیست، چاپ سیاه‌وسفید روی تحریر هزینه را پایین می‌آورد.",
+   "images": [],
+   "min": 500,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه، تحریر، کرافت و کتان"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۳ تا ۵ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰۰ عدد",
+     "placeholder": "مثلاً ۱۰۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A7",
+      "A6",
+      "A5",
+      "A4"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس و گرماژ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۳۵ گرم",
+      "گلاسه ۱۷۰ گرم",
+      "گلاسه مقوایی (ضخیم)",
+      "تحریر ۸۰ گرم",
+      "کرافت",
+      "کتان (بافت‌دار)"
+     ]
+    },
+    {
+     "id": "color",
+     "type": "radio",
+     "label": "رنگ چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "radio",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گوشه گرد"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "invitation",
+   "name": "کارت دعوت",
+   "summary": "کارت دعوت مراسم، همایش و افتتاحیه؛ یک‌لت یا تاشو",
+   "about": "کارت دعوت اولین چیزی است که مهمانان از مراسم شما می‌بینند و حال‌وهوای آن را از همین کارت حدس می‌زنند. کارت دعوت عروسی، همایش، افتتاحیه یا رویداد شرکتی را یک‌لت یا تاشو (دولت)، در چهار قطع و روی کاغذ مات، براق یا کتان چاپ می‌کنیم. سلفون مات و طلاکوب، کارت را رسمی‌تر و ماندگارتر می‌کنند.",
+   "images": [],
+   "min": 100,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه مات و براق، کتان"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۳ تا ۵ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c3"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": [
+     "n1",
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰ عدد",
+     "placeholder": "مثلاً ۲۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "ابعاد به سانتی‌متر",
+     "placeholder": "",
+     "options": [
+      "۱۰٫۵ × ۱۴",
+      "۱۴ × ۱۴",
+      "۱۴ × ۲۱",
+      "۱۴ × ۲۸"
+     ]
+    },
+    {
+     "id": "fold",
+     "type": "radio",
+     "label": "نوع کارت",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌لت",
+      "دولت (تاشو)"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس کاغذ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه مات",
+      "گلاسه براق",
+      "کتان (بافت‌دار)"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "radio",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "طلاکوب",
+      "نقره‌کوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "greeting-card",
+   "name": "کارت تبریک و پستال",
+   "summary": "کارت تبریک مناسبتی و کارت پستال با طرح اختصاصی برند شما",
+   "about": "یک کارت تبریک نوروز، یلدا یا سالگرد همکاری، کوچک‌ترین هدیه‌ای است که مشتری را به یاد برند شما می‌اندازد. کارت تبریک و کارت پستال را یک‌لت یا دولت، در قطع‌های ۱۰٫۵ × ۱۴ تا ۱۴ × ۲۸ و روی کاغذ مات، براق یا کتان چاپ می‌کنیم؛ پشت کارت هم جای پیام شخصی یا نشانی شماست.",
+   "images": [],
+   "min": 100,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "گلاسه مات و براق، کتان"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۳ تا ۵ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c3"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": [
+     "n1",
+     "n3"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰ عدد",
+     "placeholder": "مثلاً ۳۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "ابعاد به سانتی‌متر",
+     "placeholder": "",
+     "options": [
+      "۱۰٫۵ × ۱۴",
+      "۱۴ × ۱۴",
+      "۱۴ × ۲۱",
+      "۱۴ × ۲۸"
+     ]
+    },
+    {
+     "id": "fold",
+     "type": "radio",
+     "label": "نوع کارت",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌لت",
+      "دولت (تاشو)"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس کاغذ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه مات",
+      "گلاسه براق",
+      "کتان (بافت‌دار)"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "radio",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سلفون مات",
+      "طلاکوب",
+      "نقره‌کوب"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "diary",
+   "name": "سررسید",
+   "summary": "سررسید روزشمار با جلد چرمی و لوگوی شما روی جلد",
+   "about": "سررسید هدیه‌ای است که مشتری و همکارانتان یک سال تمام هر روز بازش می‌کنند. سررسید روزشمار را با جلد چرم مصنوعی در چند رنگ و کاغذ سفید یا کرم، در سه قطع آماده می‌کنیم و لوگوی شما را با طلاکوب یا پلاک فلزی روی جلد می‌نشانیم. برای سفارش‌های پایان سال زودتر هماهنگ کنید تا جلد و رنگ دلخواهتان موجود باشد.",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "جلد",
+     "v": "چرم مصنوعی در چند رنگ"
+    },
+    {
+     "k": "نوع",
+     "v": "روزشمار"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۷ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n3",
+     "n4"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۵۰ عدد",
+     "placeholder": "مثلاً ۱۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "ابعاد به سانتی‌متر",
+     "placeholder": "",
+     "options": [
+      "۱۲ × ۲۲",
+      "۱۴٫۵ × ۲۲",
+      "۱۷ × ۲۴"
+     ]
+    },
+    {
+     "id": "cover",
+     "type": "select",
+     "label": "رنگ جلد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "مشکی",
+      "سرمه‌ای",
+      "آبی",
+      "طوسی",
+      "کرم"
+     ]
+    },
+    {
+     "id": "paper",
+     "type": "radio",
+     "label": "رنگ کاغذ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سفید",
+      "کرم"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "نشان روی جلد",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "طلاکوب لوگو",
+      "پلاک فلزی لوگو"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "planner",
+   "name": "پلنر و دفترچه برنامه‌ریزی",
+   "summary": "پلنر و دفترچه برنامه‌ریزی سیمی با جلد و صفحات اختصاصی",
+   "about": "پلنر یا دفترچه برنامه‌ریزی، با صفحه‌هایی که برای برنامه روزانه، هفتگی یا هدف‌های شخصی طراحی شده‌اند، هدیه‌ای کاربردی برای مشتری و همکار است. جلد را روی گلاسه مات، براق یا کرافت چاپ می‌کنیم، صفحات داخلی را با طرح شما روی تحریر ۸۰ گرم، و دفترچه را با سیم سفید یا استیل صحافی می‌کنیم.",
+   "images": [],
+   "min": 100,
+   "specs": [
+    {
+     "k": "جنس کاغذ",
+     "v": "جلد گلاسه یا کرافت، داخل تحریر ۸۰ گرم"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۵ تا ۱۰ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c1"
+    ],
+    "time": [
+     "t2"
+    ],
+    "fin": [
+     "n1",
+     "n4"
+    ]
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "حداقل سفارش ۱۰۰ عدد",
+     "placeholder": "مثلاً ۲۰۰",
+     "options": []
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A6",
+      "A5",
+      "A4"
+     ]
+    },
+    {
+     "id": "pages",
+     "type": "select",
+     "label": "تعداد برگ",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۴۰ برگ",
+      "۶۰ برگ",
+      "۸۰ برگ",
+      "۱۰۰ برگ"
+     ]
+    },
+    {
+     "id": "cover",
+     "type": "select",
+     "label": "جنس جلد",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه مات",
+      "گلاسه براق",
+      "کرافت"
+     ]
+    },
+    {
+     "id": "bind",
+     "type": "radio",
+     "label": "صحافی",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سیمی سفید",
+      "سیمی استیل"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF، PSD یا AI در حالت رنگ CMYK",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "banner",
+   "name": "بنر",
+   "summary": "بنر تبلیغاتی و مناسبتی تا عرض ۳ متر، با پانچ برای نصب",
+   "about": "بنر برای سردر فروشگاه، غرفه نمایشگاه، همایش یا مراسم مناسبتی، ارزان‌ترین راه دیده‌شدن در ابعاد بزرگ است. بنر را روی متریال ۱۰ انس، با عرض ۱ تا ۳ متر و طول تا ۵ متر چاپ می‌کنیم و اگر بخواهید، دور آن را برای نصب آسان پانچ می‌کنیم. برای ابعاد بزرگ‌تر، اندازه را در توضیحات بنویسید.",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "جنس",
+     "v": "بنر ۱۰ انس"
+    },
+    {
+     "k": "ابعاد",
+     "v": "عرض ۱ تا ۳ متر، طول تا ۵ متر"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۱ تا ۳ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c4"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "مثلاً ۱",
+     "options": []
+    },
+    {
+     "id": "width",
+     "type": "select",
+     "label": "عرض بنر",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ متر",
+      "۲ متر",
+      "۳ متر"
+     ]
+    },
+    {
+     "id": "length",
+     "type": "select",
+     "label": "طول بنر",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ متر",
+      "۱٫۵ متر",
+      "۲ متر",
+      "۲٫۵ متر",
+      "۳ متر",
+      "۳٫۵ متر",
+      "۴ متر",
+      "۴٫۵ متر",
+      "۵ متر"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات تکمیلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "پانچ دور بنر"
+     ]
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF یا JPG در ابعاد واقعی کار، با وضوح مناسب چاپ بزرگ",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "rollup",
+   "name": "رول‌آپ و استند",
+   "summary": "رول‌آپ، استند X، پاپ‌آپ و کانتر برای نمایشگاه، همایش و فروشگاه",
+   "about": "سازه‌های نمایشی سبک و قابل‌حمل که در چند دقیقه برپا می‌شوند و بعد از رویداد هم دوباره به کار می‌آیند. رول‌آپ ۸۵ × ۲۰۰ و استند X را روی سولیت مات، پاپ‌آپ را روی کوتد مات و کانتر را با روکش وینیل چاپ و آماده می‌کنیم. اگر سازه را از قبل دارید، فقط چاپ آن را سفارش دهید.",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "جنس چاپ",
+     "v": "سولیت، کوتد و وینیل"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۲ تا ۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c4"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "kind",
+     "type": "select",
+     "label": "نوع",
+     "required": true,
+     "half": true,
+     "help": "ابعاد به سانتی‌متر",
+     "placeholder": "",
+     "options": [
+      "رول‌آپ ۸۵ × ۲۰۰",
+      "استند ایستاده X ۶۰ × ۱۷۰",
+      "استند ایستاده X ۹۰ × ۲۰۰",
+      "استند رومیزی ۲۰ × ۴۰",
+      "پاپ‌آپ ۳ × ۲ (۲۳۰ × ۲۸۰)",
+      "پاپ‌آپ ۳ × ۳ (۲۳۰ × ۳۵۰)",
+      "پاپ‌آپ ۴ × ۳ (۲۳۰ × ۴۲۰)",
+      "کانتر نمایشی",
+      "کانتر تاج‌دار"
+     ]
+    },
+    {
+     "id": "frame",
+     "type": "radio",
+     "label": "سازه",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "همراه سازه",
+      "فقط چاپ"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "مثلاً ۱",
+     "options": []
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF یا JPG در ابعاد واقعی کار، با وضوح مناسب چاپ بزرگ",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "mounted-print",
+   "name": "شاسی و فوم‌برد",
+   "summary": "چاپ روی شاسی چوبی و فوم‌برد برای تابلو، دیوار و غرفه",
+   "about": "عکس، گواهی‌نامه، منو یا طرح تبلیغاتی روی شاسی یا فوم‌برد، صاف و سبک روی دیوار، میز یا غرفه می‌نشیند. طرح را چاپ و با لمینت مات روی شاسی چوبی ۸ میلی‌متری یا فوم‌برد ۵ میلی‌متری پرس می‌کنیم؛ شاسی برای قطع‌های کوچک تا ۳۰ × ۴۰ و فوم‌برد برای ابعاد بزرگ تا ۱۰۰ × ۱۴۰ مناسب است.",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "جنس",
+     "v": "شاسی چوبی ۸ میلی‌متر یا فوم‌برد ۵ میلی‌متر، با لمینت مات"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۲ تا ۴ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c4"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "kind",
+     "type": "radio",
+     "label": "زیرسازی",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "شاسی چوبی",
+      "فوم‌برد"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "ابعاد به سانتی‌متر؛ ابعاد دلخواه را در توضیحات بنویسید",
+     "placeholder": "",
+     "options": [
+      "۱۰ × ۱۵",
+      "۱۳ × ۱۸",
+      "۱۶ × ۲۱",
+      "۲۰ × ۲۵",
+      "۲۰ × ۳۰",
+      "۲۵ × ۳۵",
+      "۳۰ × ۴۰",
+      "۳۵ × ۵۰",
+      "۵۰ × ۷۰",
+      "۶۰ × ۹۰",
+      "۷۰ × ۱۰۰",
+      "۹۰ × ۱۲۰",
+      "۱۰۰ × ۱۴۰",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "مثلاً ۱",
+     "options": []
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF یا JPG در ابعاد واقعی کار، با وضوح مناسب چاپ بزرگ",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  },
+  {
+   "id": "canvas",
+   "name": "چاپ روی بوم",
+   "summary": "چاپ عکس و طرح روی بوم کنواس با کلاف چوبی، آماده نصب",
+   "about": "چاپ روی بوم (کنواس) به عکس یا طرح شما حس یک تابلوی نقاشی می‌دهد؛ برای دکور دفتر، فروشگاه، رستوران یا یک هدیه ماندگار. پارچه کنواس را پس از چاپ روی کلاف چوبی به عمق ۲ یا ۴ سانتی‌متر می‌کشیم تا بدون قاب، آماده نصب روی دیوار باشد.",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "جنس",
+     "v": "پارچه کنواس روی کلاف چوبی"
+    },
+    {
+     "k": "زمان تحویل",
+     "v": "۳ تا ۵ روز کاری"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c4"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "size",
+     "type": "select",
+     "label": "قطع / ابعاد",
+     "required": true,
+     "half": true,
+     "help": "ابعاد به سانتی‌متر؛ ابعاد دلخواه را در توضیحات بنویسید",
+     "placeholder": "",
+     "options": [
+      "۵۰ × ۵۰",
+      "۵۰ × ۷۰",
+      "۷۰ × ۷۰",
+      "۷۰ × ۱۰۰",
+      "۸۰ × ۱۲۰",
+      "۱۰۰ × ۱۰۰",
+      "ابعاد دلخواه"
+     ]
+    },
+    {
+     "id": "frame",
+     "type": "radio",
+     "label": "عمق کلاف",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ سانتی‌متر",
+      "۴ سانتی‌متر"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ (تعداد)",
+     "required": true,
+     "half": true,
+     "help": "",
+     "placeholder": "مثلاً ۱",
+     "options": []
+    },
+    {
+     "id": "due",
+     "type": "date",
+     "label": "تاریخ تحویل مورد نظر",
+     "required": false,
+     "half": true,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرح",
+     "required": false,
+     "half": true,
+     "help": "PDF، TIFF یا JPG در ابعاد واقعی کار، با وضوح مناسب چاپ بزرگ",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "هر نکته‌ای که به برآورد دقیق‌تر کمک می‌کند",
+     "options": []
+    }
+   ],
+   "active": true
+  }
+ ],
+ "options": {
+  "business-card": {
+   "size": [
+    "باریک ۸٫۵ × ۴٫۵"
+   ],
+   "paper": [
+    "کرافت ۳۰۰ گرم",
+    "کتان مشکی",
+    "PVC (پلاستیکی)",
+    "دولایه ضخیم"
+   ],
+   "finish": [
+    "گوشه گرد",
+    "نقره‌کوب",
+    "مس‌کوب"
+   ]
+  },
+  "letterhead": {
+   "finish": [
+    "سرچسب (دسته‌ای)"
+   ]
+  },
+  "envelope": {
+   "finish": [
+    "چسب روی درب"
+   ]
+  },
+  "invoice": {
+   "size": [
+    "۹ × ۲۱"
+   ],
+   "paper": [
+    "کاربن‌لس چهار برگ",
+    "تحریر ۸۰ گرم"
+   ],
+   "finish": [
+    "سرچسب (دسته‌ای)",
+    "منگنه"
+   ]
+  },
+  "labels": {
+   "finish": [
+    "یووی موضعی",
+    "برجسته‌سازی"
+   ]
+  },
+  "poster": {
+   "size": [
+    "A4"
+   ]
+  },
+  "brochure": {
+   "fold": [
+    "چهارلت",
+    "دروازه‌ای"
+   ],
+   "size": [
+    "A6"
+   ]
+  },
+  "catalog": {
+   "bind": [
+    "منگنه جهت بایگانی"
+   ],
+   "size": [
+    "A6",
+    "خشتی ۱۴×۱۴"
+   ]
+  },
+  "folder": {
+   "paper": [
+    "کتان ۳۰۰ گرم"
+   ],
+   "finish": [
+    "نقره‌کوب"
+   ]
+  },
+  "shopping-bag": {
+   "finish": [
+    "نقره‌کوب"
+   ]
+  },
+  "desk-calendar": {
+   "finish": [
+    "چاپ روی پایه"
+   ]
+  },
+  "notebook": {
+   "size": [
+    "A4"
+   ],
+   "finish": [
+    "صحافی سیمی"
+   ]
+  },
+  "tag": {
+   "size": [
+    "۵٫۵ × ۵٫۵"
+   ],
+   "paper": [
+    "کرافت ۳۰۰ گرم"
+   ],
+   "finish": [
+    "پانچ (سوراخ آویز)",
+    "گوشه گرد"
+   ]
+  },
+  "wrapping": {
+   "size": [
+    "۳۲ × ۶۸"
+   ],
+   "paper": [
+    "گلاسه ۱۲۸ گرم"
+   ]
+  },
+  "office-set": {
+   "items": [
+    "برگه یادداشت"
+   ]
+  }
+ },
+ "productFilters": {
+  "exhibition": {
+   "cat": [
+    "c4"
+   ]
+  }
+ },
+ "dropEmptyOptionFields": true
+}

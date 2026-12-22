@@ -7,11 +7,11 @@ Automated checks for the whole site: the PHP server, the content it stores, the 
 | File | What it checks | Checks |
 |---|---|---|
 | `api-test.js` | Login by SMS code, limits, sessions, profile, request guards | 47 |
-| `data-test.js` | Content saving and cleaning, image uploads and their smaller versions, requests and staff actions, every SMS (variables, templates, recipients, settings), roles, users, data leaks, PHP warnings | 230 |
-| `e2e.js` | The pages in Chromium: browsing, filters, forms, login, request flow, panels, admin | 107 |
+| `data-test.js` | Content saving and cleaning, the one-time content imports (`api/imports`), image uploads and their smaller versions, requests and staff actions, every SMS (variables, templates, recipients, settings), roles, users, data leaks, PHP warnings | 254 |
+| `e2e.js` | The pages in Chromium: browsing, filters, forms, login, request flow, panels, admin | 118 |
 | `smoke.js` | Every public page at phone and desktop width: errors, sideways scroll, content | – |
 | `perf-test.js` | Speed rules: server-filled photo slots, image versions, icons, no fade on the first screen, hover-only prefetch, layout shift | 30 |
-| `alerts-ui.js` | Admin panel: the «پیامک سفارش تازه» switch on staff pages | 11 |
+| `alerts-ui.js` | Admin panel: the «پیامک سفارش تازه» switch on staff pages | 22 |
 | `mock-smsir.js` | Stand-in for `api.sms.ir` on `127.0.0.1:8799` (`/v1/send/verify`, `/v1/templates/{id}`), rejects sends whose variables do not match the template | – |
 | `config.test.php` | Settings for the local site (fake SMS key, test database, test template ids 123456 and 777001–777005) | – |
 | `deploy-local.sh` | After `npm run package`: puts `config.test.php` into `dist/site/api/config.php` and prepares writable folders | – |

@@ -16,7 +16,7 @@ const mk = (name, buffer) => ({ name, mimeType: /\.png$/.test(name) ? 'image/png
 const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')).json()).site;
 
 (async () => {
-  sql("DELETE FROM otp_codes; DELETE FROM sessions; DELETE FROM users; DELETE FROM logins; DELETE FROM docs; DELETE FROM products; DELETE FROM articles; DELETE FROM requests; DELETE FROM request_events; DELETE FROM notices; DELETE FROM files; DELETE FROM request_files; DELETE FROM meta WHERE k IN ('seeded','seq'); ALTER TABLE requests AUTO_INCREMENT = 1001;");
+  sql("DELETE FROM otp_codes; DELETE FROM sessions; DELETE FROM users; DELETE FROM logins; DELETE FROM docs; DELETE FROM products; DELETE FROM articles; DELETE FROM requests; DELETE FROM request_events; DELETE FROM notices; DELETE FROM files; DELETE FROM request_files; DELETE FROM meta WHERE k IN ('seeded','seq') OR k LIKE 'import:%'; ALTER TABLE requests AUTO_INCREMENT = 1001;");
   await fetch(MOCK + '/_clear');
   const b = await chromium.launch();
   const errs = [];
@@ -89,6 +89,14 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   ok('clear all filters', (await V.count('#pgrid .pc')) === all && !(await V.path()).includes('q='));
   await V.go('/products?f=' + (await siteData()).filters[0].options[1].id);
   ok('/products?f=<option> opens pre-filtered', (await V.count('#pgrid .pc')) < all);
+  await V.go('/products');
+  ok('products: all 27 shown, the new ones included', all === 27 && (await V.count('#pgrid .pc[href$="/banner"]')) === 1, all);
+  await V.go('/products?f=c4');
+  ok('products: «چاپ بزرگ و نمایشگاهی» lists the large-format products', (await V.count('#pgrid .pc')) === 5 && (await V.text('#pgrid')).includes('رول‌آپ'));
+  await V.go('/product/banner');
+  ok('new product page: banner with its own choices', (await V.text('h1')).includes('بنر') && (await V.count('#req-form select')) === 2 && (await V.text('#req-form')).includes('پانچ دور بنر') && (await V.text('#view')).includes('۱۰ انس'));
+  await V.go('/product/wrapping');
+  ok('a choice field with no choices is not shown', (await V.count('#req-form [data-fid="finish"]')) === 0 && (await V.count('#req-form [data-fid="paper"]')) === 1);
   await V.go('/samples'); await V.p.click('.sg >> nth=0');
   ok('samples: lightbox opens', (await V.count('.modal .lightbox')) === 1);
   await V.p.keyboard.press('Escape'); await V.p.waitForTimeout(400);

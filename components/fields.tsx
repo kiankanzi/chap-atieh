@@ -21,6 +21,8 @@ export interface FieldDef {
 }
 type Raw = any;
 const opts = (f: FieldDef) => (f.options || []).map((o) => (Array.isArray(o) ? o : [o, o]));
+/** فیلدهایی که نشان داده می‌شوند: فیلد انتخابی بدون گزینه چیزی برای پر کردن ندارد (سرور هم آن را نادیده می‌گیرد) */
+export const shownFields = (list: FieldDef[]) => list.filter((f) => !(["select", "radio", "checks"].includes(f.type) && !(f.options || []).length));
 /** نام بُعدها؛ هر نامی که مدیر خالی گذاشته باشد با نام پیش‌فرض پر می‌شود */
 export const dimsOf = (f: { type: string; dims?: string[] }) => SIZE_DIMS[f.type].map((n, i) => ((f.dims || [])[i] || "").trim() || n);
 
