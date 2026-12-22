@@ -304,7 +304,7 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   ok('home: steps end with a tile that leads to the request form', (await U.count('#steps .st-cta a[href="/products"]')) === 1);
   const siteNow = (await (await fetch(BASE + '/api/index.php?r=site', { headers: { 'X-Requested-With': 'atieh' } })).json()).site;
   ok('home: step descriptions come from the admin settings (or the defaults)', !siteNow.settings.steps || stepTexts.every(([, d], i) => d === (siteNow.settings.steps[i] || '').trim() || !(siteNow.settings.steps[i] || '').trim()), siteNow.settings.steps);
-  ok('home: client logos right under the steps', (await U.p.evaluate(() => { const s = document.querySelector('#steps').closest('section').nextElementSibling; return !!s && s.classList.contains('clients') && s.querySelectorAll('.cl').length > 0; })));
+  ok('home: client logos between the best-sellers and the samples', (await U.p.evaluate(() => { const c = document.querySelector('#view .clients'); return !!c && c.querySelectorAll('.cl').length > 0 && !!c.previousElementSibling && !!c.previousElementSibling.querySelector('#grid') && !!c.nextElementSibling && !!c.nextElementSibling.querySelector('.mosaic'); })));
   ok('footer: «طراحی و پیاده‌سازی: Ravand» linking to ravand.dev in a new tab', await U.p.evaluate(() => { const a = document.querySelector('#footer .ft-credit a'); return !!a && a.href === 'https://ravand.dev/' && a.target === '_blank' && a.rel.includes('noopener') && a.textContent.trim() === 'Ravand' && a.closest('.ft-credit').textContent.includes('طراحی و پیاده‌سازی'); }));
   ok('home: articles and FAQ stay off the home page', (await U.count('#view .lite')) === 0 && (await U.count('#view .faq-item')) === 0);
   const homeIds = await U.p.$$eval('#grid .pc:not(.more)', (l) => l.map((a) => decodeURIComponent(a.getAttribute('href').split('/').pop())));
@@ -312,13 +312,14 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   ok("home: the admin's chosen products, in their order, at most 9", homeIds.length <= 9 && JSON.stringify(homeIds) === JSON.stringify(wanted.length ? wanted : homeIds), { homeIds, wanted });
   await U.go('/about');
   ok('about: client logos still shown', (await U.count('#view .clients .cl')) > 0);
+  ok('about: no experts section', (await U.count('#view .exp')) === 0 && !(await U.text('#view')).includes('کارشناسان ما'));
   ok('inner pages: simple title line, no dark box', (await U.p.evaluate(() => getComputedStyle(document.querySelector('.ph')).backgroundColor)) === 'rgba(0, 0, 0, 0)');
   await U.go('/product/catalog');
   ok('product: description section comes after the request form', await U.p.evaluate(() => { const f = document.querySelector('#req'), a = document.querySelector('.pd-about'); return !!f && !!a && !!(f.compareDocumentPosition(a) & Node.DOCUMENT_POSITION_FOLLOWING); }));
   await U.go('/contact');
   ok('contact: Telegram card instead of WhatsApp', (await U.text('.ct--teal h2')) === 'تلگرام' && (await U.count('a[href*="wa.me"]')) === 0);
   ok('contact: social links shown as labelled icons', (await U.count('.socs .soc[aria-label] svg')) >= 3 && (await U.count('.socs .chipbtn')) === 0);
-  ok('contact: experts use Telegram', (await U.count('.exp a[href^="https://t.me/+"]')) === (await U.count('.exp')));
+  ok('contact: no experts section', (await U.count('#view .exp')) === 0 && !(await U.text('#view')).includes('مشاوره مستقیم با کارشناس'));
   ok('repeated call-to-action bands removed', (await U.count('.cta-band')) === 0);
   await U.go('/samples');
   ok('samples: no call-to-action band', (await U.count('.cta-band')) === 0);

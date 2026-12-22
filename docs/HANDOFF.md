@@ -172,12 +172,12 @@ Everything below works today. A redesign must keep all of it. Open the preview n
 
 | Screen | Address today | Contents |
 |---|---|---|
-| Home | `/` | Hero with the logo, headline, two buttons and a fan of product cards over a faint photo; numbers strip; best-selling products with category chips and a "see all" tile; sample work mosaic; the seven steps from consultation to delivery as tiles (number, title, a description the admin can edit) plus a tile leading to the request form; client logos in a moving strip; contact band with phone and Telegram. The best-selling section shows the up to 9 products the admin picked, in that order. Articles and FAQs have their own pages. |
+| Home | `/` | Hero with the logo, headline, two buttons over a faint photo; numbers strip; best-selling products (the up to 9 the admin picked, in that order) with category chips and a "see all" tile; client logos in a moving strip («همکاری با برندهای برتر»); sample work mosaic; the seven steps from consultation to delivery as tiles (number, title, a description the admin can edit) plus a tile leading to the request form; contact band with phone and Telegram. Articles and FAQs have their own pages. |
 | Products | `/products`, `/products?f=<option id>` | Category tiles (first filter group, one choice); a bar with a «فیلترها» button (showing how many filters are on), the result count, the chosen filters as chips you can remove, and "clear all"; product cards. The button opens a panel from the side with every filter group, each option with its one-line explanation and how many products it matches, and a "show N products" button. The second address opens with that option already chosen; the top search box adds `?q=`. |
 | Product | `/product/<id>` | Category tag, gallery, summary, minimum order, specifications, price (none, fixed or a range), optional notice board, a Telegram button, the request form, then the product description, then related products |
 | Samples | `/samples` | Gallery with tags as filters and a larger view |
 | Articles | `/articles`, `/articles/<id>` | List, and the article with headings, lists and paragraphs |
-| FAQ, About, Contact | `/faq`, `/about`, `/contact` | About has the text and the client logos. Contact shows phone, Telegram, email, both addresses, hours, social links as icons (Instagram, Telegram, Bale, Eitaa), and the experts with what each one handles and a Telegram link |
+| FAQ, About, Contact | `/faq`, `/about`, `/contact` | About has the text and the client logos. Contact shows phone, Telegram, email, both addresses, hours and social links as icons (Instagram, Telegram, Bale, Eitaa). The experts sections were removed from About and Contact at the owner's request (December 2026); their data is still stored and could be shown again. |
 | Not found | any unknown address | A friendly page with a way home (status 404) |
 
 **The request form** is the heart of the site.
@@ -226,7 +226,7 @@ What a staff member sees depends on their permissions (`caps`), which come from 
 | Users | `/admin/users`, `/admin/users/<id>` | `users` | Search, filter by role, add a user by phone number, a user's details and requests. Changing a role needs `users.edit` (admin only). You cannot change your own role, nor one that is fixed in the server settings (shown as locked). On staff who see orders (admin, sales, designer), a «پیامک سفارش تازه» switch chooses who gets a text for each new order; only the admin can change it. |
 | Articles | `/admin/articles`, `/admin/articles/<id>` (`new` for a new one) | `articles` | List with publish switch; editor with title, tag, picture, reading time, summary, body |
 | Samples | `/admin/samples` | `samples` | Add, remove, reorder; title, tag, picture, "on home page" |
-| Site content | `/admin/content` | `content` | Home page products (at most 9, with a counter) and their order, the descriptions of the seven order steps, FAQs, About text, contact details and social links, experts, client logos |
+| Site content | `/admin/content` | `content` | Home page products (at most 9, with a counter) and their order, the descriptions of the seven order steps, FAQs, About text, contact details and social links, client logos (the experts tab was removed with the experts sections) |
 
 Deleting anything asks for confirmation first, in a dialog that matches the site (no browser `confirm`).
 
@@ -357,7 +357,7 @@ Try each of these on your computer with the PHP server running, on a phone-sized
 - [ ] Change a status, enter a quote, ask for a redesign, write a note. Each shows in the history and reaches the customer as a notice.
 - [ ] Search and filter the request list; "show more" loads the next page.
 - [ ] Create a product with a picture and a form that uses every field type; hide it; show it; put it on the home page; delete it.
-- [ ] Edit filters, an article, samples, FAQs, contact details, experts and client logos; each change shows on the public site.
+- [ ] Edit filters, an article, samples, FAQs, contact details and client logos; each change shows on the public site.
 - [ ] Add a user; change a role; your own role and a locked role cannot be changed.
 - [ ] Sales: sees requests and users, cannot change roles, cannot open content pages.
 - [ ] Designer: sees only requests that need design; can ask for redesign and write notes, nothing else.

@@ -5,7 +5,7 @@ import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "./Icon";
 import { fa, money, num, src, srcSet, tg } from "@/lib/format";
 import { statusLabel } from "@/lib/constants";
-import type { Client, Expert, Faq, Product } from "@/lib/types";
+import type { Client, Faq, Product } from "@/lib/types";
 import type { Stat } from "@/lib/static";
 
 export type Crumb = [string, string?];
@@ -66,19 +66,6 @@ export function ProductCard({ p, cat, hidden, priority = false }: { p: Product; 
       <div className="pc-hd"><h3>{p.name}</h3><span className="pc-min">از {num(p.min)} عدد</span></div>
       <p>{p.summary}</p>{price && <span className="pc-price">{price}</span>}
     </Link>
-  );
-}
-
-export function ExpertCard({ e }: { e: Expert }) {
-  return (
-    <div className="exp tile" data-reveal="scale">
-      <span className="avatar">{(e.name || "؟").trim()[0]}</span>
-      <div><h3>{e.name}</h3><b>{e.role}</b><p>{e.scope}</p></div>
-      <div className="exp-act">
-        <a className="btn btn--line" href={`tel:${e.phone}`}><Icon n="phone" />تماس</a>
-        <a className="btn btn--teal" href={tg(e.whatsapp)} target="_blank" rel="noopener"><Icon n="telegram" />تلگرام</a>
-      </div>
-    </div>
   );
 }
 

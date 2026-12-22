@@ -380,13 +380,6 @@ img[data-lcp]:not([src]){visibility:hidden}
 .soc{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--teal-soft);color:var(--teal-deep);transition:background-color .2s,color .2s}
 .soc .ic{width:22px;height:22px}
 .soc:hover,.soc:focus-visible{background:var(--teal);color:var(--ink)}
-.exps{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:var(--gap)}
-.exp{padding:22px;display:grid;grid-template-columns:auto 1fr;gap:12px 14px;align-items:start}
-.exp h3{font-size:1.1rem}
-.exp b{color:var(--copper-deep);font-size:.86rem}
-.exp p{color:var(--muted);font-size:.88rem}
-.exp-act{grid-column:1/-1;display:flex;gap:8px}
-.exp-act .btn{flex:1;min-height:44px}
 
 /* ── ورود ── */
 .auth{display:grid;grid-template-columns:1fr minmax(0,520px);gap:var(--gap);margin-top:6px;align-items:stretch}

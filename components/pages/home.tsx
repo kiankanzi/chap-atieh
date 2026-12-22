@@ -82,6 +82,9 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* همکاری با برندهای برتر: میان پرفروش‌ترین‌ها و نمونه کارها */}
+      <Clients list={site.clients} />
+
       <section className="sec">
         <div className="sec-hd" data-reveal="">
           <div><h2>نمونه کارهای چاپ‌شده</h2><p>چند نمونه از سفارش‌های تحویل‌شده. بقیه را در صفحه نمونه کارها ببینید.</p></div>
@@ -100,8 +103,6 @@ export function HomePage() {
           <div className="st st-cta" data-reveal="" style={v({ "--d": "210ms" })}><h3>سفارش‌تان را همین حالا ثبت کنید</h3><Link className="btn btn--ink" href="/products">ثبت درخواست چاپ<Icon n="go" cls="ic--go" /></Link></div>
         </div>
       </section>
-
-      <Clients list={site.clients} />
 
       <section className="sec contact" data-reveal="">
         <div>

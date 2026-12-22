@@ -4,7 +4,7 @@ import Link from "@/components/Link";
 import { useEffect, useState, type CSSProperties, type ReactElement } from "react";
 import { Icon } from "@/components/Icon";
 import { modal } from "@/components/Overlays";
-import { Clients, Crumbs, Empty, ExpertCard, Failed, FaqList, Loading, PageHead, Paras, Prose, StatValue } from "@/components/ui";
+import { Clients, Crumbs, Empty, Failed, FaqList, Loading, PageHead, Paras, Prose, StatValue } from "@/components/ui";
 import { dims, fa, jdate, src, srcSet, tg } from "@/lib/format";
 import { useTitle, useRouteId } from "@/lib/route";
 import { useSite } from "@/lib/site";
@@ -122,13 +122,6 @@ export function FaqPage() {
 }
 
 /* ════════ درباره ما ════════ */
-function Experts({ d, title }: { d: Site; title: string }) {
-  if (!d.experts.length) return null;
-  return (
-    <section className="sec"><div className="sec-hd" data-reveal=""><div><h2>{title}</h2><p>برای هر گروه محصول، مستقیم با کارشناس همان بخش صحبت کنید.</p></div></div>
-      <div className="exps">{d.experts.map((e) => <ExpertCard key={e.id} e={e} />)}</div></section>
-  );
-}
 export function AboutPage() {
   const d = useContent();
   /* سرصفحه پیش از رسیدن محتوا هم دیده می‌شود */
@@ -147,7 +140,6 @@ export function AboutPage() {
       <section className="sec"><div className="sec-hd" data-reveal=""><div><h2>روند کار ما</h2><p>از مشاوره تا تحویل، هفت گام روشن.</p></div></div>
         <div className="steps">{STEPS.map((s, i) => <div key={i} className="st" data-reveal="scale" style={v({ "--d": i * 60 + "ms" })}><span className="disp">{fa(i + 1)}</span><h3>{s.t}</h3><p>{s.d}</p></div>)}
           <Link className="st st-cta" href="/products" data-reveal="scale" style={v({ "--d": "420ms" })}><h3>از گام اول شروع کنید</h3><span className="btn btn--teal"><Icon n="plus" />ثبت درخواست چاپ</span></Link></div></section>
-      <Experts d={d} title="کارشناسان ما" />
       <Clients list={d.clients} />
     </>
   );
@@ -177,7 +169,6 @@ export function ContactPage() {
         <div className="ct tile" data-reveal="" style={v({ "--d": "80ms" })}><span className="ib"><Icon n="mail" /></span><h2>ایمیل</h2><p className="ltr">{c.email}</p>
           {soc.length > 0 && <><h2 style={{ marginTop: 14 }}>شبکه‌های اجتماعی</h2><div className="socs">{soc.map(([k, l]) => <a key={k} className={"soc soc--" + k} href={virtualLinks[k] || c[k]} target="_blank" rel="noopener" aria-label={l} title={l}><Icon n={k} /></a>)}</div></>}</div>
       </section>
-      <Experts d={d} title="مشاوره مستقیم با کارشناس" />
     </>
   );
 }

@@ -333,7 +333,7 @@ function SamplesEditor() {
 }
 
 /* ════════ محتوای سایت ════════ */
-const CT = [["home", "محصولات صفحه اصلی"], ["steps", "هفت گام سفارش"], ["faq", "پرسش‌های رایج"], ["about", "درباره ما"], ["contact", "تماس و ساعات کاری"], ["experts", "کارشناسان"], ["clients", "لوگوی مشتریان"]] as const;
+const CT = [["home", "محصولات صفحه اصلی"], ["steps", "هفت گام سفارش"], ["faq", "پرسش‌های رایج"], ["about", "درباره ما"], ["contact", "تماس و ساعات کاری"], ["clients", "لوگوی مشتریان"]] as const;
 type CtKey = (typeof CT)[number][0];
 export function AdminContent() {
   const x = useAdmin(["content"]), [tab, setTab] = useState<CtKey>("home");
@@ -349,7 +349,7 @@ function ContentTab({ tab }: { tab: CtKey }) {
   const { site } = useSite(), d = site!, saveSite = useSaveSite(), { busy, run } = useBusy();
   const ed = useEditor<any>(() => ({
     featured: d.settings.featuredProducts.filter((id) => d.products.some((p) => p.id === id)), faqs: clone(d.faqs), about: clone(d.settings.about),
-    c: clone(d.settings.contact), experts: clone(d.experts), clients: clone(d.clients),
+    c: clone(d.settings.contact), clients: clone(d.clients),
     steps: STEPS.map((_, i) => stepText(d.settings.steps, i)),
   }));
   const [addFeat, setAddFeat] = useState("");
@@ -361,7 +361,6 @@ function ContentTab({ tab }: { tab: CtKey }) {
       case "faq": return { key: "faqs", value: s.faqs.filter((f: { q: string; a: string }) => f.q.trim() && f.a.trim()) };
       case "about": return { key: "about", value: s.about };
       case "contact": return { key: "contact", value: s.c };
-      case "experts": return { key: "experts", value: s.experts.filter((e: { name: string }) => e.name.trim()) };
       default: return { key: "clients", value: s.clients.filter((k: { logo: string }) => k.logo).map((k: { h: number }) => ({ ...k, h: +k.h > 0 ? +k.h : 1 })) };
     }
   };
@@ -391,9 +390,6 @@ function ContentTab({ tab }: { tab: CtKey }) {
             <Inp ed={ed} k="c.hours" label="ساعات کاری" o={{ area: true, full: true, help: "هر خط یک ردیف" }} /></div></section>
           <section className="tile box"><h3>شبکه‌های اجتماعی</h3><div className="fields"><Inp ed={ed} k="c.instagram" label="اینستاگرام" o={{ ltr: true }} /><Inp ed={ed} k="c.telegram" label="تلگرام" o={{ ltr: true }} /><Inp ed={ed} k="c.bale" label="بله" o={{ ltr: true }} /><Inp ed={ed} k="c.eitaa" label="ایتا" o={{ ltr: true }} /></div></section>
         </>}
-        {tab === "experts" && <section className="tile box"><h3>کارشناسان</h3><p className="help">در صفحه‌های «تماس با ما» و «درباره ما» نمایش داده می‌شوند.</p>
-          <Rows ed={ed} path="experts" cols={[{ k: "name", label: "نام" }, { k: "role", label: "سمت" }, { k: "scope", label: "حوزه کاری", full: true }, { k: "phone", label: "تلفن", ltr: true }, { k: "whatsapp", label: "شماره تلگرام (بدون +)", ltr: true }]}
-            add="افزودن کارشناس" blank={() => ({ id: uid("e"), name: "", role: "", scope: "", phone: d.settings.contact.tel, whatsapp: d.settings.contact.whatsapp })} /></section>}
         {tab === "clients" && <section className="tile box"><h3>لوگوی مشتریان</h3><p className="help">«اندازه نسبی» برای هم‌قدکردن لوگوهای کشیده و مربعی است (۱ یعنی اندازه معمول).</p>
           <Rows ed={ed} path="clients" cols={[{ k: "logo", label: "لوگو", type: "image" }, { k: "name", label: "نام برند" }, { k: "h", label: "اندازه نسبی", num: true }]} add="افزودن لوگو" blank={() => ({ id: uid("k"), name: "", logo: "", h: 1 })} /></section>}
       </div>
