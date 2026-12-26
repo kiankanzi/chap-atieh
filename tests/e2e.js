@@ -312,7 +312,31 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   ok('home: steps end with a tile that leads to the request form', (await U.count('#steps .st-cta a[href="/products"]')) === 1);
   const siteNow = (await (await fetch(BASE + '/api/index.php?r=site', { headers: { 'X-Requested-With': 'atieh' } })).json()).site;
   ok('home: step descriptions come from the admin settings (or the defaults)', !siteNow.settings.steps || stepTexts.every(([, d], i) => d === (siteNow.settings.steps[i] || '').trim() || !(siteNow.settings.steps[i] || '').trim()), siteNow.settings.steps);
-  ok('home: client logos between the best-sellers and the samples', (await U.p.evaluate(() => { const c = document.querySelector('#view .clients'); return !!c && c.querySelectorAll('.cl').length > 0 && !!c.previousElementSibling && !!c.previousElementSibling.querySelector('#grid') && !!c.nextElementSibling && !!c.nextElementSibling.querySelector('.mosaic'); })));
+  ok('home: «همکاری با برندهای برتر» between the best-sellers and the samples', (await U.p.evaluate(() => { const c = document.querySelector('#view .clients'); return !!c && c.querySelector('h2').textContent.trim() === 'همکاری با برندهای برتر' && c.querySelectorAll('.cl').length > 0 && !!c.previousElementSibling && !!c.previousElementSibling.querySelector('#grid') && !!c.nextElementSibling && !!c.nextElementSibling.querySelector('.mosaic'); })));
+  await U.p.locator('#view .clients').scrollIntoViewIfNeeded();
+  // این مرورگر با «کاهش حرکت» باز است: لوگوها بی‌حرکت و چندخطی‌اند، هر کدام یک بار و همه درون کادر
+  ok('home (reduced motion): logos stand still, each shown once and inside the box', await U.p.evaluate((n) => {
+    const rows = [...document.querySelectorAll('#view .clients .cl-row')];
+    const shown = rows.flatMap((r) => [...r.querySelectorAll('.cl')].filter((c) => getComputedStyle(c).display !== 'none').map((c) => [r.getBoundingClientRect(), c.getBoundingClientRect()]));
+    return rows.length === 2 && rows.every((r) => getComputedStyle(r.querySelector('.cl-track')).animationName === 'none') && shown.length === n && shown.every(([rb, cb]) => cb.left >= rb.left - 1 && cb.right <= rb.right + 1);
+  }, siteNow.clients.length));
+  await U.p.emulateMedia({ reducedMotion: 'no-preference' });
+  const logoRows = await U.p.evaluate(() => [...document.querySelectorAll('#view .clients .cl-row')].map((r) => {
+    const t = r.querySelector('.cl-track'), kids = [...t.children], n = kids.length / 2, st = getComputedStyle(t);
+    return { name: st.animationName, dir: st.animationDirection, twoEqualHalves: kids.length % 2 === 0 && kids.slice(0, n).every((c, i) => c.querySelector('img').getAttribute('src') === kids[n + i].querySelector('img').getAttribute('src')), coversBox: t.scrollWidth / 2 >= r.clientWidth };
+  }));
+  ok('home: two logo rows, the first moving left to right and the second right to left', logoRows.length === 2 && logoRows.every((r) => r.name === 'cl-move') && logoRows[0].dir === 'normal' && logoRows[1].dir === 'reverse', logoRows);
+  ok('home: each row loops seamlessly (two identical halves, each wider than the box)', logoRows.every((r) => r.twoEqualHalves && r.coversBox), logoRows);
+  const logoX = () => U.p.evaluate(() => [...document.querySelectorAll('#view .clients .cl-row')].map((r) => r.querySelector('.cl').getBoundingClientRect().x));
+  const x0 = await logoX(); await U.p.waitForTimeout(700); const x1 = await logoX();
+  ok('home: on screen, row 1 moves right and row 2 moves left', x1[0] > x0[0] && x1[1] < x0[1], { x0, x1 });
+  await U.p.emulateMedia({ reducedMotion: 'reduce' });
+  ok('home: each logo is named once for screen readers; repeats are hidden', await U.p.evaluate((names) => {
+    const imgs = [...document.querySelectorAll('#view .clients img')];
+    const said = imgs.filter((i) => !i.closest('[aria-hidden="true"]'));
+    return JSON.stringify(said.map((i) => i.alt)) === JSON.stringify(names) && imgs.filter((i) => i.closest('[aria-hidden="true"]')).every((i) => i.alt === '');
+  }, siteNow.clients.map((k) => k.name)));
+  ok('home: every logo loads and has a size before it loads', await U.p.waitForFunction(() => [...document.querySelectorAll('#view .clients img')].every((i) => i.complete && i.naturalWidth > 0 && i.getAttribute('width') && i.getAttribute('height')), null, { timeout: 8000 }).then(() => true, () => false));
   ok('footer: «طراحی و پیاده‌سازی: Ravand» linking to ravand.dev in a new tab', await U.p.evaluate(() => { const a = document.querySelector('#footer .ft-credit a'); return !!a && a.href === 'https://ravand.dev/' && a.target === '_blank' && a.rel.includes('noopener') && a.textContent.trim() === 'Ravand' && a.closest('.ft-credit').textContent.includes('طراحی و پیاده‌سازی'); }));
   ok('home: articles and FAQ stay off the home page', (await U.count('#view .lite')) === 0 && (await U.count('#view .faq-item')) === 0);
   const homeIds = await U.p.$$eval('#grid .pc:not(.more)', (l) => l.map((a) => decodeURIComponent(a.getAttribute('href').split('/').pop())));

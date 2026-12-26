@@ -105,12 +105,18 @@
 .mz-more:hover b .ic{transform:translateX(-6px)}
 
 /* ── مشتریان ── */
-.clients{display:flex;align-items:center;gap:20px;padding:20px 26px;overflow:hidden}
-.clients h2{font-family:var(--font);font-size:.9rem;font-weight:700;color:var(--muted);white-space:nowrap;flex:none}
-.clients .marquee{flex:1;mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.cl{flex:none;display:grid;place-items:center;height:76px;margin-inline-start:clamp(36px,5vw,72px)}
-.cl img{height:calc(46px*var(--h,1));width:auto;max-width:none;transition:scale .4s var(--ease)}
-.cl:hover img{scale:1.1}
+/* همکاری با برندهای برتر: دو ردیف لوگو، ردیف اول به راست و ردیف دوم به چپ. هر نوار دو دور یکسان دارد و نیمی از پهنایش جابه‌جا می‌شود؛
+   فاصله لوگوها با padding است، نه gap، تا دو نیمه نوار دقیقاً هم‌اندازه بمانند. جهت چپ‌به‌راست فقط برای هندسه نوار است. */
+.cl-rows{display:grid;gap:clamp(2px,.8vw,8px);padding:clamp(12px,1.8vw,22px) 0;overflow:hidden}
+.cl-row{direction:ltr;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+.cl-track{display:flex;align-items:center;width:max-content;animation:cl-move var(--dur,40s) linear infinite;will-change:transform}
+.cl-row--left .cl-track{animation-direction:reverse}
+@keyframes cl-move{from{transform:translate3d(-50%,0,0)}to{transform:translate3d(0,0,0)}}
+.cl{flex:none;display:grid;place-items:center;height:64px;padding-inline:clamp(20px,2.6vw,36px)}
+.cl img{height:calc(40px*var(--h,1));max-height:64px;width:auto;max-width:200px;object-fit:contain;user-select:none;transition:scale .4s var(--ease)}
+@media (hover:hover){.cl-row:hover .cl-track{animation-play-state:paused}.cl:hover img{scale:1.08}}
+/* کاهش حرکت: بی‌حرکت، چندخطی و راست‌به‌چپ، هر لوگو یک بار (گزینشگرها قوی‌ترند تا قاعده‌های گوشی پایین‌تر آن‌ها را برنگردانند) */
+@media (prefers-reduced-motion:reduce){.cl-rows .cl-row{direction:rtl;mask-image:none;-webkit-mask-image:none}.cl-rows .cl-track{animation:none;flex-wrap:wrap;justify-content:center;width:auto}.cl-rows .cl[aria-hidden]{display:none}}
 
 /* ── مقاله‌ها و پرسش‌ها: دو کاشی سبک ── */
 
@@ -143,9 +149,9 @@
   .pc p{display:none}.pc-hd{flex-direction:column;align-items:start;padding:10px 4px 0}
   .pc-go{display:none}
   .more{min-height:0;padding:16px}.more .disp{font-size:2.4rem}
-  .clients{flex-direction:column;align-items:stretch;gap:4px;padding:16px 0}
-  .clients h2{text-align:center}
-  .cl img{height:calc(38px*var(--h,1))}
+  .cl{height:46px;padding-inline:15px}
+  .cl img{height:calc(28px*var(--h,1));max-height:46px;max-width:140px}
+  .cl-row{mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
   .sec-tools .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-14px;padding-inline:14px}
   .sec-tools .chipbtn{white-space:nowrap}
 }

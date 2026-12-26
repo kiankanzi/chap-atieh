@@ -4,7 +4,7 @@
    (تصویرهایی که مدیر از پنل بارگذاری می‌کند را خود سرور PHP کوچک می‌کند؛ api/lib/files.php)
    - عکس‌های محصول و نمونه کار (public/assets/img): نسخه‌های ۴۰۰ و ۸۰۰ پیکسلی، «نام-400.webp» و «نام-800.webp»
    - عکس بالای صفحه اصلی (hero-press.webp): نسخه‌های ۶۴۰ و ۹۶۰ پیکسلی
-   - لوگوی مشتریان (public/assets/clients): نسخه ۲۴۰ پیکسلی
+   - لوگوی مشتریان (public/assets/clients): نسخه ۲۴۰ پیکسلی؛ لوگوهای SVG فقط اندازه‌شان (برای نگه‌داشتن جایشان پیش از دریافت)
    - لوگوی سایت (logo.png): نسخه‌های ۱۶۰ و ۳۲۰ پیکسلی، و آیکون‌های زبانه مرورگر و صفحه اصلی گوشی
    فقط چیزی ساخته می‌شود که نیست یا از اصلش کهنه‌تر است. اصل تصویرها دست نمی‌خورد.
    فهرست نسخه‌ها و اندازه‌ها در lib/variants.ts نوشته می‌شود تا صفحه‌ها srcset و اندازه درست بگذارند. */
@@ -52,6 +52,15 @@ async function shrink(dir, widths, quality, only) {
 await shrink("assets/img", [400, 800], 74);
 await shrink("assets/img", [640, 960], 72, HERO);
 await shrink("assets/clients", [240], 80);
+
+/* لوگوهای SVG: نسخه کوچک لازم ندارند؛ فقط پهنا و ارتفاع (از width/height یا viewBox) تا نوار لوگوها پیش از دریافت تصویر جابه‌جا نشود */
+for (const f of readdirSync(join(PUB, "assets/clients")).sort()) {
+  if (!/\.svg$/i.test(f)) continue;
+  const tag = (readFileSync(join(PUB, "assets/clients", f), "utf8").match(/<svg\b[^>]*>/i) || [""])[0];
+  const vb = tag.match(/viewBox="\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)[\s,]+([\d.]+)/i) || [];
+  const w = parseFloat((tag.match(/\swidth="([\d.]+)"/i) || [])[1] || vb[1]), h = parseFloat((tag.match(/\sheight="([\d.]+)"/i) || [])[1] || vb[2]);
+  if (w > 0 && h > 0) variants[`assets/clients/${f}`] = [Math.round(w), Math.round(h), []];
+}
 
 /* لوگوی سایت */
 const logo = join(PUB, "assets/logo.png"), lm = await sharp(logo).metadata();

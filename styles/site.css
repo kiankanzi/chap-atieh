@@ -161,10 +161,6 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
 .faq-item+.faq-item{border-top:1px solid var(--line)}
 
 /* ── نوار متحرک ── */
-.marquee{overflow:hidden}
-.marquee-track{display:flex;align-items:center;width:max-content;animation:marquee var(--dur,40s) linear infinite}
-.marquee:hover .marquee-track{animation-play-state:paused}
-@keyframes marquee{to{transform:translateX(50%)}}
 
 @media (max-width:760px){
   :root{--side:0px;--r:22px}
@@ -201,5 +197,4 @@ svg.ic{width:1.25em;height:1.25em;flex:none;fill:none;stroke:currentColor;stroke
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0ms!important}
   .js [data-reveal]{opacity:1!important;transform:none!important}
-  .marquee-track{animation:none!important}
 }

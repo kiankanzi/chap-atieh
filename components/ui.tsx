@@ -1,9 +1,9 @@
 /* چاپ آتیه — تکه‌های مشترک صفحه‌ها: سرصفحه، حالت خالی، برچسب وضعیت، کارت محصول، پرسش و پاسخ … */
 "use client";
 import Link from "@/components/Link";
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { Icon } from "./Icon";
-import { fa, money, num, src, srcSet, tg } from "@/lib/format";
+import { dims, fa, money, num, src, srcSet, tg } from "@/lib/format";
 import { statusLabel } from "@/lib/constants";
 import type { Client, Faq, Product } from "@/lib/types";
 import type { Stat } from "@/lib/static";
@@ -109,12 +109,46 @@ export function Prose({ body }: { body: string }) {
   return <>{out}</>;
 }
 
-/** «همکاری با برندهای برتر»: لوگوی مشتریان در نوار چرخان (صفحه اصلی و درباره ما) */
+/** «همکاری با برندهای برتر» (صفحه اصلی و درباره ما): دو ردیف لوگو که پیوسته حرکت می‌کنند؛ ردیف اول از چپ به راست و ردیف دوم از راست به چپ.
+ *  فهرست کمتر از ۶ لوگو یک ردیف می‌شود. */
 export function Clients({ list }: { list: Client[] }) {
   if (!list.length) return null;
-  const logos = list.map((k, i) => <span key={i} className="cl" style={{ "--h": +k.h || 1 } as CSSProperties}><img src={src(k.logo)} srcSet={srcSet(k.logo)} sizes="200px" alt={k.name} loading="lazy" /></span>);
+  const half = Math.ceil(list.length / 2);
+  const rows = list.length >= 6 ? [list.slice(0, half), list.slice(half)] : [list];
   return (
-    <section className="sec tile clients" aria-label="مشتریان" data-reveal=""><h2>همکاری با برندهای برتر</h2>
-      <div className="marquee" style={{ "--dur": "36s" } as CSSProperties}><div className="marquee-track">{logos}{logos}{logos}{logos}</div></div></section>
+    <section className="sec clients" aria-labelledby="clients-h" data-reveal="">
+      <div className="sec-hd"><div><h2 id="clients-h">همکاری با برندهای برتر</h2><p>برخی از برندهایی که کارهای چاپی‌شان را به ما سپرده‌اند.</p></div></div>
+      <div className="tile cl-rows">{rows.map((r, i) => <LogoRow key={i} list={r} toLeft={i === 1} />)}</div>
+    </section>
+  );
+}
+
+/** یک ردیف: لوگوها آن‌قدر تکرار می‌شوند که یک دور از پهنای کادر بیشتر شود، و آن دور دوبار پشت هم می‌آید؛
+ *  جابه‌جایی به اندازه نیمی از نوار (یک دور کامل) است، پس پایان و آغاز حرکت یکی است و درزی دیده نمی‌شود.
+ *  فقط نخستین نسخه هر لوگو برای صفحه‌خوان خوانده می‌شود.
+ *  تصویرها تا نزدیک‌شدن ردیف به صفحه دریافت نمی‌شوند؛ از آن پس همه با هم، تا لوگویی که از کنار وارد می‌شود خالی نماند.
+ *  پهنا و ارتفاع لوگوهای سایت (dims) جایشان را پیش از دریافت نگه می‌دارد تا نوار جابه‌جا نشود. */
+function LogoRow({ list, toLeft }: { list: Client[]; toLeft: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    if (typeof IntersectionObserver === "undefined") { setNear(true); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "600px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  const reps = Math.max(1, Math.ceil(8 / list.length));
+  const items = Array.from({ length: reps * 2 }, (_, r) => list.map((k, i) => {
+    const copy = r > 0;
+    return <span key={r + "-" + i} className="cl" aria-hidden={copy || undefined} style={{ "--h": +k.h || 1 } as CSSProperties}>
+      <img src={src(k.logo)} srcSet={srcSet(k.logo)} sizes="240px" {...dims(k.logo)} alt={copy ? "" : k.name} title={k.name} loading={near ? "eager" : "lazy"} decoding="async" draggable={false} />
+    </span>;
+  }));
+  return (
+    <div ref={ref} className={"cl-row" + (toLeft ? " cl-row--left" : "")}>
+      <div className="cl-track" style={{ "--dur": reps * list.length * 2.8 + "s" } as CSSProperties}>{items}</div>
+    </div>
   );
 }

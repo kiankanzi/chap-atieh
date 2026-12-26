@@ -93,7 +93,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     ok('older site: before the import there are 18 products and no c4', s.s === 200 && sql('SELECT COUNT(*) FROM products') === '18' && !s.j.site.filters[0].options.some((o) => o.id === 'c4'), s.text);
     s = await call('site');
     const bc2 = pById(s.j.site, 'business-card');
-    ok('older site: the import adds the 9 products at the end, once', JSON.stringify(s.j.site.products.slice(18).map((p) => p.id)) === JSON.stringify(NEW) && sql("SELECT COUNT(*) FROM meta WHERE k LIKE 'import:%'") === '1');
+    ok('older site: the import adds the 9 products at the end, once', JSON.stringify(s.j.site.products.slice(18).map((p) => p.id)) === JSON.stringify(NEW) && sql("SELECT COUNT(*) FROM meta WHERE k = 'import:2026-12-products'") === '1');
     ok('older site: admin edits are kept (summary, removed field) and new choices are added', bc2.summary === 'ویرایش مدیر' && !fld(bc2, 'finish') && JSON.stringify(fld(bc2, 'paper').options) === JSON.stringify(fld(bc, 'paper').options), JSON.stringify(bc2.form.map((f) => f.id)));
     ok('older site: category c4 added back once and given to exhibition items again', s.j.site.filters[0].options.filter((o) => o.id === 'c4').length === 1 && pById(s.j.site, 'exhibition').filters.cat.includes('c4'));
     sql("DELETE FROM products WHERE id = 'canvas'");
@@ -104,6 +104,31 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     ok('running the import again adds only what is missing (no duplicates)', s.j.site.products.length === 27 && s.j.site.products[26].id === 'canvas' && fld(pById(s.j.site, 'business-card'), 'paper').options.length === 6 && s.j.site.filters[0].options.length === 5);
     s = await call('admin/products/save', { product: bc }, { cookie: con.cookie });
     ok('business card restored for the rest of the run', s.s === 200 && JSON.stringify(pById(s.j.site, 'business-card')) === JSON.stringify(bc));
+  }
+
+  // ── افزوده یک‌باره لوگوی همکاران (api/imports/2026-12-clients.json): جای فهرست پیش‌فرض قبلی را می‌گیرد، فهرست ویرایش‌شده مدیر را نه
+  {
+    const LOGOS = ['snappfood.svg', 'tejarat.svg', 'technolife.svg', 'irancell.svg', 'blu-bank.svg', 'jeanswest.svg', 'banimode.svg', 'hamrah-aval.svg', 'pasargad.svg', 'azki.svg', 'ronix.webp', 'sadad.svg', 'etka.svg'];
+    const OLD = [['k1', 'کوکاکولا', 'cocacola.svg', 2.3], ['k2', 'پپسی', 'pepsi.png', 1.25], ['k3', 'نامی خودرو', 'nami.webp', 1.1], ['k4', 'جوجو', 'jojo.webp', 1.45], ['k5', 'سداد', 'sadad.svg', 0.72]]
+      .map(([id, name, f, h]) => ({ id, name, logo: 'assets/clients/' + f, h }));
+    const files = (s) => s.clients.map((k) => k.logo.split('/').pop());
+    const setClients = (v) => call('admin/content/save', { key: 'clients', value: v }, { cookie: con.cookie });
+    ok('clients: a new install shows the 13 partner logos in order, each with a name and a size', JSON.stringify(files(site0)) === JSON.stringify(LOGOS) && site0.clients.every((k) => k.name && k.h > 0 && /^k-[a-z-]+$/.test(k.id)), JSON.stringify(site0.clients));
+    ok('clients: every logo file exists in the site', LOGOS.every((f) => fs.existsSync(require('path').join(ROOT_DIR, 'public/assets/clients', f))));
+    ok('clients: import recorded once', sql("SELECT COUNT(*) FROM meta WHERE k = 'import:2026-12-clients'") === '1');
+    let s = await setClients(OLD);
+    ok('older site: still showing the old default logos', s.s === 200 && JSON.stringify(s.j.site.clients) === JSON.stringify(OLD), s.text);
+    sql("DELETE FROM meta WHERE k = 'import:2026-12-clients'");
+    s = await call('site');
+    ok('older site with the old default logos: they are replaced by the 13 new logos', JSON.stringify(s.j.site.clients) === JSON.stringify(site0.clients), JSON.stringify(s.j.site.clients));
+    await setClients([{ id: 'kx', name: 'برند مدیر', logo: 'assets/clients/pepsi.png', h: 1.2 }, { id: 'ky', name: 'سداد', logo: 'assets/clients/sadad.svg', h: 0.8 }]);
+    sql("DELETE FROM meta WHERE k = 'import:2026-12-clients'");
+    s = await call('site');
+    ok("older site with an edited list: the admin's logos stay and only the missing new ones are added at the end", s.j.site.clients.length === 14 && s.j.site.clients[0].name === 'برند مدیر' && s.j.site.clients[1].h === 0.8 && JSON.stringify(files(s.j.site).slice(2)) === JSON.stringify(LOGOS.filter((f) => f !== 'sadad.svg')), JSON.stringify(files(s.j.site)));
+    s = await call('site');
+    ok('clients import runs once', s.j.site.clients.length === 14 && sql("SELECT COUNT(*) FROM meta WHERE k = 'import:2026-12-clients'") === '1');
+    s = await setClients(site0.clients);
+    ok('clients restored for the rest of the run', s.s === 200 && JSON.stringify(s.j.site.clients) === JSON.stringify(site0.clients));
   }
 
   // ── دسترسی‌ها

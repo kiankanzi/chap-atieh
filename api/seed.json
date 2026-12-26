@@ -2752,34 +2752,82 @@
  ],
  "clients": [
   {
-   "id": "k1",
-   "name": "کوکاکولا",
-   "logo": "assets/clients/cocacola.svg",
-   "h": 2.3
+   "id": "k-snappfood",
+   "name": "اسنپ‌فود",
+   "logo": "assets/clients/snappfood.svg",
+   "h": 0.95
   },
   {
-   "id": "k2",
-   "name": "پپسی",
-   "logo": "assets/clients/pepsi.png",
-   "h": 1.25
+   "id": "k-tejarat",
+   "name": "بانک تجارت",
+   "logo": "assets/clients/tejarat.svg",
+   "h": 1.35
   },
   {
-   "id": "k3",
-   "name": "نامی خودرو",
-   "logo": "assets/clients/nami.webp",
+   "id": "k-technolife",
+   "name": "تکنولایف",
+   "logo": "assets/clients/technolife.svg",
+   "h": 0.85
+  },
+  {
+   "id": "k-irancell",
+   "name": "ایرانسل",
+   "logo": "assets/clients/irancell.svg",
+   "h": 0.95
+  },
+  {
+   "id": "k-blu-bank",
+   "name": "بلو بانک",
+   "logo": "assets/clients/blu-bank.svg",
+   "h": 1.05
+  },
+  {
+   "id": "k-jeanswest",
+   "name": "جین‌وست",
+   "logo": "assets/clients/jeanswest.svg",
+   "h": 0.55
+  },
+  {
+   "id": "k-banimode",
+   "name": "بانی‌مد",
+   "logo": "assets/clients/banimode.svg",
    "h": 1.1
   },
   {
-   "id": "k4",
-   "name": "جوجو",
-   "logo": "assets/clients/jojo.webp",
-   "h": 1.45
+   "id": "k-hamrah-aval",
+   "name": "همراه اول",
+   "logo": "assets/clients/hamrah-aval.svg",
+   "h": 0.95
   },
   {
-   "id": "k5",
+   "id": "k-pasargad",
+   "name": "بانک پاسارگاد",
+   "logo": "assets/clients/pasargad.svg",
+   "h": 1.35
+  },
+  {
+   "id": "k-azki",
+   "name": "ازکی",
+   "logo": "assets/clients/azki.svg",
+   "h": 0.9
+  },
+  {
+   "id": "k-ronix",
+   "name": "رونیکس",
+   "logo": "assets/clients/ronix.webp",
+   "h": 0.9
+  },
+  {
+   "id": "k-sadad",
    "name": "سداد",
    "logo": "assets/clients/sadad.svg",
-   "h": 0.72
+   "h": 1.15
+  },
+  {
+   "id": "k-etka",
+   "name": "اتکا",
+   "logo": "assets/clients/etka.svg",
+   "h": 0.9
   }
  ]
 }

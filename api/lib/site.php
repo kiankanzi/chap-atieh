@@ -172,6 +172,33 @@ function import_apply(array $imp): void
         }
         if ($d !== $before) q('UPDATE products SET data = ?, updated_at = ? WHERE id = ?', [jenc($d), now(), $r['id']]);
     }
+
+    /* لوگوی همکاران: اگر فهرست هنوز همان فهرست پیش‌فرض قبلی است (clients.ifLogos) با فهرست تازه جایگزین می‌شود؛
+       وگرنه مدیر آن را تغییر داده و فقط لوگوهایی که در آن نیستند به انتهایش افزوده می‌شوند */
+    if (isset($imp['clients']['list'])) {
+        $cur = array_values(array_filter((array) doc_get('clients', []), 'is_array'));
+        $have = array_column($cur, 'logo');
+        $was = array_map('strval', (array) ($imp['clients']['ifLogos'] ?? []));
+        $new = array_values(array_filter(array_map(function ($x) { return client_clean((array) $x); }, (array) $imp['clients']['list'])));
+        $a = $have; $b = $was;
+        sort($a); sort($b);
+        if ($b && $a === $b) $out = $new;
+        else {
+            $out = $cur;
+            foreach ($new as $n) if (!in_array($n['logo'], $have, true)) $out[] = $n;
+        }
+        $out = array_slice($out, 0, 60);
+        if ($out !== $cur) doc_set('clients', $out);
+    }
+}
+
+/** یک لوگوی همکار: مسیر تصویر سایت، نام و اندازه نسبی (۱ یعنی اندازه معمول)؛ بی‌لوگو null */
+function client_clean(array $x): ?array
+{
+    $logo = image_path($x['logo'] ?? '');
+    if ($logo === '') return null;
+    $h = is_numeric($x['h'] ?? null) && (float) $x['h'] > 0 ? min(5, round((float) $x['h'], 2)) : 1;
+    return ['id' => safe_id($x['id'] ?? null, 'k'), 'name' => clean($x['name'] ?? '', 80), 'logo' => $logo, 'h' => $h];
 }
 
 /* ── خواندن ── */
@@ -577,12 +604,7 @@ function content_save(array $in): void
             ];
         }), $by);
     } elseif ($key === 'clients') {
-        doc_set('clients', $rows($v, 60, function (array $x) {
-            $logo = image_path($x['logo'] ?? '');
-            if ($logo === '') return null;
-            $h = is_numeric($x['h'] ?? null) && (float) $x['h'] > 0 ? min(5, round((float) $x['h'], 2)) : 1;
-            return ['id' => safe_id($x['id'] ?? null, 'k'), 'name' => clean($x['name'] ?? '', 80), 'logo' => $logo, 'h' => $h];
-        }), $by);
+        doc_set('clients', $rows($v, 60, 'client_clean'), $by);
     } else {
         invalid('این بخش محتوا شناخته نشد.');
     }
