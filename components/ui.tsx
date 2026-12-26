@@ -148,7 +148,7 @@ function LogoRow({ list, toLeft }: { list: Client[]; toLeft: boolean }) {
   }));
   return (
     <div ref={ref} className={"cl-row" + (toLeft ? " cl-row--left" : "")}>
-      <div className="cl-track" style={{ "--dur": reps * list.length * 2.8 + "s" } as CSSProperties}>{items}</div>
+      <div className="cl-track" style={{ "--n": reps * list.length } as CSSProperties}>{items}</div>
     </div>
   );
 }
