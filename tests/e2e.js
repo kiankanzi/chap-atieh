@@ -90,7 +90,12 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   await V.go('/products?f=' + (await siteData()).filters[0].options[1].id);
   ok('/products?f=<option> opens pre-filtered', (await V.count('#pgrid .pc')) < all);
   await V.go('/products');
-  ok('products: all 27 shown, the new ones included', all === 27 && (await V.count('#pgrid .pc[href$="/banner"]')) === 1, all);
+  ok('products: all 45 shown, the new ones included', all === 45 && (await V.count('#pgrid .pc[href$="/banner"]')) === 1 && (await V.count('#pgrid .pc[href$="/pvc-card"]')) === 1, all);
+  await V.go('/products?f=c5');
+  ok('products: «چاپ دیجیتال» lists the 18 new products and the 14 matching ones', (await V.count('#pgrid .pc')) === 32 && (await V.text('#pgrid')).includes('گواهینامه'));
+  await V.go('/product/pvc-card');
+  ok('digital product page: its own choices, fixed details shown as specs, no empty description', (await V.text('h1')).includes('کارت PVC') && (await V.count('#req-form [data-fid="paper"] option')) === 16
+    && (await V.count('#req-form [data-fid="qty-custom"]')) === 1 && (await V.count('#req-form [data-fid="file2"]')) === 1 && (await V.text('.spec')).includes('چهار رنگ') && (await V.count('.pd-about')) === 0);
   await V.go('/products?f=c4');
   ok('products: «چاپ بزرگ و نمایشگاهی» lists the large-format products', (await V.count('#pgrid .pc')) === 5 && (await V.text('#pgrid')).includes('رول‌آپ'));
   await V.go('/product/banner');
@@ -371,7 +376,7 @@ const siteData = async () => (await (await fetch(BASE + '/api/index.php?r=site')
   await U.p.click('#flt-open'); await U.p.waitForTimeout(300); await U.p.keyboard.press('Escape'); await U.p.waitForTimeout(400);
   ok('Escape closes the panel and focus returns to the button', (await U.count('#flt-panel.open')) === 0 && (await U.p.evaluate(() => document.activeElement && document.activeElement.id)) === 'flt-open');
   await U.go('/product/catalog');
-  ok('product page: only the category tag under the title', (await U.count('.tagrow .tagc')) === 1);
+  ok('product page: only the category tags under the title', (await U.count('.tagrow .tagc')) === 2 && (await U.text('.tagrow')).includes('چاپ دیجیتال'));
   ok('product page: Telegram consult button', (await U.count('.pd-info a[href^="https://t.me/+"]')) === 1);
   const pf = (await siteData()).products.find((x) => x.id === 'catalog').form;
   ok('request form in titled groups', (await U.count('#req-form .fgroup legend')) >= 2, pf.map((f) => f.type));

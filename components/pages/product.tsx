@@ -93,7 +93,7 @@ function ProductView({ p }: { p: Product }) {
 
       <section className="sec reqsec" id="req" ref={req}><RequestForm p={p} /></section>
 
-      <section className="sec pd-about tile" data-reveal=""><h2>درباره {p.name}</h2><div className="prose"><Paras text={p.about} /></div></section>
+      {p.about.trim() && <section className="sec pd-about tile" data-reveal=""><h2>درباره {p.name}</h2><div className="prose"><Paras text={p.about} /></div></section>}
 
       {related.length > 0 && <section className="sec">
         <div className="sec-hd" data-reveal=""><div><h2>محصولات مرتبط</h2></div><Link className="textlink" href="/products">همه محصولات<Icon n="go" /></Link></div>

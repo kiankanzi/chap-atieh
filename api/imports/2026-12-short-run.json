@@ -1,0 +1,3180 @@
+{
+ "about": "محصولات چاپ دیجیتال: ۱۸ محصول تازه (بدون عکس و متن معرفی) و گزینه‌های بیشتر برای ۱۴ محصول موجود، با دسته «چاپ دیجیتال». یک بار روی هر نصب اجرا می‌شود و چیزی را که مدیر ویرایش کرده بازنویسی نمی‌کند.",
+ "filters": {
+  "cat": [
+   {
+    "id": "c5",
+    "label": "چاپ دیجیتال",
+    "desc": "تیراژ کم و تحویل سریع، بدون لیتوگرافی؛ برای وقتی که چند ده یا چند صد نسخه کافی است."
+   }
+  ]
+ },
+ "products": [
+  {
+   "id": "certificate",
+   "name": "گواهینامه",
+   "summary": "گواهینامه و لوح تقدیر در قطع A4، A3 یا اندازه دلخواه، روی گلاسه یا کتان",
+   "about": "",
+   "images": [],
+   "min": 5,
+   "specs": [
+    {
+     "k": "نوع چاپ",
+     "v": "رنگی"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "گلاسه ۲۵۰ گرم",
+      "گلاسه ۳۰۰ گرم",
+      "کتان ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A3",
+      "سایز دلخواه"
+     ]
+    },
+    {
+     "id": "custom",
+     "type": "size2",
+     "label": "ابعاد دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «سایز دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "طول",
+      "عرض"
+     ],
+     "unit": ""
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵",
+      "۱۰",
+      "۲۰",
+      "۵۰",
+      "۱۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات پس از چاپ",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "برش دوربری گلاسه"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "wall-calendar",
+   "name": "تقویم دیواری تک‌برگ",
+   "summary": "تقویم دیواری تک‌برگ در قطع A4 تا A3+ یا اندازه دلخواه",
+   "about": "",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "وجه",
+     "v": "یک‌رو"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "رنگی"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "کتان ۳۰۰ گرم",
+      "گلاسه ۳۰۰ گرم",
+      "کتان کهلر سفید ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A3",
+      "A3+",
+      "سایز دلخواه"
+     ]
+    },
+    {
+     "id": "custom",
+     "type": "size2",
+     "label": "ابعاد دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «سایز دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "طول",
+      "عرض"
+     ],
+     "unit": ""
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "magazine",
+   "name": "مجله",
+   "summary": "مجله رحلی با جلد جدا و صحافی منگنه‌ای، از یک نسخه",
+   "about": "",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "رحلی اندازه ۲۰ × ۲۸ (بعد برش)"
+    },
+    {
+     "k": "وجه چاپ",
+     "v": "دورو"
+    },
+    {
+     "k": "جلد",
+     "v": "جلد مجله"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱",
+      "۵",
+      "۱۰",
+      "۲۵",
+      "۵۰",
+      "۱۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس کاغذ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "گلاسه ۲۵۰ گرم"
+     ]
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "رنگ چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "pages",
+     "type": "number",
+     "label": "تعداد صفحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "cover-paper",
+     "type": "select",
+     "label": "جنس کاغذ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "گلاسه ۲۵۰ گرم",
+      "گلاسه ۳۰۰ گرم",
+      "گلاسه ۱۳۵ گرم"
+     ]
+    },
+    {
+     "id": "cover-sides",
+     "type": "select",
+     "label": "وجه چاپ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "cover-color",
+     "type": "select",
+     "label": "رنگ چاپ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "bind",
+     "type": "select",
+     "label": "صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "بدون صحافی",
+      "منگنه ساده",
+      "منگنه لوپ"
+     ]
+    },
+    {
+     "id": "bind-lang",
+     "type": "select",
+     "label": "نوع صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "فارسی",
+      "انگلیسی"
+     ]
+    },
+    {
+     "id": "bind-dir",
+     "type": "select",
+     "label": "جهت صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "افقی",
+      "عمودی"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل صفحات داخلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "book",
+   "name": "چاپ کتاب",
+   "summary": "چاپ کتاب در قطع رحلی، وزیری، رقعی و خشتی با صحافی چسب گرم",
+   "about": "",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "وجه چاپ",
+     "v": "دورو"
+    },
+    {
+     "k": "جلد",
+     "v": "جلد چسب گرم"
+    },
+    {
+     "k": "رنگ چاپ جلد",
+     "v": "رنگی"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رحلی اندازه ۲۰ × ۲۸ (بعد برش)",
+      "وزیری ۱۷ × ۲۴ (بعد برش)",
+      "رقعی ۱۴٫۵ × ۲۰٫۵ (بعد برش)",
+      "خشتی ۲۰ × ۲۰"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱",
+      "۵",
+      "۲۵",
+      "۵۰",
+      "۷۵",
+      "۱۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس کاغذ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۱۳۵ گرم",
+      "بالک ۷۰ گرم"
+     ]
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "رنگ چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "pages",
+     "type": "number",
+     "label": "تعداد صفحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "cover-paper",
+     "type": "select",
+     "label": "جنس کاغذ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۳۰۰ گرم",
+      "گلاسه ۲۵۰ گرم"
+     ]
+    },
+    {
+     "id": "cover-sides",
+     "type": "select",
+     "label": "وجه چاپ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "bind",
+     "type": "select",
+     "label": "صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "بدون صحافی",
+      "چسب گرم گلاسه",
+      "چسب گرم تحریر"
+     ]
+    },
+    {
+     "id": "bind-lang",
+     "type": "select",
+     "label": "نوع صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "فارسی",
+      "انگلیسی"
+     ]
+    },
+    {
+     "id": "bind-dir",
+     "type": "select",
+     "label": "جهت صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "افقی",
+      "عمودی"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل صفحات داخلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "booklet",
+   "name": "جزوه",
+   "summary": "جزوه A4 و A5 با جلد، صحافی سیمی یا طلق و شیرازه",
+   "about": "",
+   "images": [],
+   "min": 5,
+   "specs": [
+    {
+     "k": "جلد",
+     "v": "جلد کاتالوگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A5",
+      "A4"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵",
+      "۱۰",
+      "۲۵",
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس کاغذ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۱۳۵ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "رنگ چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید",
+      "چاپ جوهری رنگی"
+     ]
+    },
+    {
+     "id": "pages",
+     "type": "number",
+     "label": "تعداد صفحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "cover-paper",
+     "type": "select",
+     "label": "جنس کاغذ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "گلاسه ۲۵۰ گرم",
+      "گلاسه ۱۳۵ گرم",
+      "گلاسه ۳۰۰ گرم"
+     ]
+    },
+    {
+     "id": "cover-sides",
+     "type": "select",
+     "label": "وجه چاپ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "cover-color",
+     "type": "select",
+     "label": "رنگ چاپ جلد",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "bind",
+     "type": "select",
+     "label": "صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "بدون صحافی",
+      "سیم دوبل شماره ۱۴",
+      "طلق و شیرازه شماره ۶"
+     ]
+    },
+    {
+     "id": "bind-lang",
+     "type": "select",
+     "label": "نوع صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "فارسی",
+      "انگلیسی"
+     ]
+    },
+    {
+     "id": "bind-dir",
+     "type": "select",
+     "label": "جهت صحافی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "افقی",
+      "عمودی"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل صفحات داخلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "hardcover",
+   "name": "گالینگور",
+   "summary": "چاپ و صحافی گالینگور در قطع A5، A4، A3 و وزیری",
+   "about": "",
+   "images": [],
+   "min": 1,
+   "specs": [
+    {
+     "k": "صحافی",
+     "v": "گالینگور"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A4",
+      "A5",
+      "A3",
+      "وزیری"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱",
+      "۲",
+      "۳",
+      "۴",
+      "۵",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس کاغذ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "رنگ چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "pages",
+     "type": "number",
+     "label": "تعداد صفحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "bind-lang",
+     "type": "select",
+     "label": "نوع صحافی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "فارسی",
+      "انگلیسی"
+     ]
+    },
+    {
+     "id": "bind-dir",
+     "type": "select",
+     "label": "جهت صحافی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "افقی",
+      "عمودی"
+     ]
+    },
+    {
+     "id": "desc",
+     "type": "textarea",
+     "label": "توضیحات",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل صفحات داخلی",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "lanyard-card",
+   "name": "کارت آویز گردنی",
+   "summary": "کارت آویز گردنی در هشت مدل افقی و عمودی، با بند و جاکارتی",
+   "about": "",
+   "images": [],
+   "min": 25,
+   "specs": [
+    {
+     "k": "نوع چاپ",
+     "v": "رنگی"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "گلاسه ۲۵۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "کارت مدل A1 افقی (۸٫۴ × ۵٫۴)",
+      "کارت مدل A2 افقی (۹٫۴ × ۶٫۵)",
+      "کارت مدل A3 افقی (۱۰٫۲ × ۷)",
+      "کارت مدل A6 افقی (۹٫۵ × ۱۳٫۵)",
+      "کارت مدل B1 عمودی (۸٫۴ × ۵٫۳)",
+      "کارت مدل B2 عمودی (۱۰٫۴ × ۶٫۳)",
+      "کارت مدل B3 عمودی (۱۰٫۵ × ۸٫۶)",
+      "کارت مدل B4 عمودی (۱۳٫۲ × ۹٫۶)"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲۵",
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۱۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "items",
+     "type": "checks",
+     "label": "انتخاب کالا",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "بندآویز گردنی باریک",
+      "جاکارتی A1",
+      "جاکارتی A2",
+      "جاکارتی A3",
+      "جاکارتی B1",
+      "جاکارتی B2",
+      "جاکارتی B4",
+      "جاکارتی A6",
+      "جاکارتی B3"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "risograph",
+   "name": "چاپ ریسوگراف",
+   "summary": "چاپ ریسوگراف برای فرم و فاکتور روی تحریر، کاربن‌لس یا کاغذ رنگی",
+   "about": "",
+   "images": [],
+   "min": 300,
+   "specs": [
+    {
+     "k": "نوع چاپ",
+     "v": "ریسوگراف"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "کاربن‌لس ۷۰ گرم",
+      "تحریر الوان (کاغذ رنگی)"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A5",
+      "A4"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۳۰۰",
+      "۳۵۰",
+      "۴۰۰",
+      "۵۰۰",
+      "۱۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات پس از چاپ",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "برش تحریر دوربری",
+      "سرچسب تحریر",
+      "شماره ملخی و ترتیب"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۳ روز کاری",
+      "۴ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "placemat",
+   "name": "زیر بشقابی",
+   "summary": "زیر بشقابی کاغذی برای رستوران و کافه، از A5 تا A3+",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "کتان ۱۰۰ گرم",
+      "گلاسه ۱۳۵ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A5",
+      "A4",
+      "A3",
+      "A3+",
+      "سایز دلخواه"
+     ]
+    },
+    {
+     "id": "custom",
+     "type": "size2",
+     "label": "ابعاد دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «سایز دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": [],
+     "dims": [
+      "طول",
+      "عرض"
+     ],
+     "unit": ""
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید",
+      "پنج رنگ"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "print",
+   "name": "پرینت رنگی و سیاه‌وسفید",
+   "summary": "پرینت رنگی و سیاه‌وسفید از A5 تا A3+ روی کاغذهای مختلف",
+   "about": "",
+   "images": [],
+   "min": 1,
+   "specs": [],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "تحریر الوان (کاغذ رنگی)",
+      "کرم ۷۰ گرم",
+      "کرافت ۱۰۰ گرم",
+      "گلاسه ۱۵۰ گرم",
+      "گلاسه ۲۰۰ گرم",
+      "گلاسه ۲۵۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A5",
+      "A4",
+      "A3",
+      "A3+"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "number",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات پس از چاپ",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "پرفراژ تحریر",
+      "خط‌تا",
+      "پانچ چهار سوراخ تحریر",
+      "سرچسب تحریر",
+      "برش ویزیتی",
+      "برش دوربری گلاسه"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "car-mat-paper",
+   "name": "کاغذ کفی کارواش",
+   "summary": "کاغذ کفی خودرو با نام و لوگوی کارواش، در قطع A3 و A3+",
+   "about": "",
+   "images": [],
+   "min": 25,
+   "specs": [
+    {
+     "k": "وجه",
+     "v": "یک‌رو"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "کرافت ۱۰۰ گرم"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A3+",
+      "A3"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲۵",
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۱۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "color",
+     "type": "select",
+     "label": "نوع چاپ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "رنگی",
+      "سیاه‌وسفید"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "prescription",
+   "name": "سرنسخه",
+   "summary": "سرنسخه در قطع A5 و A4 روی تحریر یا کتان",
+   "about": "",
+   "images": [],
+   "min": 25,
+   "specs": [
+    {
+     "k": "نوع چاپ",
+     "v": "رنگی"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "تحریر ۸۰ گرم",
+      "تحریر ۱۰۰ گرم",
+      "کتان ۱۰۰ گرم"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "size",
+     "type": "select",
+     "label": "سایز",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "A5 اندازه ۱۴٫۸ × ۲۱",
+      "A4 اندازه ۲۱ × ۲۹٫۷"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲۵",
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "finish",
+     "type": "checks",
+     "label": "خدمات پس از چاپ",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "سرچسب تحریر"
+     ]
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۱ روز کاری",
+      "۲ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "pvc-card",
+   "name": "کارت PVC",
+   "summary": "کارت پلاستیکی ۳۰۰، ۵۰۰ و ۷۶۰ میکرون؛ سفید، طلایی، نقره‌ای، شفاف و مگنت‌دار",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "۸٫۵ × ۵٫۵ (بعد از برش)"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "چهار رنگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c3",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "PVC ۷۶۰ میکرون سفید براق",
+      "PVC ۳۰۰ میکرون سفید",
+      "PVC ۵۰۰ میکرون سفید",
+      "PVC ۵۰۰ میکرون سفید مات",
+      "PVC ۷۶۰ میکرون سفید مات",
+      "PVC ۷۶۰ میکرون طلایی براق",
+      "PVC ۷۶۰ میکرون طلایی مات",
+      "PVC ۷۶۰ میکرون نقره‌ای براق",
+      "PVC ۷۶۰ میکرون نقره‌ای مگنت‌دار براق",
+      "PVC ۷۶۰ میکرون طلایی مگنت‌دار براق",
+      "PVC ۷۶۰ میکرون مگنت‌دار سفید براق",
+      "PVC ۷۶۰ میکرون مگنت‌دار سفید مات",
+      "PVC ۵۰۰ میکرون نیمه‌شفاف",
+      "PVC ۳۰۰ میکرون شفاف",
+      "PVC ۵۰۰ میکرون شفاف"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "۲۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری",
+      "فوری",
+      "معمولی"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "discount-card",
+   "name": "کارت تخفیف",
+   "summary": "کارت تخفیف پلاستیکی (PVC) در ضخامت ۳۰۰ تا ۷۶۰ میکرون",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "۸٫۵ × ۵٫۵ (بعد از برش)"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "چهار رنگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "PVC ۷۶۰ میکرون سفید براق",
+      "PVC ۵۰۰ میکرون سفید",
+      "PVC ۳۰۰ میکرون سفید"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "۲۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "club-card",
+   "name": "کارت باشگاه مشتریان",
+   "summary": "کارت عضویت باشگاه مشتریان، PVC سفید، طلایی یا نقره‌ای",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "۸٫۵ × ۵٫۵ (بعد از برش)"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "چهار رنگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "PVC ۷۶۰ میکرون سفید براق",
+      "PVC ۵۰۰ میکرون سفید",
+      "PVC ۳۰۰ میکرون سفید",
+      "PVC ۷۶۰ میکرون طلایی براق",
+      "PVC ۷۶۰ میکرون نقره‌ای براق"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "۲۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "warranty-card",
+   "name": "کارت گارانتی",
+   "summary": "کارت گارانتی پلاستیکی (PVC) در ضخامت ۳۰۰ تا ۷۶۰ میکرون",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "۵٫۵ × ۸٫۵ (بعد از برش)"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "چهار رنگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "PVC ۷۶۰ میکرون سفید براق",
+      "PVC ۵۰۰ میکرون سفید",
+      "PVC ۳۰۰ میکرون سفید"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "۲۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "loyalty-card",
+   "name": "کارت وفاداری",
+   "summary": "کارت وفاداری پلاستیکی (PVC) در ضخامت ۳۰۰ تا ۷۶۰ میکرون",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "۸٫۵ × ۵٫۵ (بعد از برش)"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "چهار رنگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c0",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "PVC ۷۶۰ میکرون سفید براق",
+      "PVC ۵۰۰ میکرون سفید",
+      "PVC ۳۰۰ میکرون سفید"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "۲۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  },
+  {
+   "id": "welfare-card",
+   "name": "کارت رفاهی",
+   "summary": "کارت رفاهی پلاستیکی (PVC) در ضخامت ۳۰۰ تا ۷۶۰ میکرون",
+   "about": "",
+   "images": [],
+   "min": 50,
+   "specs": [
+    {
+     "k": "سایز",
+     "v": "۸٫۵ × ۵٫۵ (بعد از برش)"
+    },
+    {
+     "k": "نوع چاپ",
+     "v": "چهار رنگ"
+    }
+   ],
+   "filters": {
+    "cat": [
+     "c1",
+     "c5"
+    ],
+    "time": [
+     "t1"
+    ],
+    "fin": []
+   },
+   "price": {
+    "mode": "none",
+    "from": "",
+    "to": "",
+    "note": ""
+   },
+   "notice": {
+    "on": false,
+    "title": "",
+    "text": ""
+   },
+   "design": {
+    "on": true
+   },
+   "form": [
+    {
+     "id": "paper",
+     "type": "select",
+     "label": "جنس مصرفی",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "PVC ۷۶۰ میکرون سفید براق",
+      "PVC ۵۰۰ میکرون سفید",
+      "PVC ۳۰۰ میکرون سفید"
+     ]
+    },
+    {
+     "id": "sides",
+     "type": "select",
+     "label": "وجه",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "یک‌رو",
+      "دورو"
+     ]
+    },
+    {
+     "id": "qty",
+     "type": "select",
+     "label": "تیراژ",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۵۰",
+      "۱۰۰",
+      "۲۰۰",
+      "۵۰۰",
+      "۷۵۰",
+      "۱۰۰۰",
+      "۲۰۰۰",
+      "تیراژ دلخواه"
+     ]
+    },
+    {
+     "id": "qty-custom",
+     "type": "number",
+     "label": "تیراژ دلخواه",
+     "required": false,
+     "half": false,
+     "help": "فقط اگر «تیراژ دلخواه» را انتخاب کرده‌اید.",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "time",
+     "type": "radio",
+     "label": "زمان تحویل",
+     "required": true,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": [
+      "۲ روز کاری",
+      "۳ روز کاری"
+     ]
+    },
+    {
+     "id": "file",
+     "type": "file",
+     "label": "فایل طرف اول",
+     "required": false,
+     "half": false,
+     "help": "",
+     "placeholder": "",
+     "options": []
+    },
+    {
+     "id": "file2",
+     "type": "file",
+     "label": "فایل طرف دوم",
+     "required": false,
+     "half": false,
+     "help": "برای چاپ دورو",
+     "placeholder": "",
+     "options": []
+    }
+   ]
+  }
+ ],
+ "options": {
+  "business-card": {
+   "size": [
+    "۸٫۵ × ۵٫۵",
+    "۹ × ۶",
+    "۵ × ۵",
+    "ابعاد دلخواه"
+   ],
+   "paper": [
+    "کتان کهلر سفید ۳۰۰ گرم",
+    "ایندربورد ۲۸۰ گرم",
+    "مقوا کارتی ۳۰۰ گرم"
+   ],
+   "finish": [
+    "لمینت مات",
+    "لمینت براق",
+    "سلفون مات مخملی",
+    "سلفون شنی",
+    "سلفون طرح‌دار"
+   ]
+  },
+  "envelope": {
+   "size": [
+    "A4 (درب روی طول)"
+   ],
+   "paper": [
+    "کتان ۱۰۰ گرم",
+    "گلاسه ۱۳۵ گرم",
+    "گلاسه ۱۵۰ گرم"
+   ]
+  },
+  "poster": {
+   "size": [
+    "A3+"
+   ],
+   "paper": [
+    "تحریر ۸۰ گرم",
+    "تحریر ۱۰۰ گرم",
+    "کتان ۱۰۰ گرم",
+    "گلاسه ۱۵۰ گرم",
+    "گلاسه ۲۰۰ گرم"
+   ]
+  },
+  "invoice": {
+   "paper": [
+    "کاربن‌لس ۷۰ گرم"
+   ],
+   "finish": [
+    "شماره ملخی و ترتیب"
+   ]
+  },
+  "labels": {
+   "paper": [
+    "لیبل شیشه‌ای"
+   ],
+   "finish": [
+    "سلفون مات مخملی",
+    "برش ویزیتی",
+    "نیم‌تیغ"
+   ]
+  },
+  "brochure": {
+   "size": [
+    "گسترده A3 (هر لت A4)",
+    "گسترده A4 (هر لت A5)",
+    "گسترده A5 (هر لت A6)",
+    "گسترده A3 (هر لت ۱۴ × ۲۹٫۷)",
+    "گسترده A4 (هر لت ۹٫۹ × ۲۱)",
+    "گسترده ۲۹٫۷ × ۶۳ (هر لت A4)",
+    "گسترده A3 (هر لت ۱۰٫۵ × ۲۹٫۷)",
+    "گسترده A4 (هر لت ۷٫۲ × ۲۱)",
+    "گسترده ۲۱ × ۵۹٫۲ (هر لت A5)",
+    "گسترده ۲۱ × ۳۰"
+   ],
+   "paper": [
+    "تحریر ۸۰ گرم",
+    "تحریر ۱۰۰ گرم",
+    "کتان ۱۰۰ گرم",
+    "گلاسه ۱۵۰ گرم",
+    "گلاسه ۲۰۰ گرم",
+    "گلاسه ۲۵۰ گرم",
+    "گلاسه ۳۰۰ گرم"
+   ]
+  },
+  "flyer": {
+   "paper": [
+    "تحریر ۱۰۰ گرم",
+    "گلاسه ۱۵۰ گرم",
+    "گلاسه ۲۰۰ گرم"
+   ],
+   "color": [
+    "ریسوگراف"
+   ]
+  },
+  "letterhead": {
+   "size": [
+    "A6",
+    "ابعاد دلخواه"
+   ],
+   "paper": [
+    "تحریر ۸۰ گرم",
+    "تحریر ۱۲۰ گرم"
+   ]
+  },
+  "catalog": {
+   "size": [
+    "وزیری ۱۷ × ۲۴",
+    "رقعی ۱۴٫۵ × ۲۰٫۵"
+   ],
+   "paper": [
+    "تحریر ۸۰ گرم",
+    "تحریر ۱۰۰ گرم",
+    "گلاسه ۱۵۰ گرم",
+    "گلاسه ۲۰۰ گرم"
+   ],
+   "bind": [
+    "منگنه لوپ"
+   ]
+  },
+  "invitation": {
+   "size": [
+    "۱۴ × ۲۰ (گسترده ۲۰ × ۲۸)",
+    "۱۲٫۵ × ۱۷٫۵ (گسترده ۲۵ × ۱۷٫۵)",
+    "۱۴ × ۱۰ (گسترده ۲۰ × ۱۴)",
+    "۱۵٫۵ × ۳۱ (گسترده ۳۱ × ۱۵٫۵)",
+    "۱۴ × ۱۰",
+    "۱۲٫۵ × ۱۷٫۵",
+    "۱۵ × ۱۵",
+    "۲۰ × ۱۴"
+   ],
+   "paper": [
+    "کتان ۳۰۰ گرم",
+    "مقوا کارتی ۳۰۰ گرم",
+    "گلاسه ۳۰۰ گرم",
+    "گلاسه ۲۵۰ گرم",
+    "کرافت ۳۰۰ گرم"
+   ]
+  },
+  "folder": {
+   "paper": [
+    "گلاسه ۲۵۰ گرم"
+   ]
+  },
+  "desk-calendar": {
+   "paper": [
+    "گلاسه ۱۵۰ گرم",
+    "گلاسه ۲۰۰ گرم"
+   ],
+   "finish": [
+    "پایه ایندربورد ۳۵۰",
+    "پایه گالینگور A5",
+    "پایه گالینگور ۲۳ × ۱۷"
+   ]
+  },
+  "scratch-card": {
+   "size": [
+    "۹ × ۵",
+    "۸٫۵ × ۵٫۵",
+    "۹ × ۶",
+    "۵ × ۵"
+   ],
+   "finish": [
+    "سلفون مات",
+    "سلفون براق",
+    "سلفون مات مخملی",
+    "لمینت براق",
+    "لمینت مات",
+    "گوشه گرد",
+    "اسکرچ معمولی (۸ × ۴۰)",
+    "اسکرچ رمزدار",
+    "اسکرچ معمولی (۲۹ × ۸)"
+   ]
+  },
+  "tag": {
+   "size": [
+    "۸ × ۵",
+    "۸٫۵ × ۴٫۵",
+    "۱۰ × ۴٫۵",
+    "۵ × ۵",
+    "ابعاد دلخواه"
+   ],
+   "paper": [
+    "گلاسه ۳۰۰ گرم",
+    "گلاسه ۲۵۰ گرم",
+    "کتان ۳۰۰ گرم",
+    "صدفی ۳۰۰ گرم"
+   ]
+  }
+ },
+ "productFilters": {
+  "brochure": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "business-card": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "catalog": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "desk-calendar": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "envelope": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "flyer": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "folder": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "invitation": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "invoice": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "labels": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "letterhead": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "poster": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "scratch-card": {
+   "cat": [
+    "c5"
+   ]
+  },
+  "tag": {
+   "cat": [
+    "c5"
+   ]
+  }
+ }
+}
